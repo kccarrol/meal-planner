@@ -1,0 +1,38 @@
+// Default settings for this household (REQUIREMENTS, PLAN §4). Used by onboarding and the planner spike.
+import type { Settings } from '../data/schema';
+
+export function defaultSettings(): Settings {
+  const weekday = [{ group: 'adults' as const, mode: 'home' as const }, { group: 'kids' as const, mode: 'daycare' as const }];
+  const weekend = [{ group: 'all' as const, mode: 'home' as const }];
+  return {
+    adults: [
+      { id: 'adult1', name: 'Adult 1', kcalRef: 2400, breastfeeding: true },
+      { id: 'adult2', name: 'Adult 2', kcalRef: 2400, breastfeeding: false }
+    ],
+    kids: [
+      { id: 'toddler', name: 'Toddler', ageYears: 2, includeInPlans: true },
+      { id: 'baby', name: 'Baby', ageYears: 0, includeInPlans: false }
+    ],
+    lunchSchedule: { sat: weekend, sun: weekend, mon: weekday, tue: weekday, wed: weekday, thu: weekday, fri: weekday },
+    shoppingDay: 'sat', shoppingTime: 'morning',
+    allergies: [], diets: [], excludedIngredientIds: [],
+    healthWeightCentsPerDay: 150,
+    pantryCarryoverFactor: 0.8,
+    keepsDaysThreshold: 4,
+    wasteAversion: 0.5,
+    calorieBand: [0.85, 1.15],
+    produceFloorPerPerson: 2,
+    secondStoreMinSavingsCents: 500,
+    caps: { weeknightDinnerMin: 45, weekdayBreakfastMin: 15, daycareLunchMin: 15 },
+    variety: {
+      dinnerMaxPerWeek: 2, breakfastMaxPerWeek: 5, daycareLunchMaxPerWeek: 3,
+      extraRepeatPenaltyCents: { dinner: 200, breakfast: 25, daycareLunch: 75 },
+      consecutiveProteinPenaltyCents: 50, lastWeekDinnerPenaltyCents: 50,
+      favoriteBonusCents: 50, favoriteMaxUsesPerWeek: 2,
+      snackMaxPerWeek: 4, snackRepeatPenaltyCents: 25,
+      sameDayRepeatPenaltyCents: 100, backToBackDinnerPenaltyCents: 100
+    },
+    expiringSoonDays: 3,
+    snackRecipesPerWeek: 2
+  };
+}

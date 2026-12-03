@@ -142,6 +142,8 @@ export interface Settings {
     extraRepeatPenaltyCents: { dinner: Cents; breakfast: Cents; daycareLunch: Cents };     // 200 / 25 / 75
     consecutiveProteinPenaltyCents: Cents; lastWeekDinnerPenaltyCents: Cents;              // 50 / 50
     favoriteBonusCents: Cents; favoriteMaxUsesPerWeek: number;                              // 50 / 2
+    snackMaxPerWeek: number; snackRepeatPenaltyCents: Cents;                                 // 4 / 25
+    sameDayRepeatPenaltyCents: Cents; backToBackDinnerPenaltyCents: Cents;                   // 100 / 100
   };
   expiringSoonDays: number;                // 3
   snackRecipesPerWeek: number;             // 2
@@ -160,7 +162,7 @@ export interface MealPlan {
 }
 
 export interface PlanTotals {
-  cashCents: Cents; trueCostCents: Cents; pantryUsedCents: Cents;
+  cashCents: Cents; trueCostCents: Cents; pantryUsedCents: Cents; // pantryUsed = full value of owned food used (shown to the user)
   wastePenaltyCents: Cents; healthAvg: number; score: number;
 }
 
