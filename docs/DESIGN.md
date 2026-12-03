@@ -3,7 +3,7 @@
 **Status:** v1 (approved)
 **Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) v3.2 · [PLAN.md](PLAN.md) v2.4
 **Clickable mockups:** "Meal Planner – Screen Designs" canvas on claude.ai (private to the owner): https://claude.ai/artifact/KZQVUp25aFsuLjf89AoLtg
-**Companion files:** [`design/schema.ts`](design/schema.ts) (data schema, type-checked) · [`design/worked-examples.mjs`](design/worked-examples.mjs) (cost/health math, runnable)
+**Companion files:** [`src/data/schema.ts`](../src/data/schema.ts) (data schema, type-checked) · [`design/worked-examples.mjs`](design/worked-examples.mjs) (cost/health math, runnable)
 
 ---
 
@@ -108,7 +108,7 @@ score      = trueCost
 | E8 | Pasta bake dinner (420 kcal/serving) | 980 + 840 + 250 = 2,070 kcal → 4.93 servings → scale 0.82 of a 6-serving recipe |
 
 ## 6. Data schema
-The full schema is in [`design/schema.ts`](design/schema.ts) (passes `tsc --strict`). Highlights:
+The full schema is in [`src/data/schema.ts`](../src/data/schema.ts) (passes `tsc --strict`). Highlights:
 - **Money in cents, quantities in base units, dates as local ISO strings.**
 - `RecipeFacts` (allergens, `verified`, `nutFree`, hazards, nutrition) is **computed, never stored**, so allergen safety can't go stale.
 - Dexie v1 indexes: `DEXIE_SCHEMA_V1` (compound `[ingredientId+storeId]` for price lookups, `[planId+date]` for the plan grid).

@@ -1,0 +1,31 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+
+/* Design tokens: docs/DESIGN.md §2 */
+@theme {
+  --color-ink: #1B1F1C;
+  --color-muted: #59615B;
+  --color-bg: #F6F6F2;
+  --color-surface: #FFFFFF;
+  --color-line: #E2E4DE;
+  --color-line-soft: #EEF0EB;
+  --color-green: #1E6B45;
+  --color-green-ink: #14502F;
+  --color-green-tint: #E6F2EA;
+  --color-orange: #A3480B;
+  --color-orange-ink: #8A3D0A;
+  --color-orange-tint: #FCEBDD;
+  --color-blue-ink: #1F4A73;
+  --color-blue-tint: #E5EEF7;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 3px solid var(--color-green); outline-offset: 2px; }

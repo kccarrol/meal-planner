@@ -1,5 +1,5 @@
 // Meal Planner — data schema (design phase, v1).
-// This file is the source of truth for DESIGN.md §6 and moves to src/data/schema.ts in M0/M1.
+// Source of truth for the data model (DESIGN.md §6).
 // Conventions: money = integer cents; quantities = base units (g | ml | count);
 // dates = ISO 'YYYY-MM-DD' strings (local, no time zone); ids = string UUIDs.
 
