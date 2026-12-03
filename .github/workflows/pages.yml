@@ -1,7 +1,7 @@
 name: Deploy demo to GitHub Pages
 on:
   push:
-    branches: [claude/meal-planning-app-requirements-tquwjx]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
