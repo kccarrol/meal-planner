@@ -1,8 +1,8 @@
 # Meal Planner: Project Plan
 
-**Status:** v2.5 (ease-of-use review; see §12 Changelog)
+**Status:** v2.6 (end-of-week check chosen; see §12 Changelog)
 **Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (v3.2) · Design: [DESIGN.md](DESIGN.md)
-**Next:** Implementation, starting with M0 (project setup), M1 (core library) and the planner spike
+**Next:** M0 and M1 done. Next: the planner spike (command line, ~20 hand-written recipes), with M2a's data pipeline in parallel
 
 ---
 
@@ -207,7 +207,8 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 | **First run (onboarding, 4 steps)** | Who's eating (adults, "anyone breastfeeding?", kids' ages, whether each eats planned meals) → allergies & foods to avoid → shopping (one store to start + day; more stores later in Settings) → **quick pantry checklist** (tap common staples you have) → optional fridge/freezer items → generate first plan. Prices start as seed estimates and are refined over time |
 | Weekly planning | Plan → "Generate week" → review (cash, true cost, health) → swap/lock → **Approve** → shopping list created |
 | Shopping | List split by store, then aisle → check off → enter actual price (optional) → lot added to inventory with estimated expiry. Extra non-plan items can be added. "Refresh list" re-checks it against the current inventory. **Done shopping** → items left unchecked are marked *not bought* → offer to replan the affected meals |
-| Cooking | Nothing to do: meals count as made the next morning (ingredients deducted oldest-expiry-first, leftovers added). Optional: tick a meal now, or ⋯ → Didn't make it / We ate out |
+| Cooking | Nothing to do: meals are assumed made once their day passes (provisional deduction, oldest-expiry-first; leftovers added). Optional: tick a meal now, or ⋯ → Didn't make it / We ate out |
+| End-of-week check | Saturday morning, before planning: "How did last week go?" lists unticked meals pre-set to Made; fix the misses, tap "Looks right"; pantry corrected, then the new plan is made (PLAN-23) |
 | Pantry check | Weekly prompt (or on demand): swipe through items expected to be low or expiring → keep / adjust / gone. Keeps the inventory accurate |
 | URL import | Paste URL → helper returns JSON-LD → lines parsed and matched → **review** (map unmatched lines) → save |
 | **Paste-text import** | Paste a recipe's text → same parser and review. Works offline, with no helper |
@@ -335,6 +336,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 Multiple accounts/sync, per-person allergies, live store prices, AI-generated recipes, personal calorie or diet goals, mid-week top-up shopping trips, ingredient substitution groups ("any frozen veg"). Substitution groups are the top candidate for v2, since they would make more use of the pantry. **Baby-food mode** (purées and mashes taken from family meals, honey and salt rules for under 1) is the next candidate, for when the baby starts solids.
 
 ## 12. Changelog
+- **v2.6:** the owner chose an **end-of-week check** over silent next-morning confirmation: meals are still deducted provisionally when their day passes, and a ~30-second Saturday check corrects them before the new plan (PLAN-23, INV-5).
 - **v2.5 (ease-of-use review):** meals count as made by default (no reconciliation step); Keep / Shuffle replace Lock / Regenerate; 4-step onboarding; no price prompts while shopping; plain-language UI rules (DESIGN §1a).
 - **v2.4 (design phase):** fixed a double count. Waste is no longer part of true cost: purchased spoilage = no credit; owned spoilage = 0.5× waste-aversion penalty in the score only. Carryover factor 0 = "cash-tight week". See DESIGN.md §5 and worked examples.
 - **v2.3 (third deep review):** fixed health-penalty aggregation (household-level, capped at $1.50/day for any household size); per-person health score with calorie weighting; defined a fruit/veg serving; age-specific slot shares and calorie-gap closing via snacks and milk; carryover only with ≥ 4 days of life left; cheapest package mix; status-item costing; cost worked-example stub; milestone sizes, build-order notes, planner spike, MVP cut line; requirements traceability table.

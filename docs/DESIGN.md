@@ -17,7 +17,7 @@
 ## 1a. Simplicity rules (from the ease-of-use review)
 1. **One money number per screen.** "$78.40 groceries" is the headline. Everything else is a plain sentence ("Used $23.60 of food you had"). True cost appears only under "How is this worked out?".
 2. **Health is a word, not a score:** Great (85+), Good (70–84), Fair (55–69), Needs work (< 55). Scores stay internal and appear only in tests.
-3. **Zero taps on a normal day.** Meals not ticked by the next morning count as made, and the pantry updates itself. Ticking a meal just records it sooner. "Didn't make it", "We ate out" and "Swap" sit behind a ⋯ button.
+3. **Zero taps on a normal day; one short check a week.** Meals are assumed made once their day passes, so the pantry stays roughly right. On Saturday morning, before the new plan, a "How did last week go?" screen lists the unticked meals, all pre-set to "Made"; change only the misses and tap "Looks right". Ticking a meal during the week confirms it early. "Didn't make it", "We ate out" and "Swap" also sit behind a ⋯ button.
 4. **No icon-only actions in lists.** Tap a meal → three labeled choices: **Swap · Keep this · Recipe**.
 5. **Everyday words:** "Keep this" (not lock), "Shuffle the rest" (not regenerate), "Tight week" (not cash-tight / carryover 0), "Saves $1.10" / "Costs $0.60 more" (not deltas), "Healthier / About the same / Less healthy" (not points), "Mark as made" (not cooked/deduct).
 6. **The planner decides details** (batch size, package size, store split); the user sees the result in a sentence and can swap.
@@ -128,6 +128,19 @@ score      = trueCost
 - Owned food about to spoil costs **$0** to use. Leaving it to spoil costs a **$0.90 penalty per $1.80** of food: a nudge, not money (E2).
 - **Cash-tight week:** setting the carryover factor to 0 makes the planner minimize cash at the till only (E5).
 
+### 5.2 Health score partial credit (M1, `src/domain/health.ts`)
+Full marks per PLAN §4.2; below full marks the score falls in a straight line:
+
+| Component | Full | Zero |
+|---|---|---|
+| Macro balance (each of carbs, fat, protein; averaged) | inside the age range | 10 percentage points outside it |
+| Produce | ≥ 5 servings (80 g adult, 40 g ages 1–3; juice ≤ 1) | none |
+| Sodium | ≤ age limit | 2 × the limit |
+| Added sugar | ≤ 10% of calories | 25% |
+| Processing | ≤ 20% of calories from NOVA 4 | 60% |
+
+Ages 4–18 use carbs 45–65%, fat 25–35%, protein 10–30%. The word shown is Great ≥ 85, Good ≥ 70, Fair ≥ 55, else Needs work.
+
 ### 5.1 Worked examples (from `design/worked-examples.mjs`, all assertions pass)
 | # | Situation | Result |
 |---|---|---|
@@ -139,6 +152,8 @@ score      = trueCost
 | E6 | Day scores 80 / 76 / 70 for 2,800 / 2,400 / 1,000 kcal people | Household score 76.84 → penalty $0.35 |
 | E7 | Stir-fry swap: +$3.20, day health +6 | Health worth $0.09 → net +$3.11 → not chosen automatically (shown in Swap with a reason) |
 | E8 | Pasta bake dinner (420 kcal/serving) | 980 + 840 + 250 = 2,070 kcal → 4.93 servings → scale 0.82 of a 6-serving recipe |
+
+All eight also run against the real code in `src/domain/worked-examples.test.ts`.
 
 ## 6. Data schema
 The full schema is in [`src/data/schema.ts`](../src/data/schema.ts) (passes `tsc --strict`). Highlights:

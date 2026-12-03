@@ -1,6 +1,6 @@
 # Meal Planner: Requirements Definition
 
-**Status:** v3.2 (aligned with PLAN v2.2)
+**Status:** v3.3 (end-of-week check, PLAN-23; aligned with PLAN v2.6)
 **Next phases:** Planning → Design → Implementation → Testing
 
 ## 1. Goal
@@ -35,7 +35,7 @@ The data model will be built so multi-user support can be added later.
 - **INV-2** Manual entry with ingredient autocomplete and unit conversion (for example cups ↔ grams ↔ oz).
 - **INV-3** **Barcode scanning** with the phone camera fills in the product name and package size.
 - **INV-4** **Receipt import:** upload or photograph a receipt; the app reads the line items on the device. A **required review screen** lets the user correct items before they are added to inventory. Prices are recorded in the price book (§3.4) for that store.
-- **INV-5** **Auto-deduct:** when a meal counts as made, its ingredients are subtracted (scaled to the servings made) and leftovers go into inventory as their own items. **Meals not marked otherwise by the next morning count as made**, so a normal day needs no taps.
+- **INV-5** **Auto-deduct:** when a meal counts as made, its ingredients are subtracted (scaled to the servings made) and leftovers go into inventory as their own items. **Meals not marked otherwise are assumed made once their day has passed** (a provisional deduction, so the pantry stays roughly right during the week), and the **end-of-week check** (PLAN-23) confirms or corrects them.
 - **INV-6** Spices and staples can be tracked as "have / low / out" instead of by exact quantity.
 - **INV-7** Shows expiring-soon and low-stock items.
 - **INV-8** **Expiry is auto-estimated** from each ingredient's shelf life and storage location; the user can edit it.
@@ -77,7 +77,7 @@ The data model will be built so multi-user support can be added later.
 - **PLAN-20** **Per-adult calorie reference**, with +400 kcal/day for a breastfeeding adult. Current: both adults ~2,400; one breastfeeding (→ 2,800).
 - **PLAN-21** **Quick-slot caps:** weekday breakfast ≤ 15 active minutes; daycare-lunch prep ≤ 15 minutes unless it's leftovers.
 - **PLAN-22** **One-off schedule overrides** for a given week (daycare closed, sick day); only the affected meals are re-planned.
-- **PLAN-23** **Default outcome:** meals not marked by the next morning count as made (see INV-5); there is no separate end-of-week confirmation step.
+- **PLAN-23** **End-of-week check:** on shopping day (Saturday morning), before the new week is planned, one screen lists last week's meals that weren't ticked, all pre-set to "Made". The user changes only the ones that didn't happen (Didn't make it / Ate out / Made half) and taps "Looks right"; the pantry is corrected and the new plan uses the corrected pantry. About 30 seconds. Ticking a meal during the week confirms it early so it doesn't appear in the check. If the check is skipped, the assumed outcomes stand.
 - **PLAN-24** **Cash-tight week:** a per-plan switch that minimizes cash at the till only (ignores long-term savings from bigger packs or pantry value). Off by default.
 
 ### 3.4 Prices

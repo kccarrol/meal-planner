@@ -33,6 +33,8 @@ export interface Ingredient {
   avoidUnderAge?: number;            // e.g. honey: 1
   isProduce: boolean;                // counts toward fruit/veg servings
   isStarch?: boolean;                // potatoes etc. (not counted as veg)
+  isJuice?: boolean;                 // juice counts as at most 1 produce serving a day
+  gramsPerCount?: number;            // count-tracked items: edible grams in one (banana ≈ 118)
   shelfLifeDays: Partial<Record<Location, number>>;
   trackMode: 'quantity' | 'status';
   catalogVersion: number;
@@ -111,6 +113,7 @@ export interface RecipeFacts {
   hazards: { ingredientId: Id; level: 'prepare' | 'avoid'; note?: string }[];
   perServing: Nutrition;
   produceServingsPerServing: number;
+  nova4KcalPerServing: number;       // kcal from ultra-processed (NOVA 4) ingredients
 }
 
 // ---------- Household & settings ----------
