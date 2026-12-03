@@ -41,6 +41,7 @@ export interface SlotDef {
   group: Group;
   people: Person[];
   daycare: boolean;       // packed, nut-free, toddler-safe, no reheating
+  smoothie?: boolean;     // the daily smoothie (a snack-type slot after breakfast, fixed portion)
   capMin?: number;        // active-time cap
   order: number;          // chronological order within the week
 }
@@ -99,6 +100,17 @@ const VEG_SIDE_G = { adult: 80, young: 40 };  // one fruit/veg serving (PLAN §4
 const VEG_SIDE_BELOW = 1;            // a dinner with under 1 produce serving per serving gets a side
 const EASY_NIGHT_MAX_MIN = 20;       // "easy night": a weeknight dinner with this little hands-on time
 const EASY_NIGHT_MISSING_CENTS = 100;
+// Daily smoothie: a fixed share of each person's day (the toddler's is small: milk already covers much of the day).
+const SMOOTHIE_SHARE = { adult: 0.1, young: 0.06 };
+const SNACK_MIN_FACTOR = { normal: 0.5, withSmoothie: 0.25 }; // smallest gap-closing snack, × its usual portion
+
+function isYoung(p: Person): boolean { return p.kind === 'child' && (p.ageYears ?? 99) < 4; }
+
+/** Servings for one person at one slot: the smoothie has its own share, other slots use PLAN §4.3. */
+function slotServings(p: Person, slot: SlotDef, kcalPerServing: number): number {
+  if (!slot.smoothie) return servingsFor(p, slot.mealType, kcalPerServing);
+  return kcalPerServing > 0 ? (p.kcalRef * SMOOTHIE_SHARE[isYoung(p) ? 'young' : 'adult']) / kcalPerServing : 0;
+}
 
 interface Ctx {
   input: PlannerInput;
@@ -145,6 +157,9 @@ function buildSlots(s: Settings, people: Person[], start: ISODate): SlotDef[] {
       slots.push({ key, day, date, mealType, group, people: who, daycare: false, order: day * 10 + SLOT_RANK[mealType], ...extra });
     };
     add('breakfast', 'all', people, weekday ? { capMin: s.caps.weekdayBreakfastMin } : {});
+    if (s.dailySmoothie) {
+      slots.push({ key: `${day}:smoothie`, day, date, mealType: 'snack', group: 'all', people, daycare: false, smoothie: true, order: day * 10 + 0.5 });
+    }
     const sched = s.lunchSchedule[wd] ?? [{ group: 'all', mode: 'home' }];
     for (const g of sched) {
       const who = g.group === 'all' ? people : g.group === 'adults' ? adults : kids;
@@ -233,9 +248,12 @@ function prepare(input: PlannerInput): Ctx {
   }
 
   const usable = input.recipes.filter((r) => !disliked.has(r.id));
+  const isSmoothie = (r: Recipe) => r.tags.includes('smoothie');
   for (const slot of slots) {
     const opts: Option[] = usable
       .filter((r) => r.mealTypes.includes(slot.mealType) && eligible(ctx, r, slot, false))
+      // smoothie slots take only smoothies; with a daily smoothie on, the regular snack is something else
+      .filter((r) => slot.smoothie ? isSmoothie(r) : !(s.dailySmoothie && slot.mealType === 'snack' && isSmoothie(r)))
       .map((r) => ({ type: 'recipe', recipeId: r.id }));
     if (slot.mealType === 'lunch') {
       for (const d of slots) {
@@ -302,14 +320,14 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
 
   const cooked = new Map<string, number>(); // recipe slot → servings cooked
   for (const slot of ctx.slots) {
-    if (slot.mealType === 'snack') continue;
+    if (slot.mealType === 'snack' && !slot.smoothie) continue;
     const rid = recipeOf(a, slot.key);
     const opt = a.get(slot.key);
     if (!opt) continue;
     if (!rid) { violations.push(`${slot.key}: leftover of a meal that isn't cooked`); continue; }
     const per = new Map<string, number>();
     for (const p of slot.people) {
-      const sv = servingsFor(p, slot.mealType, kcalPer(rid));
+      const sv = slotServings(p, slot, kcalPer(rid));
       per.set(p.id, sv);
       addIntake(slot.day, p.id, rid, sv);
     }
@@ -350,14 +368,15 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
 
   // snacks close each person's calorie gap (PLAN §4.3)
   for (const slot of ctx.slots) {
-    if (slot.mealType !== 'snack') continue;
+    if (slot.mealType !== 'snack' || slot.smoothie) continue;
     const rid = recipeOf(a, slot.key);
     if (!rid) continue;
+    const minFactor = s.dailySmoothie ? SNACK_MIN_FACTOR.withSmoothie : SNACK_MIN_FACTOR.normal;
     const per = new Map<string, number>();
     for (const p of slot.people) {
       const have = intake.get(intakeKey(slot.day, p.id))?.kcal ?? 0;
       const normal = servingsFor(p, 'snack', kcalPer(rid));
-      const sv = complete ? Math.min(3 * normal, Math.max(0.5 * normal, (p.kcalRef - have) / kcalPer(rid))) : normal;
+      const sv = complete ? Math.min(3 * normal, Math.max(minFactor * normal, (p.kcalRef - have) / kcalPer(rid))) : normal;
       per.set(p.id, sv);
       addIntake(slot.day, p.id, rid, sv);
     }
@@ -717,7 +736,7 @@ function describe(ctx: Ctx, a: Assignment, e: Evaluation): PlannedSlot[] {
     if (!o || !rid) continue;
     const r = ctx.recipes.get(rid)!;
     const f = ctx.facts.get(rid)!;
-    const portions = slot.people.map((p) => ({ personId: p.id, servings: servingsFor(p, slot.mealType, Math.max(1, f.perServing.kcal)) }));
+    const portions = slot.people.map((p) => ({ personId: p.id, servings: slotServings(p, slot, Math.max(1, f.perServing.kcal)) }));
     const own = portions.reduce((x, y) => x + y.servings, 0);
     const parts: string[] = [];
     if (o.type === 'leftover') parts.push(`leftovers from ${ctx.slotByKey.get(o.fromSlot)!.date.slice(5)}`);

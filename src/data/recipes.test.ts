@@ -52,7 +52,7 @@ describe('recipe list', () => {
 
   it('filters by meal, cuisine, time, packable and nut-free, and searches titles', () => {
     const all = cards();
-    expect(all).toHaveLength(60);
+    expect(all).toHaveLength(63);
     expect(filterRecipes(all, { mealType: 'dinner' }).length).toBeGreaterThanOrEqual(26);   // some lunches also suit dinner
     expect(filterRecipes(all, { cuisine: 'mexican' }).every((c) => c.recipe.cuisine === 'mexican')).toBe(true);
     expect(filterRecipes(all, { maxActiveMin: 15 }).every((c) => c.recipe.activeMin <= 15)).toBe(true);
@@ -68,7 +68,7 @@ describe('recipe list', () => {
       { recipeId: library.recipes[1]!.id, rating: 'dislike', cookedCount: 0 }
     ]);
     expect(filterRecipes(rated, { favorites: true }).map((c) => c.recipe.id)).toEqual(['overnightOats']);
-    expect(filterRecipes(rated, { hideDisliked: true })).toHaveLength(59);
+    expect(filterRecipes(rated, { hideDisliked: true })).toHaveLength(62);
   });
 
   it('formats times', () => {

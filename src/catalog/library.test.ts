@@ -28,7 +28,7 @@ describe('starter library (M2b)', () => {
   });
 
   it('meets the PLAN M2b targets', () => {
-    expect(library.recipes).toHaveLength(60);
+    expect(library.recipes).toHaveLength(63);
     expect(stats.quickBreakfasts).toBeGreaterThanOrEqual(TARGETS.quickBreakfast);
     expect(stats.daycareLunches.length).toBeGreaterThanOrEqual(TARGETS.daycareLunches);
     expect(stats.leftoverDinners).toBeGreaterThanOrEqual(TARGETS.leftoverDinners);

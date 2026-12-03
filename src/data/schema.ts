@@ -162,6 +162,8 @@ export interface Settings {
   houseRules: HouseRules;
   /** Off: cooked food stays in the fridge and is eaten that week; only raw food is frozen. */
   freezeCookedMeals: boolean;              // false
+  /** A smoothie every morning from recipes tagged 'smoothie' (freezer packs made on prep day). */
+  dailySmoothie: boolean;                  // false
   importHelperUrl?: string;
   lastBackupAt?: ISODate;
   setupCompletedAt?: ISODate;              // first-run setup finished (the first backup reminder counts from here)

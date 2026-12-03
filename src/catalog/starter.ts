@@ -4,9 +4,10 @@
 //
 // Tags: 'leftovers' = a dinner that keeps and reheats well for lunches; 'protein:<x>' drives the variety rules;
 // 'weekend' = longer cook, best when someone is home. Spicy extras are always optional lines.
+// 'smoothie' = a daily-smoothie recipe: fruit bagged into freezer packs on prep day, blended fresh each morning.
 import type { MealType, Recipe } from '../data/schema';
 
-export const STARTER_VERSION = 1;
+export const STARTER_VERSION = 2; // 2: three daily smoothies (Settings › Daily smoothie)
 
 export interface StarterRecipe extends Omit<Recipe, 'source' | 'starterId' | 'starterVersion' | 'tags' | 'packable' | 'freezable' | 'leftoverShelfLifeDays'> {
   lines: string[];
@@ -280,5 +281,19 @@ export const STARTER: StarterRecipe[] = [
   rec('cottagePeaches', 'Cottage cheese & peaches', 'american', ['snack'], 4, [3, 3],
     ['1 1/2 cups cottage cheese', '1 can canned peaches in juice, drained'],
     ['Dice the peaches and spoon over the cottage cheese.'],
-    { packable: true, leftoverShelfLifeDays: 2, tags: ['protein:dairy'] })
+    { packable: true, leftoverShelfLifeDays: 2, tags: ['protein:dairy'] }),
+
+  // =============== Daily smoothies (3): nut-free, so the toddler can share ===============
+  rec('berryBananaSmoothie', 'Berry banana smoothie', 'american', ['snack'], 4, [5, 5],
+    ['2 cups frozen mixed berries', '2 bananas', '1 cup plain yogurt', '2 cups whole milk'],
+    ['Prep day: bag the berries and sliced bananas into 4 freezer packs.', 'Each morning: blend one pack with 1/4 cup yogurt and 1/2 cup milk until smooth.'],
+    { tags: ['protein:dairy', 'smoothie'], toddlerPrepNote: 'A small portion in an open cup or with a straw.' }),
+  rec('bananaOatSmoothie', 'Banana oat smoothie', 'american', ['snack'], 4, [5, 5],
+    ['3 bananas', '1/2 cup rolled oats', '1 cup plain yogurt', '2 cups whole milk', '1 tsp ground cinnamon'],
+    ['Prep day: bag the sliced bananas, oats and cinnamon into 4 freezer packs.', 'Each morning: blend one pack with 1/4 cup yogurt and 1/2 cup milk until smooth.'],
+    { tags: ['protein:dairy', 'smoothie'], toddlerPrepNote: 'A small portion in an open cup or with a straw.' }),
+  rec('mangoSpinachSmoothie', 'Mango spinach smoothie', 'american', ['snack'], 4, [5, 5],
+    ['2 cups frozen mango chunks', '2 cups baby spinach', '1 banana', '1 cup plain yogurt', '2 cups whole milk'],
+    ['Prep day: bag the mango, spinach and sliced banana into 4 freezer packs.', 'Each morning: blend one pack with 1/4 cup yogurt and 1/2 cup milk until smooth.'],
+    { tags: ['protein:dairy', 'smoothie'], toddlerPrepNote: 'A small portion in an open cup or with a straw.' })
 ];

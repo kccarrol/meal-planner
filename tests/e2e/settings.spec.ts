@@ -11,12 +11,16 @@ test('house rules start on and stay changed after a reload', async ({ page }) =>
   await expect(veg).toHaveAttribute('aria-checked', 'true');
   await veg.click();
   await expect(veg).toHaveAttribute('aria-checked', 'false');
+  const smoothie = page.getByRole('switch', { name: 'Daily smoothie' });
+  await expect(smoothie).toHaveAttribute('aria-checked', 'false');
+  await smoothie.click();
   const freeze = page.getByRole('switch', { name: 'Freeze cooked meals' });
   await expect(freeze).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByText('Cooked food stays in the fridge and is eaten that week.')).toBeVisible();
   await page.reload();
   await expect(page.getByRole('switch', { name: 'A vegetable with every dinner' })).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByRole('switch', { name: 'Tuna once a week at most' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('switch', { name: 'Daily smoothie' })).toHaveAttribute('aria-checked', 'true');
 });
 
 test('a recipe rated “Don’t plan this” shows under Never plan and can be allowed again', async ({ page }) => {

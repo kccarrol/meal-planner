@@ -68,7 +68,7 @@ test('backup round-trips: save, change, restore', async ({ page }) => {
   await page.goto('/settings');
   await page.getByLabel('Backup file').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(text) });
   const confirm = page.getByRole('dialog', { name: 'Restore this backup?' });
-  await expect(confirm).toContainText('2 pantry items, 60 recipes');
+  await expect(confirm).toContainText('2 pantry items, 63 recipes');
   await confirm.getByRole('button', { name: 'Replace everything' }).click();
   await expect(page.getByText('Restored. Everything now matches the backup.')).toBeVisible();
   await page.goto('/pantry');

@@ -25,6 +25,7 @@ export function SettingsScreen() {
   return (
     <>
       <ScreenHeader title="Settings" />
+      <MealsSection />
       <HouseRulesSection />
       <NeverPlanSection />
       <FreezerSection />
@@ -51,6 +52,21 @@ export function SettingsScreen() {
 
 const sectionTitle = 'm-0 text-xs font-bold uppercase tracking-[0.06em] text-muted';
 const card = 'flex flex-col divide-y divide-line-soft rounded-[14px] border border-line bg-surface';
+
+function MealsSection() {
+  const settings = useSettings();
+  if (!settings) return null;
+  return (
+    <section className="mb-6 flex flex-col gap-2">
+      <h2 className={sectionTitle}>Meals to plan</h2>
+      <div className={`${card} px-3.5 py-1.5`}>
+        <Switch label="Daily smoothie" checked={settings.dailySmoothie}
+          hint="Freezer packs made on prep day, blended with milk each morning. Nut-free, so the toddler can share."
+          onChange={(v) => void updateSettings(db, (s) => ({ ...s, dailySmoothie: v }))} />
+      </div>
+    </section>
+  );
+}
 
 /** The household's own planning rules (DESIGN §4a). Kept meals never count against them. */
 function HouseRulesSection() {

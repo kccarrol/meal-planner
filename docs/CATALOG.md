@@ -1,7 +1,7 @@
 # Starter catalog and recipe library (M2a, M2b)
 
 **Files:** `src/catalog/curated.ts` (hand-curated fields) · `src/catalog/usda-extract.json` (the USDA rows used) · `src/catalog/catalog.json` (built output the app seeds from) · `src/catalog/build.ts`, `validate.ts`
-**Library files:** `src/catalog/starter.ts` (the 60 recipes, as plain-text lines) · `src/catalog/starter-library.json` (built: recipes plus matched lines) · `src/catalog/library.ts` (build and checks)
+**Library files:** `src/catalog/starter.ts` (the 63 recipes, as plain-text lines) · `src/catalog/starter-library.json` (built: recipes plus matched lines) · `src/catalog/library.ts` (build and checks)
 **Commands:** `npm run catalog:build` (rebuild and validate both) · `npm run catalog:check` (validate; fails if catalog.json is stale) · `npm run catalog:build -- --usda <dir>` (refresh the extract from an unzipped SR Legacy CSV download)
 
 ## What's in it
@@ -27,7 +27,7 @@
 Unique ids, names and aliases (so recipe matching is unambiguous); finite, non-negative nutrition; calories within 25% of 4/4/9 (fiber 2); added sugar ≤ carbs; count items have a weight; a shelf life, a package and a positive whole-cent price for every ingredient, within a plausible price per 100 g; allergen words tagged; hazard notes present. The test also confirms all 106 spike recipe lines resolve against the real catalog.
 
 ## Starter library (M2b)
-60 original recipes, all tagged mild: 12 breakfasts, 12 lunches, 26 dinners, 10 snacks. By cuisine: American 26, Mexican 10, Asian-inspired 10, Italian & Mediterranean 14. Lines are written as plain text and read by the same parser as user recipes, so the library also tests the parser and matcher.
+63 original recipes, all tagged mild: 12 breakfasts, 12 lunches, 26 dinners, 13 snacks (3 of them daily smoothies, tagged `smoothie`, nut-free; added in library version 2). By cuisine: American 29, Mexican 10, Asian-inspired 10, Italian & Mediterranean 14. Lines are written as plain text and read by the same parser as user recipes, so the library also tests the parser and matcher.
 
 | Target (PLAN M2b) | Result |
 |---|---|

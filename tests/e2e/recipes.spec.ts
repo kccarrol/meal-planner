@@ -4,13 +4,13 @@ import { completeSetup } from './helpers';
 test('browse and filter recipes, open one, and come back to the same filters', async ({ page }) => {
   await completeSetup(page, ['eggs']);
   await page.getByRole('link', { name: 'Recipes' }).click();
-  await expect(page.getByTestId('recipe-count')).toHaveText('60 recipes');
+  await expect(page.getByTestId('recipe-count')).toHaveText('63 recipes');
 
   await page.getByRole('radiogroup', { name: 'Meal' }).getByRole('radio', { name: 'Lunch' }).click();
   await page.getByRole('group', { name: 'Filters' }).getByRole('button', { name: 'Packable' }).click();
   await page.getByRole('group', { name: 'Filters' }).getByRole('button', { name: 'Nut-free' }).click();
   const count = page.getByTestId('recipe-count');
-  await expect(count).toContainText('of 60');
+  await expect(count).toContainText('of 63');
   await expect(page.getByTestId('active-filters')).toHaveText('Lunch · Packable · Nut-free');
   const filtered = await count.textContent();
 
@@ -53,7 +53,7 @@ test('a new recipe is saved with its calories, cost and allergens worked out', a
 
   await page.getByRole('button', { name: 'Delete recipe' }).click();
   await page.getByRole('dialog', { name: 'Delete this recipe?' }).getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByTestId('recipe-count')).toHaveText('60 recipes');
+  await expect(page.getByTestId('recipe-count')).toHaveText('63 recipes');
 });
 
 test('editing a starter recipe saves your own copy, which can be restored', async ({ page }) => {

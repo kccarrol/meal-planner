@@ -30,7 +30,7 @@ describe('seeding the catalog and starter library', () => {
     const d = fresh();
     expect(await seedDatabase(d, async () => seed, { catalog: 1, library: 1 })).toEqual({ catalog: true, library: true });
     expect(await d.ingredients.count()).toBe(catalog.ingredients.length);
-    expect(await d.recipes.count()).toBe(60);
+    expect(await d.recipes.count()).toBe(63);
     expect(await d.recipeIngredients.count()).toBe(library.recipeIngredients.length);
     expect(await seedDatabase(d, async () => { throw new Error('should not load'); }, { catalog: 1, library: 1 })).toEqual({ catalog: false, library: false });
   });

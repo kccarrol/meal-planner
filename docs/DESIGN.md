@@ -120,7 +120,7 @@ The canvas gained screens and settings taken from the household's existing meal-
 | "Never plan" list | Duplicates the existing "Don't plan this" rating (PLAN-8) | **Built as a view of disliked recipes** with "Allow again", not a second list |
 | **Freeze cooked meals** (off) | Yes, with a change: PLAN §4.5 let the planner freeze leftovers (already deferred to v1.1). The household doesn't freeze cooked food | **Built** as `Settings.freezeCookedMeals` (default off). The v1.1 leftover-freezing move only runs when it is on. Raw food in the freezer is unaffected. Canvas screens no longer freeze the chili |
 | **Sunday prep** screen | Yes: PLAN-18 already encourages weekend batch cooking, and Sunday is day 2 of the Sat→Fri week | **Scheduled for M5b/M6**: it is a view of the plan (batch dinners, assembled-ahead bakes, packed lunches, make-ahead breakfasts), so it needs the plan screens. Every item must respect `leftoverShelfLifeDays` (review found a Friday daycare lunch packed on Sunday, 5 days ahead; fixed on the canvas) |
-| **Daily smoothie** slot | Partly: PLAN-1 and the calorie shares (PLAN §4.3) assume 4 slots | **Next**: an optional daily smoothie taken from the snack calorie share, using nut-free smoothie recipes so the toddler can share. Needs starter recipes and a slot-share change |
+| **Daily smoothie** slot | Partly: PLAN-1 and the calorie shares (PLAN §4.3) assume 4 slots | **Built**, off by default (`Settings.dailySmoothie`). When on, a smoothie slot follows breakfast each day and takes only recipes tagged `smoothie` (3 nut-free starter smoothies), which leave the regular snack. Fixed portion: 10% of an adult's day, 6% of a toddler's (milk already covers much of it); the gap-closing snack may then shrink to ¼ of its usual size so the toddler stays inside the calorie band |
 | **Monthly bulk trip** | No, for v1: the plan horizon is one week, mid-week trips are out of scope, and the cost model already buys a bigger pack when the extra keeps and saves money (example E5) | **v2 candidate** (PLAN §11). The canvas artboard is marked as a proposal |
 
 ## 5. Planner model: final definitions (corrects PLAN v2.3)
@@ -194,4 +194,4 @@ The full schema is in [`src/data/schema.ts`](../src/data/schema.ts) (passes `tsc
 | Bulk buys | **Save long-term by default** (carryover 0.8); a **Cash-tight week** switch on the Plan screen sets carryover to 0 for that plan only |
 | Color review (v1.2): one meaning per color, `control` token, switches, dark theme | **Applied** to tokens, mockups and `src/styles.css` |
 | Remaining screens (§4 list) | Drawn just before their milestone |
-| Meal-prep additions (§4a) | House rules, Never plan and Freezer **built**; Sunday prep with M5b/M6; smoothie next; monthly bulk trip **v2** |
+| Meal-prep additions (§4a) | House rules, Never plan, Freezer and Daily smoothie **built**; Sunday prep with M5b/M6; monthly bulk trip **v2** |

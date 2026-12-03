@@ -35,7 +35,7 @@ export const KCAL_RANGE: Record<MealType, [number, number]> = {
 const SPICY = new Set(['jalapeno', 'cayenne', 'redPepperFlakes', 'hotSauce', 'sriracha']);
 
 export const TARGETS = {
-  total: 60, breakfast: 12, quickBreakfast: 8, lunch: 12, dinner: 26, snack: 10,
+  total: 63, breakfast: 12, quickBreakfast: 8, lunch: 12, dinner: 26, snack: 13, smoothies: 3,
   daycareLunches: 10, leftoverDinners: 15, weeknightDinners: 20, perCuisine: 8
 };
 
@@ -107,6 +107,13 @@ export function validateLibrary(lib: Library, ingredients: Ingredient[]): { erro
     byCuisine: lib.recipes.reduce<Record<string, number>>((a, r) => ({ ...a, [r.cuisine!]: (a[r.cuisine!] ?? 0) + 1 }), {})
   };
   const t = TARGETS;
+  const smoothies = lib.recipes.filter((r) => r.tags.includes('smoothie'));
+  if (smoothies.length < t.smoothies) errors.push(`${smoothies.length} smoothies (want ≥ ${t.smoothies})`);
+  for (const r of smoothies) {
+    const f = facts.get(r.id)!;
+    if (!r.mealTypes.includes('snack')) errors.push(`${r.id}: a smoothie must be a snack recipe`);
+    if (!f.nutFree || avoidsForAge(f, byId)) errors.push(`${r.id}: smoothies must be nut-free and safe at age ${TODDLER_AGE}`);
+  }
   if (lib.recipes.length !== t.total) errors.push(`${lib.recipes.length} recipes (want ${t.total})`);
   for (const m of ['breakfast', 'lunch', 'dinner', 'snack'] as const) {
     if (Math.abs(stats.byMeal[m] - t[m]) > 2) errors.push(`${stats.byMeal[m]} ${m} recipes (want about ${t[m]})`);

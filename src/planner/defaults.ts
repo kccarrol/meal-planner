@@ -17,7 +17,8 @@ export function withSettingsDefaults(s: Settings): Settings {
   return {
     ...s,
     houseRules: { ...d.houseRules, ...(s.houseRules ?? {}) },
-    freezeCookedMeals: s.freezeCookedMeals ?? d.freezeCookedMeals
+    freezeCookedMeals: s.freezeCookedMeals ?? d.freezeCookedMeals,
+    dailySmoothie: s.dailySmoothie ?? d.dailySmoothie
   };
 }
 
@@ -55,6 +56,7 @@ export function defaultSettings(): Settings {
     expiringSoonDays: 3,
     snackRecipesPerWeek: 2,
     houseRules: defaultHouseRules(),
-    freezeCookedMeals: false
+    freezeCookedMeals: false,
+    dailySmoothie: false
   };
 }
