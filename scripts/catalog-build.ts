@@ -8,10 +8,13 @@ import { join } from 'node:path';
 import { buildCatalog, type UsdaExtract, type UsdaFood } from '../src/catalog/build';
 import { CURATED } from '../src/catalog/curated';
 import { validateCatalog } from '../src/catalog/validate';
+import { buildLibrary, validateLibrary } from '../src/catalog/library';
+import { STARTER } from '../src/catalog/starter';
 
 const ROOT = join(import.meta.dirname, '..');
 const EXTRACT = join(ROOT, 'src/catalog/usda-extract.json');
 const OUT = join(ROOT, 'src/catalog/catalog.json');
+const LIB_OUT = join(ROOT, 'src/catalog/starter-library.json');
 const args = process.argv.slice(2);
 const usdaDir = args.includes('--usda') ? args[args.indexOf('--usda') + 1] : undefined;
 const checkOnly = args.includes('--check');
@@ -93,22 +96,30 @@ if (usdaDir) {
 
 const ex = JSON.parse(readFileSync(EXTRACT, 'utf8')) as UsdaExtract;
 const { problems, ...catalog } = buildCatalog(CURATED, ex);
-const errors = [...problems, ...validateCatalog(catalog, CURATED)];
+const { problems: libProblems, ...library } = buildLibrary(STARTER, catalog.ingredients);
+const { errors: libErrors, stats } = validateLibrary(library, catalog.ingredients);
+const errors = [...problems, ...validateCatalog(catalog, CURATED), ...libProblems, ...libErrors];
 const json = JSON.stringify(catalog, null, 1) + '\n';
+const libJson = JSON.stringify(library, null, 1) + '\n';
+const read = (f: string) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } };
 
 if (checkOnly) {
-  const stale = readFileSync(OUT, 'utf8') !== json;
-  if (stale) errors.push('catalog.json is out of date: run npm run catalog:build');
+  if (read(OUT) !== json) errors.push('catalog.json is out of date: run npm run catalog:build');
+  if (read(LIB_OUT) !== libJson) errors.push('starter-library.json is out of date: run npm run catalog:build');
 } else if (!errors.length) {
   writeFileSync(OUT, json);
+  writeFileSync(LIB_OUT, libJson);
 }
 
 const n = catalog.ingredients.length;
 const byAisle = Object.entries(catalog.ingredients.reduce<Record<string, number>>((a, i) => ({ ...a, [i.aisle]: (a[i.aisle] ?? 0) + 1 }), {}))
   .map(([k, v]) => `${k} ${v}`).join(', ');
 console.log(`${n} ingredients (${byAisle}), ${catalog.packageSizes.length} package sizes, ${catalog.prices.length} prices`);
+console.log(`${library.recipes.length} starter recipes: ${Object.entries(stats.byMeal).map(([k, v]) => `${v} ${k}`).join(', ')} · ` +
+  `${stats.quickBreakfasts} quick breakfasts · ${stats.daycareLunches.length} daycare lunches · ${stats.leftoverDinners} leftover dinners · ` +
+  `${stats.weeknightDinners} weeknight dinners · ${Object.entries(stats.byCuisine).map(([k, v]) => `${k} ${v}`).join(', ')}`);
 if (errors.length) {
   console.error(`\n${errors.length} problem(s):\n  ${errors.join('\n  ')}`);
   process.exit(1);
 }
-console.log(checkOnly ? 'Catalog is valid and up to date.' : `Wrote ${OUT}`);
+console.log(checkOnly ? 'Catalog and starter library are valid and up to date.' : `Wrote ${OUT} and ${LIB_OUT}`);

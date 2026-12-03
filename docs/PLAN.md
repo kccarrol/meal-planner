@@ -1,8 +1,8 @@
 # Meal Planner: Project Plan
 
-**Status:** v2.8 (M2a catalog done; see §12 Changelog)
+**Status:** v2.9 (M2b starter library done; see §12 Changelog)
 **Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (v3.2) · Design: [DESIGN.md](DESIGN.md)
-**Next:** M0, M1, the planner spike ([SPIKE.md](SPIKE.md)) and M2a (catalog: [CATALOG.md](CATALOG.md)) are done. Next: M2b (the 60-recipe starter library)
+**Next:** M0, M1, the planner spike ([SPIKE.md](SPIKE.md)) M2a and M2b (catalog and 60-recipe starter library: [CATALOG.md](CATALOG.md)) are done. Next: M3 (inventory, onboarding, backup)
 
 ---
 
@@ -336,6 +336,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 Multiple accounts/sync, per-person allergies, live store prices, AI-generated recipes, personal calorie or diet goals, mid-week top-up shopping trips, ingredient substitution groups ("any frozen veg"). Substitution groups are the top candidate for v2, since they would make more use of the pantry. **Baby-food mode** (purées and mashes taken from family meals, honey and salt rules for under 1) is the next candidate, for when the baby starts solids.
 
 ## 12. Changelog
+- **v2.9 (M2b starter library):** 60 original mild recipes (12 breakfasts, 12 lunches, 26 dinners, 10 snacks), built and validated with the catalog. Running the spike planner on the real data showed the soft dinner-repeat penalty losing to grocery cost (the same two dinners all week from an empty pantry), so the weekly dinner limit is now a hard rule. New M5a issues in SPIKE.md.
 - **v2.8 (M2a catalog):** 295 ingredients built from USDA SR Legacy plus a curated list (`npm run catalog:build`, `catalog:check`); see CATALOG.md. Conservative allergen tags (granola, granola bars, chocolate chips, bagels, condensed tomato soup) and a name-based allergen check in validation.
 - **v2.7 (planner spike):** Saturday-breakfast-before-shopping became a soft cost with a heads-up; new variety settings (same dish twice in a day, back-to-back dinners, snack limit); `pantryValueUsedCents` for "used $X of food you had". Open issues for M5a in SPIKE.md.
 - **v2.6:** the owner chose an **end-of-week check** over silent next-morning confirmation: meals are still deducted provisionally when their day passes, and a ~30-second Saturday check corrects them before the new plan (PLAN-23, INV-5).

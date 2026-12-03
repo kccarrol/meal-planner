@@ -225,7 +225,9 @@
    "aliases": [],
    "aisle": "produce",
    "baseUnit": "g",
-   "unitMap": {},
+   "unitMap": {
+    "cup": 128
+   },
    "nutrition": {
     "kcal": 35,
     "proteinG": 0.64,
@@ -7326,7 +7328,8 @@
    "aisle": "pantry",
    "baseUnit": "g",
    "unitMap": {
-    "tbsp": 16
+    "tbsp": 16,
+    "cup": 256
    },
    "nutrition": {
     "kcal": 617,
@@ -8517,7 +8520,8 @@
    "baseUnit": "g",
    "unitMap": {
     "tbsp": 20,
-    "tsp": 7
+    "tsp": 7,
+    "cup": 320
    },
    "nutrition": {
     "kcal": 278,

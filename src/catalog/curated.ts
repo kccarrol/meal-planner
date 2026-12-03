@@ -78,7 +78,7 @@ export const CURATED: Curated[] = [
   veg('carrot', 'carrots', 'Carrots, raw', [[907, '2 lb bag', 199], [454, '1 lb bag', 119]],
     { aliases: ['carrot'], unitMap: { medium: 61, large: 72 }, hazard: ['prepare', 'cook until soft or grate; raw rounds are a choking risk'], shelf: { fridge: 28 } }),
   veg('babyCarrots', 'baby carrots', 'Carrots, baby, raw', [[454, '1 lb bag', 149], [907, '2 lb bag', 279]],
-    { hazard: ['prepare', 'steam soft or cut into thin sticks'], shelf: { fridge: 21 } }),
+    { unitMap: { cup: 128 }, hazard: ['prepare', 'steam soft or cut into thin sticks'], shelf: { fridge: 21 } }),
   veg('celery', 'celery', 'Celery, raw', [[450, '1 bunch', 179]],
     { aliases: ['celery stalks', 'celery stalk'], unitMap: { stalk: 40, rib: 40 }, hazard: ['prepare', 'cook soft or slice thin across the strings'], shelf: { fridge: 21 } }),
   veg('potato', 'russet potatoes', 'Potatoes, russet, flesh and skin, raw (Includes foods for USDA\'s Food Distribution Program)', [[2268, '5 lb bag', 399], [213, '1 loose (~7.5 oz)', 45]],
@@ -525,7 +525,7 @@ export const CURATED: Curated[] = [
   pantry('almondButter', 'almond butter', 'Nuts, almond butter, plain, without salt added', [[340, '12 oz jar', 799]],
     { unitMap: { tbsp: 16 }, nova: 3, allergens: ['treeNut'], notAllergens: ['milk'], hazard: SPREAD }),
   pantry('sunButter', 'sunflower seed butter', 'Seeds, sunflower seed butter, with salt added (Includes foods for USDA\'s Food Distribution Program)', [[454, '16 oz jar', 499]],
-    { aliases: ['sunflower butter', 'sunbutter', 'seed butter'], unitMap: { tbsp: 16 }, nova: 3, notAllergens: ['milk'], sugar: 5, hazard: SPREAD,
+    { aliases: ['sunflower butter', 'sunbutter', 'seed butter'], unitMap: { tbsp: 16, cup: 256 }, nova: 3, notAllergens: ['milk'], sugar: 5, hazard: SPREAD,
       note: 'nut-free spread for daycare lunches' }),
   pantry('sunflowerSeeds', 'sunflower seeds', 'Seeds, sunflower seed kernels, dry roasted, with salt added', [[227, '8 oz bag', 249]],
     { aliases: ['sunflower kernels'], unitMap: { cup: 128, tbsp: 8 }, nova: 3, hazard: ['avoid', 'whole seeds are a choking risk under 4; grind them'], avoidUnderAge: 4 }),
@@ -600,7 +600,7 @@ export const CURATED: Curated[] = [
   cond('powderedSugar', 'powdered sugar', 'Sugars, powdered', [[907, '2 lb bag', 299]],
     { aliases: ['confectioners sugar', 'icing sugar'], unitMap: { cup: 120, tbsp: 7.8 }, nova: 2, sugar: 'all', shelf: { pantry: 730 } }),
   cond('jam', 'jam', 'Jams and preserves', [[510, '18 oz jar', 349]],
-    { aliases: ['jelly', 'fruit preserves', 'strawberry jam', 'grape jelly'], unitMap: { tbsp: 20, tsp: 7 }, sugar: 'all', shelf: { fridge: 180 } }),
+    { aliases: ['jelly', 'fruit preserves', 'strawberry jam', 'grape jelly'], unitMap: { tbsp: 20, tsp: 7, cup: 320 }, sugar: 'all', shelf: { fridge: 180 } }),
 
   // ---------------- Baking ----------------
   cond('vanilla', 'vanilla extract', 'Vanilla extract', [[59, '2 fl oz bottle', 499]],

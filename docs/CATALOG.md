@@ -1,7 +1,8 @@
-# Starter ingredient catalog (M2a)
+# Starter catalog and recipe library (M2a, M2b)
 
 **Files:** `src/catalog/curated.ts` (hand-curated fields) · `src/catalog/usda-extract.json` (the USDA rows used) · `src/catalog/catalog.json` (built output the app seeds from) · `src/catalog/build.ts`, `validate.ts`
-**Commands:** `npm run catalog:build` (rebuild and validate) · `npm run catalog:check` (validate; fails if catalog.json is stale) · `npm run catalog:build -- --usda <dir>` (refresh the extract from an unzipped SR Legacy CSV download)
+**Library files:** `src/catalog/starter.ts` (the 60 recipes, as plain-text lines) · `src/catalog/starter-library.json` (built: recipes plus matched lines) · `src/catalog/library.ts` (build and checks)
+**Commands:** `npm run catalog:build` (rebuild and validate both) · `npm run catalog:check` (validate; fails if catalog.json is stale) · `npm run catalog:build -- --usda <dir>` (refresh the extract from an unzipped SR Legacy CSV download)
 
 ## What's in it
 295 ingredients: produce 64, pantry 121, dairy & chilled 27, frozen 19, meat & fish 21, bakery 9, spices 34. 342 package sizes, each with a seed price.
@@ -24,3 +25,22 @@
 
 ## Checks (`catalog:check` and `src/catalog/catalog.test.ts`)
 Unique ids, names and aliases (so recipe matching is unambiguous); finite, non-negative nutrition; calories within 25% of 4/4/9 (fiber 2); added sugar ≤ carbs; count items have a weight; a shelf life, a package and a positive whole-cent price for every ingredient, within a plausible price per 100 g; allergen words tagged; hazard notes present. The test also confirms all 106 spike recipe lines resolve against the real catalog.
+
+## Starter library (M2b)
+60 original recipes, all tagged mild: 12 breakfasts, 12 lunches, 26 dinners, 10 snacks. By cuisine: American 26, Mexican 10, Asian-inspired 10, Italian & Mediterranean 14. Lines are written as plain text and read by the same parser as user recipes, so the library also tests the parser and matcher.
+
+| Target (PLAN M2b) | Result |
+|---|---|
+| ≥ 8 breakfasts at ≤ 15 min | 11 |
+| ≥ 10 packable, nut-free, toddler-safe daycare lunches | 11 |
+| ≥ 15 dinners that make good leftovers (tag `leftovers`, keeps ≥ 3 days, ≥ 6 servings) | 21 |
+| ≥ 20 weeknight dinners at ≤ 45 active min | 23 |
+| Every line matched to the catalog | yes: allergen facts are verified for every recipe |
+
+**Checks** (`library.ts`, run by `catalog:build`): unique ids and titles; every line matched with a usable amount; calories per nominal serving in range (breakfast 200–800, lunch 250–900, dinner 350–1100, snack 60–450); dinners ≥ 15 g protein; ≤ 1,500 mg sodium per serving; spicy ingredients (jalapeño, cayenne, chili flakes, hot sauce, sriracha) only as optional lines; packable recipes hold nothing a 2-year-old must avoid (honey is allowed: its limit is age 1).
+
+**Notes**
+- Allergens are never written on a recipe; they come from the ingredients. Peanut-butter toast is a home breakfast only; daycare gets sunflower-seed-butter sandwiches.
+- Soups are served with toast so a serving is a real dinner; the sausage soup is half sausage, half turkey to keep sodium under the limit.
+- `toddlerPrepNote` says how to adapt a dish for the 2-year-old (quarter grapes and tomatoes, mash beans, flake fish).
+- `weekend` marks long cooks (pot roast, lasagna, pizza dough, meatloaf); `batch` marks lunches made once for the week (pasta salad, bean burritos).

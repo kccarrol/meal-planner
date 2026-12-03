@@ -30,4 +30,8 @@ Sample week (seed 2): [spike-sample-week.txt](design/spike-sample-week.txt).
 - **Snacks are too samey** with only 3 snack recipes. The starter library (M2a) needs about 8, plus staple snacks (fruit, cheese, yogurt) chosen per day.
 - **Packed lunches are cooked fresh each day.** Pasta salad on Tue, Thu and Fri should be one batch. Add a "batch for the week" option for packable lunches.
 - **Search speed:** evaluation is still a full re-simulation (~0.1 ms). Incremental evaluation (re-cost only the changed day and ingredients) would allow more restarts and close the remaining $1–3 gap.
+- **Found on the real catalog and library (M2b):**
+  - The weekly dinner limit was a soft $2 penalty, cheaper than a second dinner's groceries, so an empty pantry gave mac & cheese 4 nights plus 3 leftover lunches. **Fixed:** the limit is now a hard rule.
+  - Still too samey: banana muffins for 6 breakfasts and several snacks (a recipe used as both breakfast and snack is counted separately for each), and the same dinner can still land on back-to-back nights (a $1 penalty). M5a should count a recipe's uses across all meal types, leftovers included, and weigh repeats against the grocery cost of variety.
+  - A first week from an empty pantry is about $155–160 at the till ($98 true cost), because staples (spices, oil, flour, rice) are bought in full packages. Onboarding should collect what's already in the kitchen (M3).
 - **Not covered by the spike:** status items running "low" (bought, but not checked against use), freezing part of a dinner for a later week, receipt prices, and one-off overrides (daycare closed).

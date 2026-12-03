@@ -487,7 +487,11 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     }
     return m;
   };
-  for (const n of count((x) => x.mealType === 'dinner').values()) variety += Math.max(0, n - v.dinnerMaxPerWeek) * v.extraRepeatPenaltyCents.dinner;
+  // The weekly dinner cap is a hard rule: a soft penalty lost to the cost of buying a second dinner's ingredients,
+  // and an empty pantry then gave the same two dinners all week (found on the real catalog in M2b).
+  for (const [rid, n] of count((x) => x.mealType === 'dinner')) {
+    if (n > v.dinnerMaxPerWeek) violations.push(`${rid} planned for dinner ${n} times (limit ${v.dinnerMaxPerWeek})`);
+  }
   for (const n of count((x) => x.mealType === 'breakfast').values()) variety += Math.max(0, n - v.breakfastMaxPerWeek) * v.extraRepeatPenaltyCents.breakfast;
   for (const n of count((x) => x.daycare).values()) variety += Math.max(0, n - v.daycareLunchMaxPerWeek) * v.extraRepeatPenaltyCents.daycareLunch;
   for (const n of count((x) => x.mealType === 'snack').values()) variety += Math.max(0, n - v.snackMaxPerWeek) * v.snackRepeatPenaltyCents;
