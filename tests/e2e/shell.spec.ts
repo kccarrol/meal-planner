@@ -21,12 +21,20 @@ test('settings shows the database version from on-device storage', async ({ page
   await expect(page.getByTestId('persistence')).not.toHaveText('Checking…');
 });
 
-test('opens offline after the first visit', async ({ page, context }) => {
+test('opens offline after the first visit', async ({ page, context, browserName }) => {
   await page.goto('/');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   // reload once so the service worker controls the page
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  // The app shell must be in the offline cache, so any page can open without a network.
+  await expect.poll(() => page.evaluate(async () => {
+    const keys = (await Promise.all((await caches.keys()).map(async (k) => (await caches.open(k)).keys()))).flat();
+    return keys.some((r) => new URL(r.url).pathname === '/index.html');
+  })).toBe(true);
+  // Playwright's WebKit fails any navigation while emulating offline ("WebKit encountered an internal error"),
+  // before the service worker can answer, so the real offline load is checked in Chromium only.
+  if (browserName === 'webkit') return;
   await context.setOffline(true);
   await page.goto('/pantry');
   await expect(page.getByRole('heading', { level: 1, name: 'Pantry' })).toBeVisible();
