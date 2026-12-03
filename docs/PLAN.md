@@ -2,7 +2,7 @@
 
 **Status:** v2.4 (cost-model fix from design phase; see §12 Changelog)
 **Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (v3.2) · Design: [DESIGN.md](DESIGN.md)
-**Next:** Design phase (screen mockups, detailed schema, worked planner examples)
+**Next:** Implementation, starting with M0 (project setup), M1 (core library) and the planner spike
 
 ---
 
