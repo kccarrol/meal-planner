@@ -1,7 +1,7 @@
 # Meal Planner: Project Plan
 
-**Status:** v2.1 (household details added; see §12 Changelog)
-**Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (v3)
+**Status:** v2.2 (second deep review; see §12 Changelog)
+**Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (v3.2)
 **Next:** Design phase (screen mockups, detailed schema, worked planner examples)
 
 ---
@@ -80,10 +80,10 @@
 | `recipes` | id, title, mealTypes[], servings, prepMin, cookMin, activeMin, steps[], tags[] (incl. `spicy`), cuisine, packable, freezable, toddlerPrepNote?, leftoverShelfLifeDays (default 4), source (`starter`/`user`/`import`), starterId?, starterVersion?, sourceUrl?, nutritionOverride? | `nutFree` and other allergen facts are **computed**, never stored |
 | `recipeIngredients` | recipeId, ingredientId \| null, rawText, qty (base), optional, note | `ingredientId = null` means not yet matched to the catalog. While any line is unmatched the recipe is unverified for allergens |
 | `ratings` | recipeId, rating (`fav`/`neutral`/`dislike`), cookedCount, lastCookedAt | |
-| `mealPlans` | id, startDate, shoppingDate, status (`draft`/`active`/`done`), seed, totals snapshot | |
-| `plannedMeals` | id, planId, date, slot (`breakfast`/`lunch`/`dinner`/`snack`), group (`all`/`adults`/`kids`), kind (`recipe`/`leftover`/`stapleSnack`), recipeId?, leftoverOfMealId?, scale, locked, outcome (`planned`/`cooked`/`skipped`/`ateOut`), outcomeAt? | `scale` > 1 means batch-cooking for leftovers |
-| `shoppingItems` | planId, ingredientId?, freeText?, storeId, qtyBase, packages, estCents, checked, actualCents?, isExtra | `isExtra` = manual non-plan item (e.g. paper towels); not counted in the plan's cost |
-| `settings` | household {adults, kids: [{name?, ageYears, includeInPlans}]}, groupSchedule[day][slot] → {group, mode: `home`/`packed`/`daycare`}, shoppingDay (Sat), shoppingTime (`morning`/`afternoon`), allergies[], diets[], excludedIngredients[], variety rules, healthWeightPerDay (150¢), produceFloor, pantryCarryoverFactor (0.8), secondStoreMinSavingsCents (500), expiringSoonDays (3), snackRecipesPerWeek (2), weeknightMaxActiveMin (45), importHelperUrl?, lastBackupAt | One record |
+| `mealPlans` | id, startDate, shoppingDate, status (`draft`/`active`/`done`), seed, scheduleOverrides[date][slot] → {group, mode \| `none`}, totals snapshot | Overrides cover one-off changes such as daycare closed or a sick day |
+| `plannedMeals` | id, planId, date, slot (`breakfast`/`lunch`/`dinner`/`snack`), group (`all`/`adults`/`kids`), kind (`recipe`/`leftover`/`stapleSnack`), recipeId?, leftoverOfMealId?, scale, locked, outcome (`planned`/`cooked`/`skipped`/`ateOut`/`unknown`), outcomeAt? | `scale` > 1 means batch-cooking for leftovers |
+| `shoppingItems` | planId, ingredientId?, freeText?, storeId, qtyBase, packages, estCents, state (`open`/`bought`/`notBought`), boughtStoreId?, actualCents?, isExtra | `isExtra` = manual non-plan item (e.g. paper towels); not counted in the plan's cost |
+| `settings` | household {adults: [{name?, kcalRef, breastfeeding}], kids: [{name?, ageYears, includeInPlans}]}, groupSchedule[day][slot] → {group, mode: `home`/`packed`/`daycare`}, shoppingDay (Sat), shoppingTime (`morning`/`afternoon`), allergies[], diets[], excludedIngredients[], variety rules, healthWeightPerDay (150¢), produceFloor, pantryCarryoverFactor (0.8), secondStoreMinSavingsCents (500), expiringSoonDays (3), snackRecipesPerWeek (2), weeknightMaxActiveMin (45), weekdayBreakfastMaxActiveMin (10), daycareLunchMaxActiveMin (10), variety {…see §4.9}, importHelperUrl?, lastBackupAt | One record |
 | `meta` | schemaVersion, catalogVersion, starterLibraryVersion | Drives migrations and seed updates |
 
 ### 3.3 Migrations and seed updates
@@ -125,11 +125,14 @@ What this produces:
 
 - **Converted to dollars:** `healthPenalty = healthWeightPerDay × (100 − dailyScore) / 100`, averaged across people. With the default $1.50/day, the planner accepts up to **$1.50/day extra** to go from the worst to the best health score, and never more. That is the "budget first, health second" setting as a single number.
 - **Safety floors (hard rules, not traded against cost):**
-  - **Calorie adequacy:** each person's daily calories must fall within **85–115%** of an age-based reference (adults ~2,000–2,400; age 2 ≈ 1,000). This stops the cost minimizer from saving money by underfeeding. It is not a diet target; it just makes sure everyone gets fed.
-  - **Young-child food safety (under 4):** ingredients marked `avoid` (whole nuts, popcorn, hard candy) are excluded from the child's portion. Ingredients marked `prepare` (grapes, cherry tomatoes, hot dogs, raw carrot) get an automatic prep note ("quarter grapes lengthwise"). Honey is `avoid` under age 1.
-  - **Toddler milk:** about 2 cups/day of milk is planned as a daily staple for ages 1–3 and is included in the budget.
+  - **Calorie adequacy:** each person's daily calories must fall within **85–115%** of their reference. Adults set it per person (presets ~1,800 / 2,000 / 2,400 / 2,800). A **breastfeeding** adult gets **+400 kcal/day** automatically. Ages 1–3 ≈ 1,000. All drinks and staples (e.g. the toddler's milk) count toward the total. This stops the cost minimizer from saving money by underfeeding. It is not a diet target; it just makes sure everyone gets fed.
+  - **Young-child food safety (under 4):** ingredients marked `avoid` (whole nuts, popcorn, hard candy, high-mercury fish) are excluded from the child's portion. Ingredients marked `prepare` (grapes, cherry tomatoes, hot dogs, raw carrot, nut butters) get an automatic prep note ("quarter grapes lengthwise", "spread nut butter thinly"). Honey is `avoid` under age 1.
+  - **Nut-free means no peanuts and no tree nuts** (including nut butters, nut oils and nut flours). Daycare lunches must be nut-free.
+  - **Toddler milk:** about 2 cups/day of milk is planned as a daily staple for ages 1–3. It counts toward the toddler's calories and nutrition and is included in the budget.
   - **Spicy dishes:** recipes tagged `spicy` get a note to set aside the toddler's portion before adding heat.
   - **Produce floor:** at least **2 fruit/veg servings per person per day** (setting; cheap options like frozen vegetables and bananas always exist).
+  - **Breastfeeding adult:** the same high-mercury fish `avoid` rule applies.
+- These are general guidelines, not medical advice. The app says so and recommends checking with the family's pediatrician or doctor.
 
 ### 4.3 Portions and who is planned for
 - **Current household:** 2 adults, a 2-year-old and a breastfed baby. The baby has `includeInPlans = false`: no meals, no costs. When the baby starts solids, the user turns it on and sets the age.
@@ -145,8 +148,9 @@ score(plan) = trueCost
             + varietyPenalty            (repeats beyond the limits; soft, $-scaled)
             − preferenceBonus           (favorites; small, $-scaled)
    subject to hard rules: allergies/diets/exclusions, daycare = packable & verified nut-free,
-   packed = packable, calorie band, produce floor, young-child food safety, weeknight dinner
-   active time ≤ 45 min (Mon–Fri), shelf life, locked meals, shopping timing
+   packed = packable, calorie band, produce floor, young-child food safety, active-time caps
+   (weeknight dinner ≤ 45, weekday breakfast ≤ 10, daycare-lunch prep ≤ 10 unless leftovers),
+   shelf life, locked meals, shopping timing
    (lower is better)
 ```
 Every soft term is in dollars, so the trade-offs can be explained in plain language ("this swap is $0.40 cheaper but 12 points less healthy").
@@ -157,7 +161,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 - Cooked leftovers last `leftoverShelfLifeDays` (default 4) in the fridge. If the recipe is `freezable`, the planner can choose to freeze a portion for a later week, and it appears in inventory as a frozen leftover.
 
 ### 4.6 Pipeline
-1. **Filter:** drop recipes that break allergies, diets or exclusions, disliked recipes, and anything unverified (unmatched ingredient lines) for slots that need allergen certainty. Packed slots keep only `packable`; daycare slots keep only `packable` with verified nut-free and no young-child `avoid` ingredients. Weeknight dinners over 45 active minutes are dropped.
+1. **Filter:** drop recipes that break allergies, diets or exclusions, disliked recipes, and anything unverified (unmatched ingredient lines) for slots that need allergen certainty. Packed slots keep only `packable`; daycare slots keep only `packable` with verified nut-free and no young-child `avoid` ingredients. Recipes over a slot's active-time cap are dropped (weeknight dinner 45 min, weekday breakfast 10 min, daycare lunch 10 min unless the lunch is leftovers).
 2. **Simulate inventory:** a working copy of the inventory lots, used up oldest-expiry-first day by day. Purchases arrive on shopping day; leftovers are added as they are produced.
 3. **Greedy build:** dinners first (they drive leftovers), then lunches (leftovers first), breakfasts, snacks. Each slot takes the lowest *marginal* score.
 4. **Leftovers:** for each dinner, try `scale` 1×, 1.5× and 2×, filling the adults' home lunches (and the toddler's daycare lunch when packable) within the leftover shelf life. Weekend batch-cooking is a natural way to keep weeknight dinners under 45 minutes.
@@ -170,6 +174,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 - **Mon–Fri:** the 2-year-old gets a **packed daycare lunch** (packable, verified nut-free, toddler-safe, no reheating); adults eat lunch **at home** (any lunch recipe; the main use for leftovers).
 - **Sat–Sun:** one shared home lunch for the 2 adults and the toddler.
 - Editable per day and per group in Settings.
+- **One-off overrides per plan** (daycare closed, sick day, holiday): the toddler's lunch becomes a home lunch for that day, and the planner re-runs only the affected meals.
 
 ### 4.8 Changing the plan
 - **Swap:** top 5 alternatives for a slot, each showing the change in cost, health and time.
@@ -177,14 +182,27 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 - **Replan from today:** after "ate out", "skipped" or an unplanned purchase, re-plan the remaining days using the current inventory, keeping meals already cooked.
 - **Fallback:** if the solver can't meet every hard rule, it shows the closest plan with the broken rule clearly flagged, and never quietly drops an allergy rule.
 
+### 4.9 Variety and preference defaults (all adjustable)
+| Rule | Default | Penalty |
+|---|---|---|
+| Same dinner recipe (excluding planned leftovers) | ≤ 1×/week | $3 per extra |
+| Same breakfast | ≤ 4×/week | $0.50 per extra |
+| Same daycare lunch | ≤ 2×/week | $1 per extra |
+| Same protein at dinner on consecutive nights (excluding leftovers) | avoid | $1 |
+| Dinner cooked last week | discouraged | $1 |
+| Favorite recipe | boost | −$0.50 per use (at most 2 uses/week) |
+
+These sit on the same dollar scale as cost and health. For example, a favorite is picked over a slightly cheaper meal only when the cheaper one saves less than about 50¢.
+
 ## 5. Key Flows
 
 | Flow | Steps |
 |---|---|
-| **First run (onboarding)** | Household (adults; kids' ages and whether each eats planned meals) → allergies/diets → stores (name 2–3) → shopping day → **quick pantry checklist** (tap common staples you have) → optional fridge/freezer items → generate first plan. Prices start as seed estimates and are refined over time |
+| **First run (onboarding)** | Household (each adult's calorie preset and breastfeeding status; kids' ages and whether each eats planned meals) → allergies/diets → stores (name 2–3) → shopping day → **quick pantry checklist** (tap common staples you have) → optional fridge/freezer items → generate first plan. Prices start as seed estimates and are refined over time |
 | Weekly planning | Plan → "Generate week" → review (cash, true cost, health) → swap/lock → **Approve** → shopping list created |
-| Shopping | List split by store, then aisle → check off → enter actual price (optional) → lot added to inventory with estimated expiry. Extra non-plan items can be added. "Refresh list" re-checks it against the current inventory |
+| Shopping | List split by store, then aisle → check off → enter actual price (optional) → lot added to inventory with estimated expiry. Extra non-plan items can be added. "Refresh list" re-checks it against the current inventory. **Done shopping** → items left unchecked are marked *not bought* → offer to replan the affected meals |
 | Cooking | Today → **Cooked** (or **Skipped** / **Ate out**) → confirm scale → ingredients deducted oldest-expiry-first → leftovers lot created |
+| End of week | Before the next plan is generated, meals left as *planned* are shown → mark cooked / skipped (default: cooked) → inventory reconciled → leftovers carried into next week |
 | Pantry check | Weekly prompt (or on demand): swipe through items expected to be low or expiring → keep / adjust / gone. Keeps the inventory accurate |
 | URL import | Paste URL → helper returns JSON-LD → lines parsed and matched → **review** (map unmatched lines) → save |
 | **Paste-text import** | Paste a recipe's text → same parser and review. Works offline, with no helper |
@@ -201,7 +219,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 6. **Inventory:** by location; expiry badges; quick add; pantry check mode
 7. **Recipes:** search/filter (meal type, cuisine, packable, nut-free, favorites, time); detail; edit; import (URL / paste)
 8. **Import review**
-9. **Settings:** household, schedule, stores, shopping day, diet/allergies/exclusions, variety, health weight, carryover factor, time limit, import helper, backup
+9. **Settings:** household (per-adult calories, breastfeeding, kids' ages), schedule, stores, shopping day, diet/allergies/exclusions, variety, health weight, carryover factor, time caps, import helper, backup
 
 ## 7. Milestones
 
@@ -210,12 +228,12 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 | **M0** | Project setup | Vite + React + TS + Tailwind + PWA shell, Dexie (schema v1 + `meta`), `navigator.storage.persist()`, Vitest/fast-check/Playwright (Chromium + WebKit), lint, CI | Installs on a phone, opens offline, CI green |
 | **M1** | Core domain library | Units/base-unit conversion, money, ingredient-line parser, nutrition, allergen derivation, shelf-life estimates, package rounding, true-cost model, health score | Unit + property tests pass; cost-model worked examples (§4.1) pass |
 | **M2a** | Catalog data pipeline | Script builds ~300 ingredients from a USDA subset + curated fields (aisle, allergens, NOVA, shelf life, unit maps, package sizes, **estimated prices**) | Every ingredient has nutrition, allergens, shelf life, ≥1 package size and a price; validation script passes |
-| **M2b** | Starter library | **60 original recipes** across 4 cuisines × all meal types, with packable / freezable flags | All lines match the catalog; ≥ 10 packable, nut-free, toddler-friendly daycare lunches; ≥ 15 dinners that make good leftovers; ≥ 20 dinners at ≤ 45 active min; nutrition per serving in plausible ranges |
+| **M2b** | Starter library | **60 original, toddler-friendly (mild-by-default) recipes** across 4 cuisines. Target mix: ~12 breakfasts (≥ 8 at ≤ 10 min), ~12 lunches, ~26 dinners, ~10 snacks; packable / freezable flags | All lines match the catalog; ≥ 10 packable, nut-free, toddler-friendly daycare lunches; ≥ 15 dinners that make good leftovers; ≥ 20 dinners at ≤ 45 active min; nutrition per serving in plausible ranges |
 | **M3** | Inventory + onboarding + backup | Onboarding wizard, lots with auto expiry, manual add with autocomplete, status items, pantry check, **export/import backup** | New user reaches a usable inventory in under 5 min; backup round-trips |
 | **M4** | Recipes | Browse/filter/detail/edit/ratings; starter → user copy on edit | User recipe saved with computed nutrition and allergens |
 | **M5a** | Planner engine | §4 in full, in a Web Worker, seeded | Scenario suite (§8) passes; under 5 s for 500 recipes on a mid-range phone profile |
 | **M5b** | Plan UI | Week grid, explanations, swap, lock, regenerate | Plan → swap → regenerate works end to end |
-| **M6** | Shopping + cooking | List (missing only, packages, store split with threshold, aisles, extras, refresh); check-off → lots; Cooked / Skipped / Ate out → deduct + leftovers; **replan from today** | Full loop: plan → shop → cook → replan → inventory correct |
+| **M6** | Shopping + cooking | List (missing only, packages, store split with threshold, aisles, extras, refresh, done-shopping / not-bought); check-off → lots; Cooked / Skipped / Ate out → deduct + leftovers; **replan from today**; end-of-week reconciliation; one-off schedule overrides | Full loop: plan → shop → cook → replan → inventory correct |
 | **M7** | Recipe import | Paste-text import (offline) + URL import via helper (with deploy guide) + review screen | Imports from 10 sample sites' JSON-LD fixtures; unmatched lines block nut-free until mapped |
 | — | **MVP checkpoint** | M0–M7 | Used for one real week with the family |
 | **M8** | Barcode scanning | Camera scan, product cache, Open Food Facts lookup, trace allergens | Common products scan to the correct ingredient and package size |
@@ -231,7 +249,10 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
   - A recipe containing peanut butter never appears in a daycare lunch.
   - An imported recipe with an unmatched line never appears in a daycare lunch.
   - No `avoid` ingredient (e.g. whole nuts, popcorn) ends up in the 2-year-old's portion; `prepare` ingredients always carry their prep note.
-  - No weeknight dinner exceeds 45 active minutes.
+  - No slot exceeds its active-time cap (dinner 45 / breakfast 10 / daycare lunch 10 unless leftovers).
+  - The toddler's milk is counted in the toddler's calories; the breastfeeding adult's reference includes +400 kcal.
+  - A daycare-closed override turns that day's toddler lunch into a home lunch and changes nothing else that is locked or already cooked.
+  - Variety defaults hold unless breaking them saves more than their penalty.
   - A person with `includeInPlans = false` (the baby) adds no meals and no cost.
   - The toddler's sodium stays ≤ 1,200 mg/day, or the health score reflects it.
   - Calorie band and produce floor hold every day for every person.
@@ -258,6 +279,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 | Catalog + 60-recipe content is a large effort | M2 delay | Script-built catalog from USDA; validation scripts; recipes written in a structured format and checked automatically |
 | Receipt OCR is messy | Bad matches | Required review; store-specific alias learning |
 | Imported ingredient lines vary | Bad cost/nutrition | Parser + review screen; unmatched lines flagged; "to taste" lines treated as status-tracked staples |
+| Nutrition/safety rules read as medical advice | Trust/safety | General-guidance disclaimer; rules cite standard guidance (Dietary Guidelines, AAP); the user can adjust them |
 | Recipe-site content rights | Legal | Imports are personal use only; starter recipes are original |
 | Helper misuse | Cost/abuse | Runs in the user's own account; GET only; returns only the extracted JSON-LD; size and time limits |
 
@@ -275,11 +297,15 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 | Household | 2 adults · toddler (2, packed daycare lunch on weekdays) · baby (0, breastfed, **not planned**) | Confirmed |
 | Ages | Entered manually (no automatic aging) | Confirmed |
 | Shopping day | **Saturday** (morning); plan week runs Sat→Fri | Confirmed |
+| Quick-slot caps | Weekday breakfast ≤ 10 active min; daycare lunch prep ≤ 10 min (unless leftovers) | Proposed |
+| Adult calorie references / breastfeeding | Per-adult preset; +400 kcal while breastfeeding | **To ask** |
+| Variety defaults | §4.9 | Proposed |
 
 ## 11. Out of Scope (v1)
-Multiple accounts/sync, per-person allergies, live store prices, AI-generated recipes, personal calorie or diet goals, mid-week top-up shopping trips, ingredient substitution groups ("any frozen veg"). Substitution groups are the top candidate for v2, since they would make more use of the pantry.
+Multiple accounts/sync, per-person allergies, live store prices, AI-generated recipes, personal calorie or diet goals, mid-week top-up shopping trips, ingredient substitution groups ("any frozen veg"). Substitution groups are the top candidate for v2, since they would make more use of the pantry. **Baby-food mode** (purées and mashes taken from family meals, honey and salt rules for under 1) is the next candidate, for when the baby starts solids.
 
 ## 12. Changelog
+- **v2.2 (second deep review):** per-adult calorie reference + breastfeeding +400 kcal; toddler milk counted in nutrition; nut-free defined (peanuts + tree nuts); more toddler hazards (nut butters, high-mercury fish); quick caps for weekday breakfast and daycare-lunch prep; one-off schedule overrides (daycare closed); done-shopping / not-bought handling; end-of-week reconciliation; variety and preference defaults with dollar penalties; starter-library mix; medical disclaimer; baby-food mode as the next candidate.
 - **v2.1:** household is 2 adults + a 2-year-old (daycare lunch) + a breastfed baby (not planned); toddler rules (food safety, sodium 1,200 mg, milk staple, spicy note); Saturday shopping with a Sat→Fri week; 45-min weeknight cap made a hard rule; proposed defaults confirmed.
 - **v2 (deep review):** true-cost model replaces "inventory is free" and the expiry bonus; defined 0–100 health score that maps to $/day; calorie and produce safety floors; calorie-based portions by age; allergens derived from ingredients, with unmatched = unverified; shopping-day and shelf-life timing; leftover shelf life and freezing; person-group lunches in the data model; inventory lots with FIFO; onboarding with seed price estimates; pantry check, skipped/ate-out and replan from today; backup moved into the MVP; paste-text import as an offline fallback; seeded planner; migrations and seed versioning; WebKit testing, benchmark and migration tests; M2 and M5 split; new open questions.
 - **v1:** initial plan.

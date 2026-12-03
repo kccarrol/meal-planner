@@ -1,6 +1,6 @@
 # Meal Planner: Requirements Definition
 
-**Status:** v3.1 (aligned with PLAN v2.1)
+**Status:** v3.2 (aligned with PLAN v2.2)
 **Next phases:** Planning → Design → Implementation → Testing
 
 ## 1. Goal
@@ -73,7 +73,11 @@ The data model will be built so multi-user support can be added later.
 - **PLAN-16** If no plan meets every hard rule, the app says **which rule** blocks it, and never quietly breaks an allergy rule.
 - **PLAN-17** Each meal shows a short explanation (what it uses, cost per serving, health score).
 - **PLAN-18** **Weeknight dinners (Mon–Fri) take ≤ 45 minutes of hands-on time.** Weekend batch cooking is encouraged.
-- **PLAN-19** **Young-child rules (under 4):** choking-hazard foods are excluded or come with prep notes (e.g. quarter grapes); sodium limit 1,200 mg/day for ages 1–3; about 2 cups of milk a day planned for the toddler; spicy dishes note setting aside the toddler's portion before adding heat.
+- **PLAN-19** **Young-child rules (under 4):** choking-hazard foods are excluded or come with prep notes (e.g. quarter grapes); sodium limit 1,200 mg/day for ages 1–3; about 2 cups of milk a day planned for the toddler and counted in their nutrition; spicy dishes note setting aside the toddler's portion before adding heat. "Nut-free" means no peanuts and no tree nuts.
+- **PLAN-20** **Per-adult calorie reference**, with +400 kcal/day for a breastfeeding adult.
+- **PLAN-21** **Quick-slot caps:** weekday breakfast ≤ 10 active minutes; daycare-lunch prep ≤ 10 minutes unless it's leftovers.
+- **PLAN-22** **One-off schedule overrides** for a given week (daycare closed, sick day); only the affected meals are re-planned.
+- **PLAN-23** **End-of-week reconciliation:** meals not yet marked are confirmed before the next plan, so inventory stays accurate.
 
 ### 3.4 Prices
 - **PRICE-1** A **user-maintained price book**: price per package/unit for each ingredient **for each store** (2–3 stores).
@@ -88,13 +92,14 @@ The data model will be built so multi-user support can be added later.
 - **SHOP-5** Shows the estimated total.
 - **SHOP-6** **Store assignment:** each item goes to the store where it is cheapest, and the list is split by store. A second store is used only when it saves at least $5 in total (setting).
 - **SHOP-7** Extra non-plan items can be added (not counted in the plan's cost). "Refresh" re-checks the list against the current inventory.
+- **SHOP-8** **Done shopping:** items left unchecked are marked *not bought*, and the app offers to replan the meals that needed them.
 
 ### 3.6 Preferences & Settings
-- **PREF-1** Household: number of adults and each kid's age; shopping day; lunch schedule per group.
+- **PREF-1** Household: each adult's calorie preset and breastfeeding status; each kid's age and whether they eat planned meals; shopping day; lunch schedule per group.
 - **PREF-2** Dietary restrictions and allergies (hard exclusions; household-wide in v1).
 - **PREF-3** Excluded or disliked ingredients.
 - **PREF-4** Variety rules and how far ahead to treat items as "expiring soon".
-- **PREF-5** Health weight ($/day), safety floors, pantry carryover factor (default 0.8), and an optional cap on weeknight cooking time.
+- **PREF-5** Health weight ($/day), safety floors, pantry carryover factor (default 0.8), and active-time caps (weeknight dinner 45, weekday breakfast 10, daycare lunch 10).
 - **PREF-6** **Onboarding wizard:** household, allergies, stores, shopping day, and a quick tap-to-select pantry checklist; a new user gets to a first plan in about 5 minutes.
 
 ## 4. Non-Functional Requirements
@@ -102,7 +107,7 @@ The data model will be built so multi-user support can be added later.
 - **NFR-2** Plan generation finishes in under about 5 seconds for a library of around 500 recipes.
 - **NFR-3** **Local-first:** all data stays on the device (browser storage); no account or server needed. Works **offline**, including in the store.
 - **NFR-4** Data can be exported and backed up (JSON), with a reminder after 7 days without a backup. **This is part of the MVP.**
-- **NFR-6** Allergen safety: allergen rules are derived from data and enforced as hard rules; the app reminds users to still check product labels.
+- **NFR-6** Allergen safety: allergen rules are derived from data and enforced as hard rules; the app reminds users to still check product labels. Nutrition and child-safety rules are general guidance, not medical advice, and the app says so.
 - **NFR-7** Works on iPhone Safari and Android Chrome when installed to the home screen.
 - **NFR-5** Calculations that can be tested: cost, nutrition and unit-conversion code is covered by unit tests.
 
