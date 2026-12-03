@@ -1,6 +1,6 @@
 # Meal Planner: Design
 
-**Status:** v1 (approved)
+**Status:** v1.1 (simplicity review applied)
 **Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) v3.2 · [PLAN.md](PLAN.md) v2.4
 **Clickable mockups:** "Meal Planner – Screen Designs" canvas on claude.ai (private to the owner): https://claude.ai/artifact/KZQVUp25aFsuLjf89AoLtg
 **Companion files:** [`src/data/schema.ts`](../src/data/schema.ts) (data schema, type-checked) · [`design/worked-examples.mjs`](design/worked-examples.mjs) (cost/health math, runnable)
@@ -13,6 +13,16 @@
 3. **One-handed, one-tap.** Bottom navigation, 44 px+ touch targets, primary actions at the bottom of the screen.
 4. **Safety is quiet but firm.** Nut-free and toddler-safety rules show as calm green chips and orange prep notes. They are never optional toggles mid-flow.
 5. **Rough input is fine.** Onboarding and pantry checks use tap-to-select chips and have/low/out states, not forms.
+
+## 1a. Simplicity rules (from the ease-of-use review)
+1. **One money number per screen.** "$78.40 groceries" is the headline. Everything else is a plain sentence ("Used $23.60 of food you had"). True cost appears only under "How is this worked out?".
+2. **Health is a word, not a score:** Great (85+), Good (70–84), Fair (55–69), Needs work (< 55). Scores stay internal and appear only in tests.
+3. **Zero taps on a normal day.** Meals not ticked by the next morning count as made, and the pantry updates itself. Ticking a meal just records it sooner. "Didn't make it", "We ate out" and "Swap" sit behind a ⋯ button.
+4. **No icon-only actions in lists.** Tap a meal → three labeled choices: **Swap · Keep this · Recipe**.
+5. **Everyday words:** "Keep this" (not lock), "Shuffle the rest" (not regenerate), "Tight week" (not cash-tight / carryover 0), "Saves $1.10" / "Costs $0.60 more" (not deltas), "Healthier / About the same / Less healthy" (not points), "Mark as made" (not cooked/deduct).
+6. **The planner decides details** (batch size, package size, store split); the user sees the result in a sentence and can swap.
+7. **Never interrupt shopping.** No price prompt on check-off; estimated prices can be corrected by tapping them, and are mentioned once after "Done shopping".
+8. **Setup in 4 steps:** Who's eating · Allergies & foods to avoid · Shopping (one store to start, day) · What you have. Calorie levels default sensibly; the only diet question is "Is anyone breastfeeding?".
 
 ## 2. Visual system
 
@@ -47,11 +57,11 @@ Radii: cards 14, buttons 10–12, chips 999, sheets 22 (top). Spacing on a 4 px 
 ```
 Bottom nav:  Today │ Plan │ Shop │ Pantry │ Recipes        Settings: header icon on Today
 Today ──► Recipe detail ──► Mark cooked
-Plan  ──► Swap sheet │ Lock │ Regenerate │ Approve ──► Shop
+Plan  ──► Day ──► Meal: Swap │ Keep this │ Recipe ; Shuffle the rest ; Looks good ──► Shop
 Shop  ──► Store tabs ──► Check off ──► Done shopping ──► (Replan affected meals)
 Pantry──► Add item sheet │ Pantry check mode │ Item detail
 Recipes─► List/filter ──► Recipe detail ──► Edit │ Import (URL / paste) ──► Import review
-First run: Welcome → Household → Allergies → Stores → Shopping day → Pantry checklist → Fridge/freezer → First plan
+First run (4 steps): Who's eating → Allergies & foods to avoid → Shopping (store, day) → What you have → first plan
 ```
 
 ## 4. Screens
@@ -60,20 +70,21 @@ Drawn on the canvas (all clickable; nav and buttons work):
 
 | Screen | Key content | Interactions shown | States still to draw |
 |---|---|---|---|
-| **Today** | Week summary (cash $78.40 · pantry used $23.60 · health 78); 5 meal cards; "Use soon" list | Cooked / Skipped / Ate out → confirmation + Undo | Empty (no plan yet → "Make my first plan"), end-of-week reconciliation prompt |
-| **Week Plan** | Cash / true cost / health; 7 day tabs Sat→Fri; slot rows with tags | Pick day, lock/unlock, open swap, regenerate (shows lock count), approve → Shop | Generating (progress), infeasible (blocking rule banner) |
-| **Swap sheet** | Current meal + 4 ranked alternatives showing change in cost/week, health and time, with a one-line why | Select, "Use this meal", close | No alternatives |
-| **Recipe detail** | New spend / per serving / health; allergen chips (Nut-free ✓ verified); toddler note; ingredients marked In pantry / Use by / On list; steps | Batch size "Tonight" vs "+ Thu lunch" changes quantities and spend; Mark as cooked | Unverified recipe (unmatched lines → "Not checked for nuts") |
-| **Shopping** | Store tabs with item count and total; second-store note; aisle groups; in-cart total | Check off (strike-through, running total), switch store, Done shopping → not-bought summary | Price-entry sheet on check-off; empty list |
-| **Pantry** | Item count and value; pantry-check banner; search; location filter; expiry/leftover badges; have/low/out for spices | Filter, set have/low/out ("Low" → added to next list) | Add-item sheet, pantry-check swipe mode, item detail/edit |
-| **Onboarding (step 5)** | Progress; "What do you already have?"; grouped chips | Toggle chips, count updates, Continue | Steps 1–4, 6–7 |
-| **Settings** | Household (breastfeeding toggle → 2,800 kcal; baby "eats planned meals" toggle); health-weight slider; routine; backup; disclaimer | Toggles, slider, Export | Edit person sheet, stores editor, schedule editor |
+| **Today** | "$78.40 groceries · Used $23.60 of food you had · Health: Good"; one card per meal (slot, title, one reason line, toddler note); "Use soon" | Round check to mark made; ⋯ → Didn't make it / We ate out / Swap | No plan yet ("Plan my first week"); shopping-day card ("1. Check the plan 2. Shop") |
+| **Week Plan** | Same headline; "How is this worked out?"; **Tight week** switch; 7 day cards showing the dinner plus a one-line summary | Expand a day; tap a meal → Swap / Keep this / Recipe; Shuffle the rest; "Looks good · make my list" | Generating; can't-plan message naming the blocking rule |
+| **Swap sheet** | 4 best alternatives with "Saves $x / Costs $x more", a health word, time and a one-line reason | Select, Use this meal, close | No alternatives |
+| **Recipe detail** | One summary line; allergen chips; toddler note; ingredients marked In pantry / Use by / On list (already sized by the planner); steps | Mark as made | Unverified recipe ("Not checked for nuts") |
+| **Shopping** | Store tabs; aisles; in-cart total | Check off; switch store; Done shopping → one message (not bought / prices still estimated) | Empty list |
+| **Pantry** | Count and value; weekly check banner; search; location filter; badges; have/low/out for spices | Filter; set have/low/out | Add-item sheet; pantry-check mode |
+| **Setup (last step)** | "What do you already have?" chips | Toggle; "Plan my first week" | Steps 1–3 |
+| **Settings** | Household toggles; **Cheaper ↔ Healthier** slider (word + "$x extra a day"); routine; backup; disclaimer | Toggles, slider, Export | Edit sheets |
 
 **Screens specified but not yet drawn** (to draw before or during the milestone that builds them):
 - **Recipes list** (M4): search; filters for meal type, cuisine, packable, nut-free, ≤ 15/45 min, favorites; rating chips.
 - **Import review** (M7): parsed lines, each with a matched ingredient or **"Unmatched: tap to map"**. While any line is unmatched, a banner says "Not checked for nuts: can't be used for daycare lunch".
 - **Pantry check mode** (M3): one item per card; Keep / Adjust / Gone; progress "4 of 6".
-- **End-of-week reconciliation** (M6): list of meals still "planned" with Cooked (default) / Skipped.
+- **Shopping-day card** on Today (M6): "It's shopping day: 1. Check the plan 2. Shop".
+- **Setup steps 1–3** (M3): who's eating, allergies & foods to avoid, shopping.
 - **Add item sheet** (M3): ingredient autocomplete → amount + unit → location → expiry (prefilled, marked "estimated").
 
 ## 5. Planner model: final definitions (corrects PLAN v2.3)

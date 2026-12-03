@@ -1,6 +1,6 @@
 # Meal Planner: Project Plan
 
-**Status:** v2.4 (cost-model fix from design phase; see §12 Changelog)
+**Status:** v2.5 (ease-of-use review; see §12 Changelog)
 **Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (v3.2) · Design: [DESIGN.md](DESIGN.md)
 **Next:** Implementation, starting with M0 (project setup), M1 (core library) and the planner spike
 
@@ -184,7 +184,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 
 ### 4.8 Changing the plan
 - **Swap:** top 5 alternatives for a slot, each showing the change in cost, health and time.
-- **Lock + regenerate:** locked meals stay fixed; the rest are re-planned with a new seed.
+- **Keep + shuffle the rest:** kept meals (shown to the user as "Keep this"; stored as `locked`) stay fixed; the rest are re-planned with a new seed. A meal chosen by swapping is kept automatically.
 - **Replan from today:** after "ate out", "skipped" or an unplanned purchase, re-plan the remaining days using the current inventory, keeping meals already cooked.
 - **Fallback:** if the solver can't meet every hard rule, it shows the closest plan with the broken rule clearly flagged, and never quietly drops an allergy rule.
 
@@ -204,11 +204,10 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 
 | Flow | Steps |
 |---|---|
-| **First run (onboarding)** | Household (each adult's calorie preset and breastfeeding status; kids' ages and whether each eats planned meals) → allergies/diets → stores (name 2–3) → shopping day → **quick pantry checklist** (tap common staples you have) → optional fridge/freezer items → generate first plan. Prices start as seed estimates and are refined over time |
+| **First run (onboarding, 4 steps)** | Who's eating (adults, "anyone breastfeeding?", kids' ages, whether each eats planned meals) → allergies & foods to avoid → shopping (one store to start + day; more stores later in Settings) → **quick pantry checklist** (tap common staples you have) → optional fridge/freezer items → generate first plan. Prices start as seed estimates and are refined over time |
 | Weekly planning | Plan → "Generate week" → review (cash, true cost, health) → swap/lock → **Approve** → shopping list created |
 | Shopping | List split by store, then aisle → check off → enter actual price (optional) → lot added to inventory with estimated expiry. Extra non-plan items can be added. "Refresh list" re-checks it against the current inventory. **Done shopping** → items left unchecked are marked *not bought* → offer to replan the affected meals |
-| Cooking | Today → **Cooked** (or **Skipped** / **Ate out**) → confirm scale → ingredients deducted oldest-expiry-first → leftovers lot created |
-| End of week | Before the next plan is generated, meals left as *planned* are shown → mark cooked / skipped (default: cooked) → inventory reconciled → leftovers carried into next week |
+| Cooking | Nothing to do: meals count as made the next morning (ingredients deducted oldest-expiry-first, leftovers added). Optional: tick a meal now, or ⋯ → Didn't make it / We ate out |
 | Pantry check | Weekly prompt (or on demand): swipe through items expected to be low or expiring → keep / adjust / gone. Keeps the inventory accurate |
 | URL import | Paste URL → helper returns JSON-LD → lines parsed and matched → **review** (map unmatched lines) → save |
 | **Paste-text import** | Paste a recipe's text → same parser and review. Works offline, with no helper |
@@ -239,7 +238,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 | **M4** | Recipes | Browse/filter/detail/edit/ratings; starter → user copy on edit | User recipe saved with computed nutrition and allergens | M |
 | **M5a** | Planner engine | §4 in full, in a Web Worker, seeded | Scenario suite (§8) passes; under 5 s for 500 recipes on a mid-range phone profile | XL |
 | **M5b** | Plan UI | Week grid, explanations, swap, lock, regenerate | Plan → swap → regenerate works end to end | M |
-| **M6** | Shopping + cooking | List (missing only, packages, store split with threshold, aisles, extras, refresh, done-shopping / not-bought); check-off → lots; Cooked / Skipped / Ate out → deduct + leftovers; **replan from today**; end-of-week reconciliation; one-off schedule overrides | Full loop: plan → shop → cook → replan → inventory correct | L |
+| **M6** | Shopping + cooking | List (missing only, packages, store split with threshold, aisles, extras, refresh, done-shopping / not-bought); check-off → lots; Cooked / Skipped / Ate out → deduct + leftovers; **replan from today**; next-morning auto-complete of meals; one-off schedule overrides | Full loop: plan → shop → cook → replan → inventory correct | L |
 | **M7** | Recipe import | Paste-text import (offline) + URL import via helper (with deploy guide) + review screen | Imports from 10 sample sites' JSON-LD fixtures; unmatched lines block nut-free until mapped | M |
 | — | **MVP checkpoint** | M0–M7 | Used for one real week with the family | |
 | **M8** | Barcode scanning | Camera scan, product cache, Open Food Facts lookup, trace allergens | Common products scan to the correct ingredient and package size | M |
@@ -336,6 +335,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 Multiple accounts/sync, per-person allergies, live store prices, AI-generated recipes, personal calorie or diet goals, mid-week top-up shopping trips, ingredient substitution groups ("any frozen veg"). Substitution groups are the top candidate for v2, since they would make more use of the pantry. **Baby-food mode** (purées and mashes taken from family meals, honey and salt rules for under 1) is the next candidate, for when the baby starts solids.
 
 ## 12. Changelog
+- **v2.5 (ease-of-use review):** meals count as made by default (no reconciliation step); Keep / Shuffle replace Lock / Regenerate; 4-step onboarding; no price prompts while shopping; plain-language UI rules (DESIGN §1a).
 - **v2.4 (design phase):** fixed a double count. Waste is no longer part of true cost: purchased spoilage = no credit; owned spoilage = 0.5× waste-aversion penalty in the score only. Carryover factor 0 = "cash-tight week". See DESIGN.md §5 and worked examples.
 - **v2.3 (third deep review):** fixed health-penalty aggregation (household-level, capped at $1.50/day for any household size); per-person health score with calorie weighting; defined a fruit/veg serving; age-specific slot shares and calorie-gap closing via snacks and milk; carryover only with ≥ 4 days of life left; cheapest package mix; status-item costing; cost worked-example stub; milestone sizes, build-order notes, planner spike, MVP cut line; requirements traceability table.
 - **v2.2.1:** confirmed 15-min quick caps, adults 2,400 kcal each (+400 breastfeeding), looser variety defaults.

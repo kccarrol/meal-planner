@@ -35,7 +35,7 @@ The data model will be built so multi-user support can be added later.
 - **INV-2** Manual entry with ingredient autocomplete and unit conversion (for example cups ↔ grams ↔ oz).
 - **INV-3** **Barcode scanning** with the phone camera fills in the product name and package size.
 - **INV-4** **Receipt import:** upload or photograph a receipt; the app reads the line items on the device. A **required review screen** lets the user correct items before they are added to inventory. Prices are recorded in the price book (§3.4) for that store.
-- **INV-5** **Auto-deduct:** marking a meal as cooked subtracts its ingredients, scaled to the servings made. Leftovers go into inventory as their own items.
+- **INV-5** **Auto-deduct:** when a meal counts as made, its ingredients are subtracted (scaled to the servings made) and leftovers go into inventory as their own items. **Meals not marked otherwise by the next morning count as made**, so a normal day needs no taps.
 - **INV-6** Spices and staples can be tracked as "have / low / out" instead of by exact quantity.
 - **INV-7** Shows expiring-soon and low-stock items.
 - **INV-8** **Expiry is auto-estimated** from each ingredient's shelf life and storage location; the user can edit it.
@@ -61,7 +61,7 @@ The data model will be built so multi-user support can be added later.
 - **PLAN-5** **Variety rules:** soft limits on repeats, leaning toward repetition to save money: the same dinner up to 2×/week, breakfast up to 5×, daycare lunch up to 3×. These are settings.
 - **PLAN-6** **Health scoring:** a 0–100 daily score (macros, fruit/veg, sodium, added sugar, processing) for each person. It converts to dollars so the planner pays at most **$1.50/day** (adjustable) for better health.
 - **PLAN-6a** **Safety floors:** daily calories within 85–115% of an age-based reference for each person, and at least 2 fruit/veg servings per person per day.
-- **PLAN-7** **Swap / lock:** the user can replace any meal with a ranked list of alternatives, or lock meals and regenerate the rest.
+- **PLAN-7** **Swap / keep:** the user can replace any meal with a ranked list of alternatives, or **keep** meals and **shuffle the rest**. A meal chosen by swapping is kept automatically.
 - **PLAN-8** **Learns from preferences:** favorites are boosted, disliked recipes and avoided ingredients are excluded.
 - **PLAN-9** Shows the plan's total estimated cost, cost per serving, value of inventory used, and a nutrition summary for each day and the week.
 - **PLAN-10** Optional weekly budget cap that triggers a warning. The main target is still the lowest spend.
@@ -77,7 +77,7 @@ The data model will be built so multi-user support can be added later.
 - **PLAN-20** **Per-adult calorie reference**, with +400 kcal/day for a breastfeeding adult. Current: both adults ~2,400; one breastfeeding (→ 2,800).
 - **PLAN-21** **Quick-slot caps:** weekday breakfast ≤ 15 active minutes; daycare-lunch prep ≤ 15 minutes unless it's leftovers.
 - **PLAN-22** **One-off schedule overrides** for a given week (daycare closed, sick day); only the affected meals are re-planned.
-- **PLAN-23** **End-of-week reconciliation:** meals not yet marked are confirmed before the next plan, so inventory stays accurate.
+- **PLAN-23** **Default outcome:** meals not marked by the next morning count as made (see INV-5); there is no separate end-of-week confirmation step.
 - **PLAN-24** **Cash-tight week:** a per-plan switch that minimizes cash at the till only (ignores long-term savings from bigger packs or pantry value). Off by default.
 
 ### 3.4 Prices
@@ -89,7 +89,7 @@ The data model will be built so multi-user support can be added later.
 - **SHOP-1** Generated from the plan, listing only what is missing after subtracting inventory.
 - **SHOP-2** **Rounds up to real package sizes.** The extra is counted as expected future inventory.
 - **SHOP-3** **Grouped by store section/aisle** (produce, dairy, meat, dry goods, frozen and so on).
-- **SHOP-4** Works well on a phone for checking items off. Checked-off items **are added to inventory** with the price paid (editable).
+- **SHOP-4** Works well on a phone for checking items off. Checked-off items **are added to inventory** at the estimated price, **without interrupting**; any price can be corrected by tapping it.
 - **SHOP-5** Shows the estimated total.
 - **SHOP-6** **Store assignment:** each item goes to the store where it is cheapest, and the list is split by store. A second store is used only when it saves at least $5 in total (setting).
 - **SHOP-7** Extra non-plan items can be added (not counted in the plan's cost). "Refresh" re-checks the list against the current inventory.
@@ -101,7 +101,8 @@ The data model will be built so multi-user support can be added later.
 - **PREF-3** Excluded or disliked ingredients.
 - **PREF-4** Variety rules and how far ahead to treat items as "expiring soon".
 - **PREF-5** Health weight ($/day), safety floors, pantry carryover factor (default 0.8), and active-time caps (weeknight dinner 45, weekday breakfast 15, daycare lunch 15).
-- **PREF-6** **Onboarding wizard:** household, allergies, stores, shopping day, and a quick tap-to-select pantry checklist; a new user gets to a first plan in about 5 minutes.
+- **PREF-6** **Onboarding in 4 steps:** who's eating (incl. "anyone breastfeeding?"), allergies & foods to avoid, shopping (one store to start + day), and a tap-to-select pantry checklist; a new user gets to a first plan in about 3 minutes.
+- **PREF-7** **Plain language:** the UI shows one money figure per screen, health as a word, and everyday terms (see DESIGN §1a).
 
 ## 4. Non-Functional Requirements
 - **NFR-1** Mobile-first layout that is easy to use with one hand at the store.
