@@ -1,0 +1,221 @@
+// Meal Planner — data schema (design phase, v1).
+// This file is the source of truth for DESIGN.md §6 and moves to src/data/schema.ts in M0/M1.
+// Conventions: money = integer cents; quantities = base units (g | ml | count);
+// dates = ISO 'YYYY-MM-DD' strings (local, no time zone); ids = string UUIDs.
+
+export type Cents = number;
+export type ISODate = string;
+export type Id = string;
+
+export type BaseUnit = 'g' | 'ml' | 'count';
+export type Location = 'pantry' | 'fridge' | 'freezer' | 'spice';
+export type Allergen = 'peanut' | 'treeNut' | 'milk' | 'egg' | 'wheat' | 'soy' | 'fish' | 'shellfish' | 'sesame';
+export type AisleCategory = 'produce' | 'dairy' | 'meat' | 'bakery' | 'pantry' | 'frozen' | 'spices' | 'other';
+
+// ---------- Catalog ----------
+export interface Nutrition {        // per 100 g / 100 ml / 1 count
+  kcal: number; proteinG: number; carbG: number; fatG: number; fiberG: number;
+  sodiumMg: number; addedSugarG: number;
+}
+
+export interface Ingredient {
+  id: Id;
+  name: string;
+  aliases: string[];                 // grows from receipt / import corrections
+  aisle: AisleCategory;
+  baseUnit: BaseUnit;
+  unitMap: Record<string, number>;   // display unit -> base units, e.g. { cup: 185, can: 425 }
+  nutrition: Nutrition;
+  nova: 1 | 2 | 3 | 4;
+  allergens: Allergen[];
+  youngChildHazard: 'none' | 'prepare' | 'avoid';
+  hazardNote?: string;               // e.g. "quarter grapes lengthwise"
+  avoidUnderAge?: number;            // e.g. honey: 1
+  isProduce: boolean;                // counts toward fruit/veg servings
+  isStarch?: boolean;                // potatoes etc. (not counted as veg)
+  shelfLifeDays: Partial<Record<Location, number>>;
+  trackMode: 'quantity' | 'status';
+  catalogVersion: number;
+  userEdited: boolean;               // catalog updates skip edited rows
+}
+
+export interface PackageSize { id: Id; ingredientId: Id; storeId?: Id; qtyBase: number; label: string; }
+
+export interface Product {           // barcode → ingredient (post-MVP)
+  barcode: string; ingredientId: Id; brand?: string; packageQtyBase: number; allergenTraces: Allergen[];
+}
+
+// ---------- Inventory ----------
+export interface InventoryLot {
+  id: Id;
+  ingredientId: Id;
+  qtyBase: number;                   // ignored when ingredient.trackMode === 'status'
+  status?: 'have' | 'low' | 'out';
+  location: Location;
+  addedAt: ISODate;
+  expiresAt: ISODate;
+  expiryEstimated: boolean;
+  leftoverOfMealId?: Id;             // set for cooked leftovers
+  frozen: boolean;
+  valueCents?: Cents;                // price paid (for drawdown / waste valuation)
+}
+
+// ---------- Stores & prices ----------
+export interface Store { id: Id; name: string; sortOrder: number; aisleOrder?: AisleCategory[]; }
+
+export interface Price {
+  id: Id; ingredientId: Id; storeId?: Id;
+  priceCents: Cents; packageQtyBase: number;
+  observedAt: ISODate;
+  source: 'seed-estimate' | 'manual' | 'receipt' | 'checkoff';
+}
+
+// ---------- Recipes ----------
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+export interface Recipe {
+  id: Id;
+  title: string;
+  mealTypes: MealType[];
+  servings: number;
+  activeMin: number; totalMin: number;
+  steps: string[];
+  tags: string[];                    // 'spicy', 'mild', cuisine, protein, …
+  cuisine?: 'american' | 'mexican' | 'asian' | 'italian-med' | 'other';
+  packable: boolean;
+  freezable: boolean;
+  leftoverShelfLifeDays: number;     // default 4
+  toddlerPrepNote?: string;
+  source: 'starter' | 'user' | 'import';
+  starterId?: string; starterVersion?: number;
+  sourceUrl?: string;
+  nutritionOverride?: Nutrition;     // per serving, if supplied
+}
+
+export interface RecipeIngredient {
+  id: Id; recipeId: Id;
+  ingredientId: Id | null;           // null = unmatched → recipe is allergen-UNVERIFIED
+  rawText: string;
+  qtyBase: number;
+  optional: boolean;
+  note?: string;
+}
+
+export interface Rating { recipeId: Id; rating: 'fav' | 'neutral' | 'dislike'; cookedCount: number; lastCookedAt?: ISODate; }
+
+// Derived, never stored (computed from RecipeIngredient + Ingredient):
+export interface RecipeFacts {
+  allergens: Allergen[];
+  verified: boolean;                 // every line matched
+  nutFree: boolean;                  // verified && no peanut/treeNut
+  hazards: { ingredientId: Id; level: 'prepare' | 'avoid'; note?: string }[];
+  perServing: Nutrition;
+  produceServingsPerServing: number;
+}
+
+// ---------- Household & settings ----------
+export interface Adult { id: Id; name?: string; kcalRef: number; breastfeeding: boolean; }
+export interface Child { id: Id; name?: string; ageYears: number; includeInPlans: boolean; }
+export type Group = 'all' | 'adults' | 'kids';
+export type LunchMode = 'home' | 'packed' | 'daycare';
+export type Weekday = 'sat' | 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri';
+
+export interface Settings {
+  adults: Adult[];
+  kids: Child[];
+  lunchSchedule: Record<Weekday, { group: Group; mode: LunchMode }[]>;
+  shoppingDay: Weekday; shoppingTime: 'morning' | 'afternoon';
+  allergies: Allergen[]; diets: string[]; excludedIngredientIds: Id[];
+  healthWeightCentsPerDay: Cents;          // 150
+  pantryCarryoverFactor: number;           // 0.8 (0 = cash-tight week)
+  keepsDaysThreshold: number;              // 4
+  wasteAversion: number;                   // 0.5
+  calorieBand: [number, number];           // [0.85, 1.15]
+  produceFloorPerPerson: number;           // 2
+  secondStoreMinSavingsCents: Cents;       // 500
+  caps: { weeknightDinnerMin: number; weekdayBreakfastMin: number; daycareLunchMin: number }; // 45 / 15 / 15
+  variety: {
+    dinnerMaxPerWeek: number; breakfastMaxPerWeek: number; daycareLunchMaxPerWeek: number;  // 2 / 5 / 3
+    extraRepeatPenaltyCents: { dinner: Cents; breakfast: Cents; daycareLunch: Cents };     // 200 / 25 / 75
+    consecutiveProteinPenaltyCents: Cents; lastWeekDinnerPenaltyCents: Cents;              // 50 / 50
+    favoriteBonusCents: Cents; favoriteMaxUsesPerWeek: number;                              // 50 / 2
+  };
+  expiringSoonDays: number;                // 3
+  snackRecipesPerWeek: number;             // 2
+  importHelperUrl?: string;
+  lastBackupAt?: ISODate;
+}
+
+// ---------- Plans ----------
+export interface MealPlan {
+  id: Id;
+  startDate: ISODate; shoppingDate: ISODate;
+  status: 'draft' | 'active' | 'done';
+  seed: number;
+  overrides: Record<ISODate, { slot: MealType; group: Group; mode: LunchMode | 'none' }[]>;
+  totals?: PlanTotals;
+}
+
+export interface PlanTotals {
+  cashCents: Cents; trueCostCents: Cents; pantryUsedCents: Cents;
+  wastePenaltyCents: Cents; healthAvg: number; score: number;
+}
+
+export interface PlannedMeal {
+  id: Id; planId: Id;
+  date: ISODate; slot: MealType; group: Group;
+  kind: 'recipe' | 'leftover' | 'stapleSnack';
+  recipeId?: Id; leftoverOfMealId?: Id; stapleIngredientId?: Id;
+  scale: number;                           // 1, 1.5, 2
+  portions: { personId: Id; servings: number }[];
+  locked: boolean;
+  outcome: 'planned' | 'cooked' | 'skipped' | 'ateOut' | 'unknown';
+  outcomeAt?: ISODate;
+  explanation: string;                     // "uses spinach expiring Tue · $1.18/serving · health 81"
+}
+
+export interface ShoppingItem {
+  id: Id; planId: Id;
+  ingredientId?: Id; freeText?: string;
+  storeId: Id;
+  qtyBase: number; packages: { packageSizeId: Id; count: number }[];
+  estCents: Cents;
+  state: 'open' | 'bought' | 'notBought';
+  boughtStoreId?: Id; actualCents?: Cents;
+  isExtra: boolean;
+}
+
+export interface Meta { schemaVersion: number; catalogVersion: number; starterLibraryVersion: number; }
+
+// ---------- Dexie store definitions (indexes) ----------
+export const DEXIE_SCHEMA_V1 = {
+  ingredients: 'id, name, *aliases, aisle',
+  packageSizes: 'id, ingredientId, storeId',
+  products: 'barcode, ingredientId',
+  inventoryLots: 'id, ingredientId, location, expiresAt, leftoverOfMealId',
+  stores: 'id, sortOrder',
+  prices: 'id, [ingredientId+storeId], observedAt',
+  recipes: 'id, title, *mealTypes, source, starterId',
+  recipeIngredients: 'id, recipeId, ingredientId',
+  ratings: 'recipeId',
+  mealPlans: 'id, startDate, status',
+  plannedMeals: 'id, planId, [planId+date], recipeId',
+  shoppingItems: 'id, planId, storeId',
+  settings: 'key',
+  meta: 'key'
+} as const;
+
+// ---------- Planner worker API ----------
+export interface PlanRequest {
+  startDate: ISODate; seed: number;
+  settings: Settings;
+  inventory: InventoryLot[]; recipes: Recipe[]; recipeIngredients: RecipeIngredient[];
+  ingredients: Ingredient[]; prices: Price[]; packageSizes: PackageSize[]; stores: Store[];
+  ratings: Rating[]; locked: PlannedMeal[]; cooked: PlannedMeal[];
+  overrides: MealPlan['overrides'];
+  timeBudgetMs: number;                    // ~2000
+}
+
+export type PlanResponse =
+  | { ok: true; meals: PlannedMeal[]; shopping: ShoppingItem[]; totals: PlanTotals; warnings: string[] }
+  | { ok: false; blockingRule: string; closest?: { meals: PlannedMeal[]; violations: string[] } };

@@ -1,7 +1,7 @@
 # Meal Planner: Project Plan
 
-**Status:** v2.3 (third deep review; see §12 Changelog)
-**Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (v3.2)
+**Status:** v2.4 (cost-model fix from design phase; see §12 Changelog)
+**Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (v3.2) · Design: [DESIGN.md](DESIGN.md)
 **Next:** Design phase (screen mockups, detailed schema, worked planner examples)
 
 ---
@@ -101,14 +101,13 @@ trueCost = cashSpent                                  (shopping list total, whol
                                                        after the plan ends; latest price × pantryCarryoverFactor)
          − Σ carryoverCredit                          (purchased surplus still usable after the plan ends,
                                                        e.g. rest of a rice bag; × pantryCarryoverFactor)
-         + Σ wasteCost                                (food that spoils unused during the plan,
-                                                       whether owned or bought: its value is lost)
 ```
+Waste is handled separately (see DESIGN §5). Purchased surplus that spoils simply earns no carryover credit, so it is already priced. **Owned** food that spoils unused adds a *waste-aversion penalty* (0.5 × its value) to the planner's score. It is a nudge, not money, so it isn't counted in true cost.
 
 What this produces:
-- **Food about to spoil is effectively free to use.** It is worth nothing once it spoils, so using it adds no drawdown cost and avoids a waste cost. Expiring food gets used first without a separate bonus.
+- **Food about to spoil is effectively free to use.** It is worth nothing once it spoils, so using it adds no drawdown cost and avoids the waste-aversion penalty. Expiring food gets used first without a separate bonus.
 - **Food that would keep past this week is "cheap but not free"** (80% of its price by default). Rice, canned beans, frozen vegetables and long-lasting produce like carrots all fall here. Using them saves money, but the pantry isn't drained without reason.
-- One rule decides it: **is this food still usable after the plan ends?** If not, it's free to use and a waste cost if left unused. If yes, it carries 80% of its value either way.
+- One rule decides it: **is this food still usable after the plan ends?** If not, it's free to use and a waste penalty if left unused. If yes, it carries 80% of its value either way.
 - **Package rounding is handled properly:** the rest of a rice bag carries over as credit, while the rest of a spinach bag that will spoil is counted as waste. That pushes the planner to use the whole bag of spinach across meals.
 - **"Usable after the plan ends" needs real time left:** surplus earns carryover credit only if it has **≥ 4 days** of shelf life left after the plan's last day. Otherwise it is treated as likely waste (credit 0), so spinach that dies next Sunday doesn't count as savings.
 - **Cheapest package mix:** when a store sells several sizes, the planner buys the cheapest combination that covers the need (e.g. two 1-lb bags vs one 3-lb bag), with carryover and waste included.
@@ -150,6 +149,7 @@ Servings are scaled by **calorie need** instead of a fixed 0.6 for kids. A recip
 
 ```
 score(plan) = trueCost
+            + wasteAversion × owned food spoiled unused   (0.5; preference, not cash)
             + Σ_day healthPenalty(day)          (household-level, §4.2)
             + varietyPenalty            (repeats beyond the limits; soft, $-scaled)
             − preferenceBonus           (favorites; small, $-scaled)
@@ -336,6 +336,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 Multiple accounts/sync, per-person allergies, live store prices, AI-generated recipes, personal calorie or diet goals, mid-week top-up shopping trips, ingredient substitution groups ("any frozen veg"). Substitution groups are the top candidate for v2, since they would make more use of the pantry. **Baby-food mode** (purées and mashes taken from family meals, honey and salt rules for under 1) is the next candidate, for when the baby starts solids.
 
 ## 12. Changelog
+- **v2.4 (design phase):** fixed a double count. Waste is no longer part of true cost: purchased spoilage = no credit; owned spoilage = 0.5× waste-aversion penalty in the score only. Carryover factor 0 = "cash-tight week". See DESIGN.md §5 and worked examples.
 - **v2.3 (third deep review):** fixed health-penalty aggregation (household-level, capped at $1.50/day for any household size); per-person health score with calorie weighting; defined a fruit/veg serving; age-specific slot shares and calorie-gap closing via snacks and milk; carryover only with ≥ 4 days of life left; cheapest package mix; status-item costing; cost worked-example stub; milestone sizes, build-order notes, planner spike, MVP cut line; requirements traceability table.
 - **v2.2.1:** confirmed 15-min quick caps, adults 2,400 kcal each (+400 breastfeeding), looser variety defaults.
 - **v2.2 (second deep review):** per-adult calorie reference + breastfeeding +400 kcal; toddler milk counted in nutrition; nut-free defined (peanuts + tree nuts); more toddler hazards (nut butters, high-mercury fish); quick caps for weekday breakfast and daycare-lunch prep; one-off schedule overrides (daycare closed); done-shopping / not-bought handling; end-of-week reconciliation; variety and preference defaults with dollar penalties; starter-library mix; medical disclaimer; baby-food mode as the next candidate.
