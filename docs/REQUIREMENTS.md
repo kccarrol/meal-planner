@@ -1,11 +1,11 @@
 # Meal Planner: Requirements Definition
 
-**Status:** v3 (aligned with PLAN v2 after deep review)
+**Status:** v3.1 (aligned with PLAN v2.1)
 **Next phases:** Planning → Design → Implementation → Testing
 
 ## 1. Goal
 
-A web app that builds weekly meal plans for a family of 4 from food already in the pantry, fridge and spice rack. It favors the **lowest grocery spend** first and **healthy, balanced meals** second.
+A web app that builds weekly meal plans for a family (2 adults, a toddler and a baby) from food already in the pantry, fridge and spice rack. It favors the **lowest grocery spend** first and **healthy, balanced meals** second.
 
 ### Priority order (used when goals conflict)
 1. **Hard constraints:** dietary restrictions, allergies, disliked or excluded ingredients, and basic safety floors (everyone gets enough calories and a minimum amount of fruit/veg).
@@ -19,8 +19,8 @@ A web app that builds weekly meal plans for a family of 4 from food already in t
 |---|---|
 | Platform | Web app that works well on phones (used in the kitchen and at the store) |
 | Users | One user account (no login sharing in v1) |
-| Household | **2 adults + 2 kids** (portions scaled by age-based calorie needs; household can be changed in settings) |
-| Plan horizon | **Weekly** |
+| Household | **2 adults, a 2-year-old, and a breastfed baby (age 0)**. The baby isn't planned for until starting solids (a per-person toggle). Portions are scaled by age-based calorie needs; ages are entered manually |
+| Plan horizon | **Weekly, Saturday → Friday** (shopping on Saturday morning) |
 | Meals covered | **Breakfast, lunch, dinner, snacks**, every day |
 | Hosting | **Local-first:** installed on the phone as an app, data stored on the device, works offline (see §9) |
 | Stores | **2–3 stores**, with prices tracked per store |
@@ -50,7 +50,7 @@ The data model will be built so multi-user support can be added later.
 - **REC-4** Each recipe has its ingredients (with quantities), servings, meal type(s), prep/cook time, tags and nutrition. Nutrition is calculated from the ingredients when it isn't supplied.
 - **REC-5** Recipes can be scaled to the household size.
 - **REC-6** Ratings (favorite, neutral, dislike).
-- **REC-7** Recipe flags: **packable** (can be eaten cold or at room temperature, no reheating) and **freezable**. **Allergen facts (e.g. nut-free) are calculated from the ingredients**, never set by hand. A recipe with any ingredient line not matched to the catalog counts as **unverified** and can't be used where allergen certainty is needed (school lunches).
+- **REC-7** Recipe flags: **packable** (can be eaten cold or at room temperature, no reheating) and **freezable**. **Allergen facts (e.g. nut-free) are calculated from the ingredients**, never set by hand. A recipe with any ingredient line not matched to the catalog counts as **unverified** and can't be used where allergen certainty is needed (daycare lunches).
 - **REC-8** Leftover shelf life for each recipe (default 4 days in the fridge).
 
 ### 3.3 Meal Plan Generation
@@ -65,13 +65,15 @@ The data model will be built so multi-user support can be added later.
 - **PLAN-8** **Learns from preferences:** favorites are boosted, disliked recipes and avoided ingredients are excluded.
 - **PLAN-9** Shows the plan's total estimated cost, cost per serving, value of inventory used, and a nutrition summary for each day and the week.
 - **PLAN-10** Optional weekly budget cap that triggers a warning. The main target is still the lowest spend.
-- **PLAN-11** **Lunches by person group:** each day's lunch is set per group (adults/kids/all) as *home*, *packed* or *school*. Packed lunches must be packable; school lunches must also be **verified** nut-free. Dinner leftovers can fill lunches when they meet those rules. Default: Mon–Fri kids packed school lunch and adults at home; weekends shared at home.
+- **PLAN-11** **Lunches by person group:** each day's lunch is set per group (adults/kids/all) as *home*, *packed* or *daycare*. Packed lunches must be packable; daycare lunches must also be **verified** nut-free and toddler-safe. Dinner leftovers can fill lunches when they meet those rules. Default: Mon–Fri the toddler takes a packed daycare lunch and the adults eat at home; weekends shared at home.
 - **PLAN-12** **Snacks:** mostly staple snacks taken from inventory (fruit, yogurt, crackers and so on), with an occasional prepared snack recipe (setting: how many per week).
 - **PLAN-13** **Portions:** quantities are scaled by each person's age-based calorie needs (kids' ages set in settings).
 - **PLAN-14** **Shopping timing:** the plan starts on shopping day; perishables bought on the trip are scheduled before they spoil, and meals before the trip use only current inventory.
 - **PLAN-15** **Replan from today** after skipped meals, eating out or unplanned purchases, keeping meals already cooked.
 - **PLAN-16** If no plan meets every hard rule, the app says **which rule** blocks it, and never quietly breaks an allergy rule.
 - **PLAN-17** Each meal shows a short explanation (what it uses, cost per serving, health score).
+- **PLAN-18** **Weeknight dinners (Mon–Fri) take ≤ 45 minutes of hands-on time.** Weekend batch cooking is encouraged.
+- **PLAN-19** **Young-child rules (under 4):** choking-hazard foods are excluded or come with prep notes (e.g. quarter grapes); sodium limit 1,200 mg/day for ages 1–3; about 2 cups of milk a day planned for the toddler; spicy dishes note setting aside the toddler's portion before adding heat.
 
 ### 3.4 Prices
 - **PRICE-1** A **user-maintained price book**: price per package/unit for each ingredient **for each store** (2–3 stores).
@@ -116,7 +118,7 @@ See PLAN.md §3 for the full model. Summary: Ingredient (base unit, unit map, nu
 | Recipe import | schema.org/JSON-LD parser through a small optional fetch helper | Browsers can't read other sites directly; the helper is the only part that uses the network |
 
 ## 7. Success Criteria
-- A week's plan for 4 people can be generated from inventory in one click.
+- A week's plan for the household can be generated from inventory in one click.
 - The plan visibly uses up expiring items; its cash and true cost are both ≤ a plan that ignores inventory, and it doesn't drain the pantry.
 - No plan ever puts an allergen into a meal for someone it's restricted for (verified by automated tests).
 - A new user reaches a first plan in about 5 minutes.
@@ -127,12 +129,16 @@ See PLAN.md §3 for the full model. Summary: Ingredient (base unit, unit map, nu
 | Question | Decision |
 |---|---|
 | Snacks | Mostly staple snacks, with an occasional snack recipe |
-| Portions | 2 adults + 2 kids (kids at a smaller portion) |
-| Lunches | All cases: at home, packed/no reheating, nut-free for school, leftovers allowed |
+| Portions | 2 adults + toddler (2) by calorie need; baby (0) breastfed, not planned |
+| Lunches | Weekdays: toddler packed daycare lunch (nut-free, no reheat), adults at home (leftovers); weekends shared |
 | Starter library | About 60 recipes: American comfort, Mexican/Tex-Mex, Asian-inspired, Italian/Mediterranean |
 | Stores | 2–3 stores, prices tracked per store |
 | Receipt review | A review screen is required before items are added |
 | Hosting | Local only: installed on the phone as an app, data stays on the phone (confirmed) |
+| Shopping day | Saturday morning; plan week Sat→Fri |
+| Weeknight cooking | ≤ 45 hands-on minutes |
+| Health weight | $1.50/day |
+| Cost defaults | Pantry carryover 80%; second store only if it saves ≥ $5; calories 85–115% of age reference |
 
 ## 9. Technical Direction (see PLAN.md for details)
 - **App:** TypeScript + React (Vite), a **PWA installed on the phone**, with the camera used for barcodes. Works offline.
