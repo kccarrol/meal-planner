@@ -1,8 +1,8 @@
 # Meal Planner: Project Plan
 
-**Status:** v2.7 (planner spike done; see §12 Changelog)
+**Status:** v2.8 (M2a catalog done; see §12 Changelog)
 **Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (v3.2) · Design: [DESIGN.md](DESIGN.md)
-**Next:** M0, M1 and the planner spike are done ([SPIKE.md](SPIKE.md): the model works, with 4 open issues for M5a). Next: M2a (catalog, prices and the starter library) and M2b (inventory)
+**Next:** M0, M1, the planner spike ([SPIKE.md](SPIKE.md)) and M2a (catalog: [CATALOG.md](CATALOG.md)) are done. Next: M2b (the 60-recipe starter library)
 
 ---
 
@@ -336,6 +336,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 Multiple accounts/sync, per-person allergies, live store prices, AI-generated recipes, personal calorie or diet goals, mid-week top-up shopping trips, ingredient substitution groups ("any frozen veg"). Substitution groups are the top candidate for v2, since they would make more use of the pantry. **Baby-food mode** (purées and mashes taken from family meals, honey and salt rules for under 1) is the next candidate, for when the baby starts solids.
 
 ## 12. Changelog
+- **v2.8 (M2a catalog):** 295 ingredients built from USDA SR Legacy plus a curated list (`npm run catalog:build`, `catalog:check`); see CATALOG.md. Conservative allergen tags (granola, granola bars, chocolate chips, bagels, condensed tomato soup) and a name-based allergen check in validation.
 - **v2.7 (planner spike):** Saturday-breakfast-before-shopping became a soft cost with a heads-up; new variety settings (same dish twice in a day, back-to-back dinners, snack limit); `pantryValueUsedCents` for "used $X of food you had". Open issues for M5a in SPIKE.md.
 - **v2.6:** the owner chose an **end-of-week check** over silent next-morning confirmation: meals are still deducted provisionally when their day passes, and a ~30-second Saturday check corrects them before the new plan (PLAN-23, INV-5).
 - **v2.5 (ease-of-use review):** meals count as made by default (no reconciliation step); Keep / Shuffle replace Lock / Regenerate; 4-step onboarding; no price prompts while shopping; plain-language UI rules (DESIGN §1a).

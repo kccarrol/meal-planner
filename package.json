@@ -12,7 +12,9 @@
     "test:watch": "vitest",
     "e2e": "playwright test --trace off",
     "icons": "node scripts/make-icons.mjs",
-    "spike": "vite-node scripts/planner-spike.ts --"
+    "spike": "vite-node scripts/planner-spike.ts --",
+    "catalog:build": "vite-node scripts/catalog-build.ts --",
+    "catalog:check": "vite-node scripts/catalog-build.ts -- --check"
   },
   "dependencies": {
     "dexie": "^4.4.7",

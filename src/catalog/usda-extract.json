@@ -1,0 +1,8054 @@
+{
+ "source": "USDA FoodData Central, SR Legacy (April 2018 release), public domain",
+ "foods": {
+  "Apple juice, canned or bottled, unsweetened, without added ascorbic acid": {
+   "fdcId": 173933,
+   "per100g": {
+    "kcal": 46,
+    "proteinG": 0.1,
+    "carbG": 11.3,
+    "fatG": 0.13,
+    "fiberG": 0.2,
+    "sodiumMg": 4,
+    "sugarsG": 9.62
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 248
+    },
+    {
+     "amount": 1,
+     "modifier": "fl oz",
+     "grams": 31
+    },
+    {
+     "amount": 1,
+     "modifier": "drink box (8.45 fl oz)",
+     "grams": 262
+    }
+   ]
+  },
+  "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 171688,
+   "per100g": {
+    "kcal": 52,
+    "proteinG": 0.26,
+    "carbG": 13.81,
+    "fatG": 0.17,
+    "fiberG": 2.4,
+    "sodiumMg": 1,
+    "sugarsG": 10.39
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, quartered or chopped",
+     "grams": 125
+    },
+    {
+     "amount": 1,
+     "modifier": "cup slices",
+     "grams": 109
+    },
+    {
+     "amount": 1,
+     "modifier": "large (3-1/4\" dia)",
+     "grams": 223
+    },
+    {
+     "amount": 1,
+     "modifier": "medium (3\" dia)",
+     "grams": 182
+    },
+    {
+     "amount": 1,
+     "modifier": "small (2-3/4\" dia)",
+     "grams": 149
+    },
+    {
+     "amount": 1,
+     "modifier": "extra small (2-1/2\" dia)",
+     "grams": 101
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 242
+    }
+   ]
+  },
+  "Applesauce, canned, unsweetened, without added ascorbic acid (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 171695,
+   "per100g": {
+    "kcal": 42,
+    "proteinG": 0.17,
+    "carbG": 11.27,
+    "fatG": 0.1,
+    "fiberG": 1.1,
+    "sodiumMg": 2,
+    "sugarsG": 9.39
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 244
+    }
+   ]
+  },
+  "Arugula, raw": {
+   "fdcId": 169387,
+   "per100g": {
+    "kcal": 25,
+    "proteinG": 2.58,
+    "carbG": 3.65,
+    "fatG": 0.66,
+    "fiberG": 1.6,
+    "sodiumMg": 27,
+    "sugarsG": 2.05
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "leaf",
+     "grams": 2
+    },
+    {
+     "amount": 0.5,
+     "modifier": "cup",
+     "grams": 10
+    }
+   ]
+  },
+  "Asparagus, raw": {
+   "fdcId": 168389,
+   "per100g": {
+    "kcal": 20,
+    "proteinG": 2.2,
+    "carbG": 3.88,
+    "fatG": 0.12,
+    "fiberG": 2.1,
+    "sodiumMg": 2,
+    "sugarsG": 1.88
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 134
+    },
+    {
+     "amount": 1,
+     "modifier": "spear, small (5\" long or less)",
+     "grams": 12
+    },
+    {
+     "amount": 1,
+     "modifier": "spear, medium (5-1/4\" to 7\" long)",
+     "grams": 16
+    },
+    {
+     "amount": 1,
+     "modifier": "spear, large (7-1/4\" to 8-1/2\")",
+     "grams": 20
+    },
+    {
+     "amount": 1,
+     "modifier": "spear, extra large (8-3/4\" to 10\" long)",
+     "grams": 24
+    },
+    {
+     "amount": 1,
+     "modifier": "spear tip (2\" long or less)",
+     "grams": 3.5
+    }
+   ]
+  },
+  "Avocados, raw, all commercial varieties": {
+   "fdcId": 171705,
+   "per100g": {
+    "kcal": 160,
+    "proteinG": 2,
+    "carbG": 8.53,
+    "fatG": 14.66,
+    "fiberG": 6.7,
+    "sodiumMg": 7,
+    "sugarsG": 0.66
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, cubes",
+     "grams": 150
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, pureed",
+     "grams": 230
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, sliced",
+     "grams": 146
+    },
+    {
+     "amount": 1,
+     "modifier": "avocado, NS as to Florida or California",
+     "grams": 201
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA Serving",
+     "grams": 50
+    }
+   ]
+  },
+  "Bagels, plain, enriched, with calcium propionate (includes onion, poppy, sesame)": {
+   "fdcId": 174899,
+   "per100g": {
+    "kcal": 264,
+    "proteinG": 10.56,
+    "carbG": 52.38,
+    "fatG": 1.32,
+    "fiberG": 1.6,
+    "sodiumMg": 422,
+    "sugarsG": 8.43
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "bagel",
+     "grams": 99
+    },
+    {
+     "amount": 1,
+     "modifier": "mini bagel (2-1/2\" dia)",
+     "grams": 26
+    },
+    {
+     "amount": 1,
+     "modifier": "small bagel (3\" dia)",
+     "grams": 69
+    },
+    {
+     "amount": 1,
+     "modifier": "medium bagel (3-1/2\" to 4\" dia)",
+     "grams": 105
+    },
+    {
+     "amount": 1,
+     "modifier": "large bagel (4-1/2\")",
+     "grams": 131
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Bananas, raw": {
+   "fdcId": 173944,
+   "per100g": {
+    "kcal": 89,
+    "proteinG": 1.09,
+    "carbG": 22.84,
+    "fatG": 0.33,
+    "fiberG": 2.6,
+    "sodiumMg": 1,
+    "sugarsG": 12.23
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, mashed",
+     "grams": 225
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, sliced",
+     "grams": 150
+    },
+    {
+     "amount": 1,
+     "modifier": "extra small (less than 6\" long)",
+     "grams": 81
+    },
+    {
+     "amount": 1,
+     "modifier": "small (6\" to 6-7/8\" long)",
+     "grams": 101
+    },
+    {
+     "amount": 1,
+     "modifier": "medium (7\" to 7-7/8\" long)",
+     "grams": 118
+    },
+    {
+     "amount": 1,
+     "modifier": "large (8\" to 8-7/8\" long)",
+     "grams": 136
+    },
+    {
+     "amount": 1,
+     "modifier": "extra large (9\" or longer)",
+     "grams": 152
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 126
+    }
+   ]
+  },
+  "Barley, pearled, raw": {
+   "fdcId": 170284,
+   "per100g": {
+    "kcal": 352,
+    "proteinG": 9.91,
+    "carbG": 77.72,
+    "fatG": 1.16,
+    "fiberG": 15.6,
+    "sodiumMg": 9,
+    "sugarsG": 0.8
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 200
+    }
+   ]
+  },
+  "Basil, fresh": {
+   "fdcId": 172232,
+   "per100g": {
+    "kcal": 23,
+    "proteinG": 3.15,
+    "carbG": 2.65,
+    "fatG": 0.64,
+    "fiberG": 1.6,
+    "sodiumMg": 4,
+    "sugarsG": 0.3
+   },
+   "portions": [
+    {
+     "amount": 5,
+     "modifier": "leaves",
+     "grams": 2.5
+    },
+    {
+     "amount": 2,
+     "modifier": "tbsp, chopped",
+     "grams": 5.3
+    },
+    {
+     "amount": 0.25,
+     "modifier": "cup leaves, whole",
+     "grams": 6
+    }
+   ]
+  },
+  "Beans, baked, canned, plain or vegetarian": {
+   "fdcId": 175182,
+   "per100g": {
+    "kcal": 94,
+    "proteinG": 4.75,
+    "carbG": 21.14,
+    "fatG": 0.37,
+    "fiberG": 4.1,
+    "sodiumMg": 343,
+    "sugarsG": 7.96
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 254
+    }
+   ]
+  },
+  "Beans, black, mature seeds, canned, low sodium": {
+   "fdcId": 175238,
+   "per100g": {
+    "kcal": 91,
+    "proteinG": 6.03,
+    "carbG": 16.55,
+    "fatG": 0.29,
+    "fiberG": 6.9,
+    "sodiumMg": 138,
+    "sugarsG": 0.23
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 240
+    }
+   ]
+  },
+  "Beans, black, mature seeds, raw": {
+   "fdcId": 173734,
+   "per100g": {
+    "kcal": 341,
+    "proteinG": 21.6,
+    "carbG": 62.36,
+    "fatG": 1.42,
+    "fiberG": 15.5,
+    "sodiumMg": 5,
+    "sugarsG": 2.12
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 194
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 12.1
+    }
+   ]
+  },
+  "Beans, kidney, red, mature seeds, canned, drained solids": {
+   "fdcId": 174285,
+   "per100g": {
+    "kcal": 124,
+    "proteinG": 7.98,
+    "carbG": 21.49,
+    "fatG": 1.05,
+    "fiberG": 5.5,
+    "sodiumMg": 231,
+    "sugarsG": 3.8
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "can drained solids",
+     "grams": 266
+    }
+   ]
+  },
+  "Beans, pinto, canned, drained solids": {
+   "fdcId": 174286,
+   "per100g": {
+    "kcal": 114,
+    "proteinG": 6.99,
+    "carbG": 20.22,
+    "fatG": 0.9,
+    "fiberG": 5.5,
+    "sodiumMg": 239,
+    "sugarsG": 0.54
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "can drained solids",
+     "grams": 277
+    }
+   ]
+  },
+  "Beans, pinto, mature seeds, raw (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 175199,
+   "per100g": {
+    "kcal": 347,
+    "proteinG": 21.42,
+    "carbG": 62.55,
+    "fatG": 1.23,
+    "fiberG": 15.5,
+    "sodiumMg": 12,
+    "sugarsG": 2.11
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 193
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 12
+    }
+   ]
+  },
+  "Beans, snap, green, canned, regular pack, drained solids": {
+   "fdcId": 169143,
+   "per100g": {
+    "kcal": 21,
+    "proteinG": 1.05,
+    "carbG": 4.19,
+    "fatG": 0.41,
+    "fiberG": 1.9,
+    "sodiumMg": 268,
+    "sugarsG": 1.44
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 135
+    },
+    {
+     "amount": 10,
+     "modifier": "beans",
+     "grams": 62
+    },
+    {
+     "amount": 1,
+     "modifier": "can (303 x 406)",
+     "grams": 262
+    }
+   ]
+  },
+  "Beans, snap, green, frozen, all styles, unprepared (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 169962,
+   "per100g": {
+    "kcal": 33,
+    "proteinG": 1.79,
+    "carbG": 7.54,
+    "fatG": 0.21,
+    "fiberG": 2.6,
+    "sodiumMg": 3,
+    "sugarsG": 2.21
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 121
+    },
+    {
+     "amount": 1,
+     "modifier": "package (10 oz)",
+     "grams": 284
+    }
+   ]
+  },
+  "Beans, snap, green, raw": {
+   "fdcId": 169961,
+   "per100g": {
+    "kcal": 31,
+    "proteinG": 1.83,
+    "carbG": 6.97,
+    "fatG": 0.22,
+    "fiberG": 2.7,
+    "sodiumMg": 6,
+    "sugarsG": 3.26
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup 1/2\" pieces",
+     "grams": 100
+    },
+    {
+     "amount": 10,
+     "modifier": "beans (4\" long)",
+     "grams": 55
+    }
+   ]
+  },
+  "Beans, white, mature seeds, canned": {
+   "fdcId": 175204,
+   "per100g": {
+    "kcal": 114,
+    "proteinG": 7.26,
+    "carbG": 21.2,
+    "fatG": 0.29,
+    "fiberG": 4.8,
+    "sodiumMg": 340,
+    "sugarsG": 0.29
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 262
+    }
+   ]
+  },
+  "Beef, chuck, arm pot roast, separable lean and fat, trimmed to 1/8\" fat, all grades, raw": {
+   "fdcId": 169491,
+   "per100g": {
+    "kcal": 244,
+    "proteinG": 19.23,
+    "carbG": 0,
+    "fatG": 17.98,
+    "fiberG": 0,
+    "sodiumMg": 62,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "lb",
+     "grams": 453.6
+    }
+   ]
+  },
+  "Beef, ground, 80% lean meat / 20% fat, raw": {
+   "fdcId": 174036,
+   "per100g": {
+    "kcal": 254,
+    "proteinG": 17.17,
+    "carbG": 0,
+    "fatG": 20,
+    "fiberG": 0,
+    "sodiumMg": 66,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    }
+   ]
+  },
+  "Beef, ground, 90% lean meat / 10% fat, raw": {
+   "fdcId": 174030,
+   "per100g": {
+    "kcal": 176,
+    "proteinG": 20,
+    "carbG": 0,
+    "fatG": 10,
+    "fiberG": 0,
+    "sodiumMg": 66,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    }
+   ]
+  },
+  "Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8\" fat, choice, raw": {
+   "fdcId": 168728,
+   "per100g": {
+    "kcal": 214,
+    "proteinG": 19.92,
+    "carbG": 0,
+    "fatG": 14.28,
+    "fiberG": 0,
+    "sodiumMg": 51,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "lb",
+     "grams": 453.6
+    }
+   ]
+  },
+  "Beets, raw": {
+   "fdcId": 169145,
+   "per100g": {
+    "kcal": 43,
+    "proteinG": 1.61,
+    "carbG": 9.56,
+    "fatG": 0.17,
+    "fiberG": 2.8,
+    "sodiumMg": 78,
+    "sugarsG": 6.76
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 136
+    },
+    {
+     "amount": 1,
+     "modifier": "beet (2\" dia)",
+     "grams": 82
+    }
+   ]
+  },
+  "Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 173950,
+   "per100g": {
+    "kcal": 51,
+    "proteinG": 0.42,
+    "carbG": 12.17,
+    "fatG": 0.64,
+    "fiberG": 2.7,
+    "sodiumMg": 1,
+    "sugarsG": 8.45
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, unthawed",
+     "grams": 155
+    },
+    {
+     "amount": 1,
+     "modifier": "package (20 oz)",
+     "grams": 567
+    }
+   ]
+  },
+  "Blueberries, raw": {
+   "fdcId": 171711,
+   "per100g": {
+    "kcal": 57,
+    "proteinG": 0.74,
+    "carbG": 14.49,
+    "fatG": 0.33,
+    "fiberG": 2.4,
+    "sodiumMg": 1,
+    "sugarsG": 9.96
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 148
+    },
+    {
+     "amount": 50,
+     "modifier": "berries",
+     "grams": 68
+    }
+   ]
+  },
+  "Bread, crumbs, dry, grated, plain": {
+   "fdcId": 174928,
+   "per100g": {
+    "kcal": 395,
+    "proteinG": 13.35,
+    "carbG": 71.98,
+    "fatG": 5.3,
+    "fiberG": 4.5,
+    "sodiumMg": 732,
+    "sugarsG": 6.2
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 108
+    }
+   ]
+  },
+  "Bread, naan, plain, commercially prepared, refrigerated": {
+   "fdcId": 171845,
+   "per100g": {
+    "kcal": 291,
+    "proteinG": 9.62,
+    "carbG": 50.43,
+    "fatG": 5.65,
+    "fiberG": 2.2,
+    "sodiumMg": 465,
+    "sugarsG": 3.55
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "piece",
+     "grams": 90
+    }
+   ]
+  },
+  "Bread, pita, white, enriched": {
+   "fdcId": 174915,
+   "per100g": {
+    "kcal": 275,
+    "proteinG": 9.1,
+    "carbG": 55.7,
+    "fatG": 1.2,
+    "fiberG": 2.2,
+    "sodiumMg": 536,
+    "sugarsG": 1.3
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "pita, large (6-1/2\" dia)",
+     "grams": 60
+    },
+    {
+     "amount": 1,
+     "modifier": "pita, small  (4\" dia)",
+     "grams": 28
+    }
+   ]
+  },
+  "Bread, white, commercially prepared (includes soft bread crumbs)": {
+   "fdcId": 174924,
+   "per100g": {
+    "kcal": 266,
+    "proteinG": 8.85,
+    "carbG": 49.42,
+    "fatG": 3.33,
+    "fiberG": 2.7,
+    "sodiumMg": 490,
+    "sugarsG": 5.67
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "slice",
+     "grams": 29
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, crumbs",
+     "grams": 45
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, cubes",
+     "grams": 35
+    },
+    {
+     "amount": 1,
+     "modifier": "slice, large",
+     "grams": 30
+    },
+    {
+     "amount": 1,
+     "modifier": "slice",
+     "grams": 25
+    },
+    {
+     "amount": 1,
+     "modifier": "slice crust not eaten",
+     "grams": 12
+    },
+    {
+     "amount": 1,
+     "modifier": "slice, thin",
+     "grams": 20
+    },
+    {
+     "amount": 1,
+     "modifier": "slice thin, crust not eaten",
+     "grams": 9
+    },
+    {
+     "amount": 1,
+     "modifier": "slice, very thin",
+     "grams": 15
+    }
+   ]
+  },
+  "Bread, whole-wheat, commercially prepared": {
+   "fdcId": 172688,
+   "per100g": {
+    "kcal": 252,
+    "proteinG": 12.45,
+    "carbG": 42.71,
+    "fatG": 3.5,
+    "fiberG": 6,
+    "sodiumMg": 455,
+    "sugarsG": 4.34
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "slice",
+     "grams": 32
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Broccoli, frozen, chopped, unprepared": {
+   "fdcId": 169968,
+   "per100g": {
+    "kcal": 26,
+    "proteinG": 2.81,
+    "carbG": 4.78,
+    "fatG": 0.29,
+    "fiberG": 3,
+    "sodiumMg": 24,
+    "sugarsG": 1.35
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 156
+    },
+    {
+     "amount": 1,
+     "modifier": "package (10 oz)",
+     "grams": 284
+    }
+   ]
+  },
+  "Broccoli, raw": {
+   "fdcId": 170379,
+   "per100g": {
+    "kcal": 34,
+    "proteinG": 2.82,
+    "carbG": 6.64,
+    "fatG": 0.37,
+    "fiberG": 2.6,
+    "sodiumMg": 33,
+    "sugarsG": 1.7
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup chopped",
+     "grams": 91
+    },
+    {
+     "amount": 1,
+     "modifier": "bunch",
+     "grams": 608
+    },
+    {
+     "amount": 1,
+     "modifier": "spear (about 5\" long)",
+     "grams": 31
+    },
+    {
+     "amount": 1,
+     "modifier": "stalk",
+     "grams": 151
+    },
+    {
+     "amount": 0.5,
+     "modifier": "cup, chopped or diced",
+     "grams": 44
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 148
+    }
+   ]
+  },
+  "Brussels sprouts, raw": {
+   "fdcId": 170383,
+   "per100g": {
+    "kcal": 43,
+    "proteinG": 3.38,
+    "carbG": 8.95,
+    "fatG": 0.3,
+    "fiberG": 3.8,
+    "sodiumMg": 25,
+    "sugarsG": 2.2
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 88
+    },
+    {
+     "amount": 1,
+     "modifier": "sprout",
+     "grams": 19
+    }
+   ]
+  },
+  "Butter, salted": {
+   "fdcId": 173410,
+   "per100g": {
+    "kcal": 717,
+    "proteinG": 0.85,
+    "carbG": 0.06,
+    "fatG": 81.11,
+    "fiberG": 0,
+    "sodiumMg": 643,
+    "sugarsG": 0.06
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "pat (1\" sq, 1/3\" high)",
+     "grams": 5
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 14.2
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 227
+    },
+    {
+     "amount": 1,
+     "modifier": "stick",
+     "grams": 113
+    }
+   ]
+  },
+  "Butter, without salt": {
+   "fdcId": 173430,
+   "per100g": {
+    "kcal": 717,
+    "proteinG": 0.85,
+    "carbG": 0.06,
+    "fatG": 81.11,
+    "fiberG": 0,
+    "sodiumMg": 11,
+    "sugarsG": 0.06
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "pat (1\" sq, 1/3\" high)",
+     "grams": 5
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 14.2
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 227
+    },
+    {
+     "amount": 1,
+     "modifier": "stick",
+     "grams": 113
+    }
+   ]
+  },
+  "Cabbage, chinese (pak-choi), raw": {
+   "fdcId": 170390,
+   "per100g": {
+    "kcal": 13,
+    "proteinG": 1.5,
+    "carbG": 2.18,
+    "fatG": 0.2,
+    "fiberG": 1,
+    "sodiumMg": 65,
+    "sugarsG": 1.18
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, shredded",
+     "grams": 70
+    },
+    {
+     "amount": 1,
+     "modifier": "head",
+     "grams": 840
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf",
+     "grams": 14
+    }
+   ]
+  },
+  "Cabbage, raw": {
+   "fdcId": 169975,
+   "per100g": {
+    "kcal": 25,
+    "proteinG": 1.28,
+    "carbG": 5.8,
+    "fatG": 0.1,
+    "fiberG": 2.5,
+    "sodiumMg": 18,
+    "sugarsG": 3.2
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, chopped",
+     "grams": 89
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, shredded",
+     "grams": 70
+    },
+    {
+     "amount": 1,
+     "modifier": "head, large (about 7\" dia)",
+     "grams": 1248
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf, large",
+     "grams": 33
+    },
+    {
+     "amount": 1,
+     "modifier": "head, medium (about 5-3/4\" dia)",
+     "grams": 908
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf, medium",
+     "grams": 23
+    },
+    {
+     "amount": 1,
+     "modifier": "head, small (about 4-1/2\" dia)",
+     "grams": 714
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf",
+     "grams": 15
+    }
+   ]
+  },
+  "Cabbage, red, raw": {
+   "fdcId": 169977,
+   "per100g": {
+    "kcal": 31,
+    "proteinG": 1.43,
+    "carbG": 7.37,
+    "fatG": 0.16,
+    "fiberG": 2.1,
+    "sodiumMg": 27,
+    "sugarsG": 3.83
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, chopped",
+     "grams": 89
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, shredded",
+     "grams": 70
+    },
+    {
+     "amount": 1,
+     "modifier": "head, large (about 5-1/2\" dia)",
+     "grams": 1134
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf",
+     "grams": 23
+    },
+    {
+     "amount": 1,
+     "modifier": "head, medium (about 5\" dia)",
+     "grams": 839
+    },
+    {
+     "amount": 1,
+     "modifier": "head, small (4\" dia)",
+     "grams": 567
+    }
+   ]
+  },
+  "Candies, semisweet chocolate": {
+   "fdcId": 167976,
+   "per100g": {
+    "kcal": 480,
+    "proteinG": 4.2,
+    "carbG": 63.9,
+    "fatG": 30,
+    "fiberG": 5.9,
+    "sodiumMg": 11,
+    "sugarsG": 54.5
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "serving",
+     "grams": 14.5
+    },
+    {
+     "amount": 1,
+     "modifier": "cup large chips",
+     "grams": 182
+    },
+    {
+     "amount": 1,
+     "modifier": "cup mini chips",
+     "grams": 173
+    },
+    {
+     "amount": 1,
+     "modifier": "oz (approx 60 pcs)",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "cup chips (6 oz package)",
+     "grams": 168
+    }
+   ]
+  },
+  "Carrots, baby, raw": {
+   "fdcId": 168568,
+   "per100g": {
+    "kcal": 35,
+    "proteinG": 0.64,
+    "carbG": 8.24,
+    "fatG": 0.13,
+    "fiberG": 2.9,
+    "sodiumMg": 78,
+    "sugarsG": 4.76
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "large",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "medium",
+     "grams": 10
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 85
+    }
+   ]
+  },
+  "Carrots, raw": {
+   "fdcId": 170393,
+   "per100g": {
+    "kcal": 41,
+    "proteinG": 0.93,
+    "carbG": 9.58,
+    "fatG": 0.24,
+    "fiberG": 2.8,
+    "sodiumMg": 69,
+    "sugarsG": 4.74
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup chopped",
+     "grams": 128
+    },
+    {
+     "amount": 1,
+     "modifier": "cup grated",
+     "grams": 110
+    },
+    {
+     "amount": 1,
+     "modifier": "cup strips or slices",
+     "grams": 122
+    },
+    {
+     "amount": 1,
+     "modifier": "large (7-1/4\" to 8-/1/2\" long)",
+     "grams": 72
+    },
+    {
+     "amount": 1,
+     "modifier": "medium",
+     "grams": 61
+    },
+    {
+     "amount": 1,
+     "modifier": "small (5-1/2\" long)",
+     "grams": 50
+    },
+    {
+     "amount": 1,
+     "modifier": "slice",
+     "grams": 3
+    },
+    {
+     "amount": 1,
+     "modifier": "strip large (3\" long)",
+     "grams": 7
+    },
+    {
+     "amount": 1,
+     "modifier": "strip medium",
+     "grams": 4
+    }
+   ]
+  },
+  "Catsup": {
+   "fdcId": 168556,
+   "per100g": {
+    "kcal": 101,
+    "proteinG": 1.04,
+    "carbG": 27.4,
+    "fatG": 0.1,
+    "fiberG": 0.3,
+    "sodiumMg": 907,
+    "sugarsG": 21.27
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 17
+    },
+    {
+     "amount": 1,
+     "modifier": "packet",
+     "grams": 9
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 240
+    }
+   ]
+  },
+  "Cauliflower, frozen, unprepared": {
+   "fdcId": 170398,
+   "per100g": {
+    "kcal": 24,
+    "proteinG": 2.01,
+    "carbG": 4.68,
+    "fatG": 0.27,
+    "fiberG": 2.3,
+    "sodiumMg": 24,
+    "sugarsG": 2.22
+   },
+   "portions": [
+    {
+     "amount": 0.5,
+     "modifier": "cup (1\" pieces)",
+     "grams": 66
+    },
+    {
+     "amount": 1,
+     "modifier": "package (10 oz)",
+     "grams": 284
+    }
+   ]
+  },
+  "Cauliflower, raw": {
+   "fdcId": 169986,
+   "per100g": {
+    "kcal": 25,
+    "proteinG": 1.92,
+    "carbG": 4.97,
+    "fatG": 0.28,
+    "fiberG": 2,
+    "sodiumMg": 30,
+    "sugarsG": 1.91
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup chopped (1/2\" pieces)",
+     "grams": 107
+    },
+    {
+     "amount": 1,
+     "modifier": "floweret",
+     "grams": 13
+    },
+    {
+     "amount": 1,
+     "modifier": "head large (6-7\" dia.)",
+     "grams": 840
+    },
+    {
+     "amount": 1,
+     "modifier": "head medium (5-6\" dia.)",
+     "grams": 588
+    },
+    {
+     "amount": 1,
+     "modifier": "head small (4\" dia.)",
+     "grams": 265
+    }
+   ]
+  },
+  "Celery, raw": {
+   "fdcId": 169988,
+   "per100g": {
+    "kcal": 14,
+    "proteinG": 0.69,
+    "carbG": 2.97,
+    "fatG": 0.17,
+    "fiberG": 1.6,
+    "sodiumMg": 80,
+    "sugarsG": 1.34
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup chopped",
+     "grams": 101
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 110
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 7.5
+    },
+    {
+     "amount": 1,
+     "modifier": "stalk, large (11\"-12\" long)",
+     "grams": 64
+    },
+    {
+     "amount": 1,
+     "modifier": "stalk, medium (7-1/2\" - 8\" long)",
+     "grams": 40
+    },
+    {
+     "amount": 1,
+     "modifier": "stalk, small (5\" long)",
+     "grams": 17
+    },
+    {
+     "amount": 1,
+     "modifier": "strip (4\" long)",
+     "grams": 4
+    }
+   ]
+  },
+  "Cereals ready-to-eat, GENERAL MILLS, CHEERIOS": {
+   "fdcId": 173884,
+   "per100g": {
+    "kcal": 372,
+    "proteinG": 12.4,
+    "carbG": 73.2,
+    "fatG": 6.6,
+    "fiberG": 10.1,
+    "sodiumMg": 497,
+    "sugarsG": 4.5
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup (1 NLEA serving)",
+     "grams": 28
+    }
+   ]
+  },
+  "Cereals ready-to-eat, granola, homemade": {
+   "fdcId": 171646,
+   "per100g": {
+    "kcal": 489,
+    "proteinG": 13.67,
+    "carbG": 53.88,
+    "fatG": 24.31,
+    "fiberG": 8.9,
+    "sodiumMg": 26,
+    "sugarsG": 19.8
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 122
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Cereals ready-to-eat, POST Bran Flakes": {
+   "fdcId": 173888,
+   "per100g": {
+    "kcal": 328,
+    "proteinG": 9.9,
+    "carbG": 80.5,
+    "fatG": 2.1,
+    "fiberG": 18.3,
+    "sodiumMg": 540,
+    "sugarsG": 18.6
+   },
+   "portions": [
+    {
+     "amount": 0.75,
+     "modifier": "cup (1 NLEA serving)",
+     "grams": 30
+    }
+   ]
+  },
+  "Cereals ready-to-eat, RALSTON Corn Flakes": {
+   "fdcId": 174648,
+   "per100g": {
+    "kcal": 384,
+    "proteinG": 5.9,
+    "carbG": 88.01,
+    "fatG": 0.91,
+    "fiberG": 2.7,
+    "sodiumMg": 571,
+    "sugarsG": 7.84
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup (1 NLEA serving)",
+     "grams": 28
+    }
+   ]
+  },
+  "Cereals, oats, regular and quick, not fortified, dry": {
+   "fdcId": 173904,
+   "per100g": {
+    "kcal": 379,
+    "proteinG": 13.15,
+    "carbG": 67.7,
+    "fatG": 6.52,
+    "fiberG": 10.1,
+    "sodiumMg": 6,
+    "sugarsG": 0.99
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 81
+    },
+    {
+     "amount": 0.33,
+     "modifier": "cup",
+     "grams": 27
+    }
+   ]
+  },
+  "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 173414,
+   "per100g": {
+    "kcal": 403,
+    "proteinG": 22.87,
+    "carbG": 3.37,
+    "fatG": 33.31,
+    "fiberG": 0,
+    "sodiumMg": 653,
+    "sugarsG": 0.48
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, diced",
+     "grams": 132
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, melted",
+     "grams": 244
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, shredded",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "cubic inch",
+     "grams": 17
+    },
+    {
+     "amount": 1,
+     "modifier": "slice (1 oz)",
+     "grams": 28
+    }
+   ]
+  },
+  "Cheese, cottage, lowfat, 2% milkfat": {
+   "fdcId": 172182,
+   "per100g": {
+    "kcal": 81,
+    "proteinG": 10.45,
+    "carbG": 4.76,
+    "fatG": 2.27,
+    "fiberG": 0,
+    "sodiumMg": 308,
+    "sugarsG": 4
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "cup (not packed)",
+     "grams": 226
+    }
+   ]
+  },
+  "Cheese, cream": {
+   "fdcId": 173418,
+   "per100g": {
+    "kcal": 350,
+    "proteinG": 6.15,
+    "carbG": 5.52,
+    "fatG": 34.44,
+    "fiberG": 0,
+    "sodiumMg": 314,
+    "sugarsG": 3.76
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 14.5
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 232
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp, whipped",
+     "grams": 10
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "cubic inch",
+     "grams": 16
+    },
+    {
+     "amount": 1,
+     "modifier": "package, small (3 oz)",
+     "grams": 85
+    }
+   ]
+  },
+  "Cheese, feta": {
+   "fdcId": 173420,
+   "per100g": {
+    "kcal": 265,
+    "proteinG": 14.21,
+    "carbG": 3.88,
+    "fatG": 21.49,
+    "fiberG": 0,
+    "sodiumMg": 1139,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, crumbled",
+     "grams": 150
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "cubic inch",
+     "grams": 17
+    },
+    {
+     "amount": 1,
+     "modifier": "wedge (1.33 oz)",
+     "grams": 38
+    }
+   ]
+  },
+  "Cheese, monterey": {
+   "fdcId": 170844,
+   "per100g": {
+    "kcal": 373,
+    "proteinG": 24.48,
+    "carbG": 0.68,
+    "fatG": 30.28,
+    "fiberG": 0,
+    "sodiumMg": 600,
+    "sugarsG": 0.5
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, diced",
+     "grams": 132
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, shredded",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "cubic inch",
+     "grams": 17
+    },
+    {
+     "amount": 1,
+     "modifier": "slice (1 oz)",
+     "grams": 28
+    },
+    {
+     "amount": 1,
+     "modifier": "package (6 oz)",
+     "grams": 170
+    }
+   ]
+  },
+  "Cheese, mozzarella, low moisture, part-skim": {
+   "fdcId": 171244,
+   "per100g": {
+    "kcal": 295,
+    "proteinG": 23.75,
+    "carbG": 5.58,
+    "fatG": 19.78,
+    "fiberG": 0,
+    "sodiumMg": 666,
+    "sugarsG": 1.9
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, diced",
+     "grams": 132
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, shredded",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "cubic inch",
+     "grams": 18
+    },
+    {
+     "amount": 1,
+     "modifier": "slice (1 oz)",
+     "grams": 28
+    }
+   ]
+  },
+  "Cheese, parmesan, grated": {
+   "fdcId": 171247,
+   "per100g": {
+    "kcal": 420,
+    "proteinG": 28.42,
+    "carbG": 13.91,
+    "fatG": 27.84,
+    "fiberG": 0,
+    "sodiumMg": 1804,
+    "sugarsG": 0.07
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 100
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 5
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Cheese, pasteurized process, American, fortified with vitamin D": {
+   "fdcId": 170853,
+   "per100g": {
+    "kcal": 366,
+    "proteinG": 18.13,
+    "carbG": 4.78,
+    "fatG": 30.71,
+    "fiberG": 0,
+    "sodiumMg": 1671,
+    "sugarsG": 2.26
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "slice (1 oz)",
+     "grams": 28
+    },
+    {
+     "amount": 1,
+     "modifier": "slice (3/4 oz)",
+     "grams": 21
+    },
+    {
+     "amount": 1,
+     "modifier": "cubic inch",
+     "grams": 18
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, shredded",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, diced",
+     "grams": 140
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, melted",
+     "grams": 244
+    }
+   ]
+  },
+  "Cheese, ricotta, whole milk": {
+   "fdcId": 170851,
+   "per100g": {
+    "kcal": 150,
+    "proteinG": 7.54,
+    "carbG": 7.27,
+    "fatG": 10.18,
+    "fiberG": 0,
+    "sodiumMg": 110,
+    "sugarsG": 0.27
+   },
+   "portions": [
+    {
+     "amount": 0.5,
+     "modifier": "cup",
+     "grams": 124
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 246
+    }
+   ]
+  },
+  "Cheese, swiss": {
+   "fdcId": 171251,
+   "per100g": {
+    "kcal": 393,
+    "proteinG": 26.96,
+    "carbG": 1.44,
+    "fatG": 30.99,
+    "fiberG": 0,
+    "sodiumMg": 187,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, diced",
+     "grams": 132
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, melted",
+     "grams": 244
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, shredded",
+     "grams": 108
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "cubic inch",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "slice (1 oz)",
+     "grams": 28
+    }
+   ]
+  },
+  "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw": {
+   "fdcId": 171077,
+   "per100g": {
+    "kcal": 120,
+    "proteinG": 22.5,
+    "carbG": 0,
+    "fatG": 2.62,
+    "fiberG": 0,
+    "sodiumMg": 45,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "piece",
+     "grams": 272
+    },
+    {
+     "amount": 1,
+     "modifier": "package",
+     "grams": 926
+    }
+   ]
+  },
+  "Chicken, broilers or fryers, dark meat, thigh, meat only, raw": {
+   "fdcId": 173627,
+   "per100g": {
+    "kcal": 121,
+    "proteinG": 19.66,
+    "carbG": 0,
+    "fatG": 4.12,
+    "fiberG": 0,
+    "sodiumMg": 95,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "thigh without skin",
+     "grams": 149
+    }
+   ]
+  },
+  "Chicken, broilers or fryers, drumstick, meat and skin, raw": {
+   "fdcId": 172373,
+   "per100g": {
+    "kcal": 161,
+    "proteinG": 18.08,
+    "carbG": 0.11,
+    "fatG": 9.2,
+    "fiberG": 0,
+    "sodiumMg": 106,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "drumstick with skin",
+     "grams": 133
+    },
+    {
+     "amount": 1,
+     "modifier": "drumstick",
+     "grams": 130
+    }
+   ]
+  },
+  "Chicken, broilers or fryers, meat and skin, raw": {
+   "fdcId": 171447,
+   "per100g": {
+    "kcal": 215,
+    "proteinG": 18.6,
+    "carbG": 0,
+    "fatG": 15.06,
+    "fiberG": 0,
+    "sodiumMg": 70,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "unit (yield from 1 lb ready-to-cook chicken)",
+     "grams": 276
+    },
+    {
+     "amount": 0.5,
+     "modifier": "chicken, bone removed",
+     "grams": 460
+    }
+   ]
+  },
+  "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids": {
+   "fdcId": 173800,
+   "per100g": {
+    "kcal": 139,
+    "proteinG": 7.05,
+    "carbG": 22.53,
+    "fatG": 2.77,
+    "fiberG": 6.4,
+    "sodiumMg": 246,
+    "sugarsG": 4.01
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "can drained",
+     "grams": 253
+    }
+   ]
+  },
+  "Cocoa, dry powder, unsweetened": {
+   "fdcId": 169593,
+   "per100g": {
+    "kcal": 228,
+    "proteinG": 19.6,
+    "carbG": 57.9,
+    "fatG": 13.7,
+    "fiberG": 37,
+    "sodiumMg": 21,
+    "sugarsG": 1.75
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 86
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 5.4
+    }
+   ]
+  },
+  "Cookies, animal crackers (includes arrowroot, tea biscuits)": {
+   "fdcId": 168014,
+   "per100g": {
+    "kcal": 446,
+    "proteinG": 6.9,
+    "carbG": 74.1,
+    "fatG": 13.8,
+    "fiberG": 1.1,
+    "sodiumMg": 335,
+    "sugarsG": 23.3
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "Arrowroot biscuit (include Arrowroot cookie)",
+     "grams": 4.9
+    },
+    {
+     "amount": 1,
+     "modifier": "cracker",
+     "grams": 2.5
+    },
+    {
+     "amount": 1,
+     "modifier": "individual box (2 oz)",
+     "grams": 57
+    }
+   ]
+  },
+  "Cookies, graham crackers, plain or honey (includes cinnamon)": {
+   "fdcId": 174957,
+   "per100g": {
+    "kcal": 430,
+    "proteinG": 6.69,
+    "carbG": 77.66,
+    "fatG": 10.6,
+    "fiberG": 3.4,
+    "sodiumMg": 516,
+    "sugarsG": 24.85
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "cracker",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, crushed",
+     "grams": 84
+    },
+    {
+     "amount": 1,
+     "modifier": "large rectangular piece or 2 squares or 4 small rectangular pieces",
+     "grams": 14
+    }
+   ]
+  },
+  "Coriander (cilantro) leaves, raw": {
+   "fdcId": 169997,
+   "per100g": {
+    "kcal": 23,
+    "proteinG": 2.13,
+    "carbG": 3.67,
+    "fatG": 0.52,
+    "fiberG": 2.8,
+    "sodiumMg": 46,
+    "sugarsG": 0.87
+   },
+   "portions": [
+    {
+     "amount": 0.25,
+     "modifier": "cup",
+     "grams": 4
+    },
+    {
+     "amount": 9,
+     "modifier": "sprigs",
+     "grams": 20
+    }
+   ]
+  },
+  "Corn, sweet, yellow, canned, whole kernel, drained solids": {
+   "fdcId": 169214,
+   "per100g": {
+    "kcal": 67,
+    "proteinG": 2.29,
+    "carbG": 14.34,
+    "fatG": 1.22,
+    "fiberG": 2,
+    "sodiumMg": 205,
+    "sugarsG": 4.44
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 164
+    },
+    {
+     "amount": 1,
+     "modifier": "can (12 oz) yields",
+     "grams": 211
+    },
+    {
+     "amount": 1,
+     "modifier": "can (303 x 406)",
+     "grams": 298
+    }
+   ]
+  },
+  "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 168398,
+   "per100g": {
+    "kcal": 88,
+    "proteinG": 3.02,
+    "carbG": 20.71,
+    "fatG": 0.78,
+    "fiberG": 2.1,
+    "sodiumMg": 3,
+    "sugarsG": 2.5
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 136
+    },
+    {
+     "amount": 1,
+     "modifier": "package",
+     "grams": 284
+    }
+   ]
+  },
+  "Corn, sweet, yellow, raw": {
+   "fdcId": 169998,
+   "per100g": {
+    "kcal": 86,
+    "proteinG": 3.27,
+    "carbG": 18.7,
+    "fatG": 1.35,
+    "fiberG": 2,
+    "sodiumMg": 15,
+    "sugarsG": 6.26
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 145
+    },
+    {
+     "amount": 1,
+     "modifier": "ear, large (7-3/4\" to 9\" long) yields",
+     "grams": 143
+    },
+    {
+     "amount": 1,
+     "modifier": "ear, medium (6-3/4\" to 7-1/2\" long) yields",
+     "grams": 102
+    },
+    {
+     "amount": 1,
+     "modifier": "ear, small (5-1/2\" to 6-1/2\" long)",
+     "grams": 73
+    }
+   ]
+  },
+  "Cornmeal, whole-grain, yellow": {
+   "fdcId": 169697,
+   "per100g": {
+    "kcal": 362,
+    "proteinG": 8.12,
+    "carbG": 76.89,
+    "fatG": 3.59,
+    "fiberG": 7.3,
+    "sodiumMg": 35,
+    "sugarsG": 0.64
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 122
+    }
+   ]
+  },
+  "Cornstarch": {
+   "fdcId": 169698,
+   "per100g": {
+    "kcal": 381,
+    "proteinG": 0.26,
+    "carbG": 91.27,
+    "fatG": 0.05,
+    "fiberG": 0.9,
+    "sodiumMg": 9,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 128
+    }
+   ]
+  },
+  "Couscous, dry": {
+   "fdcId": 169699,
+   "per100g": {
+    "kcal": 376,
+    "proteinG": 12.76,
+    "carbG": 77.43,
+    "fatG": 0.64,
+    "fiberG": 5,
+    "sodiumMg": 10,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 173
+    }
+   ]
+  },
+  "Crackers, saltines (includes oyster, soda, soup)": {
+   "fdcId": 172746,
+   "per100g": {
+    "kcal": 418,
+    "proteinG": 9.46,
+    "carbG": 74.05,
+    "fatG": 8.64,
+    "fiberG": 2.8,
+    "sodiumMg": 941,
+    "sugarsG": 1.29
+   },
+   "portions": [
+    {
+     "amount": 5,
+     "modifier": "crackers",
+     "grams": 14.9
+    },
+    {
+     "amount": 0.5,
+     "modifier": "oz",
+     "grams": 14.2
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, crushed",
+     "grams": 70
+    },
+    {
+     "amount": 5,
+     "modifier": "crackers square (1 serving)",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "cracker square",
+     "grams": 3
+    },
+    {
+     "amount": 1,
+     "modifier": "cracker, round large",
+     "grams": 10
+    },
+    {
+     "amount": 1,
+     "modifier": "cracker, oyster",
+     "grams": 1
+    },
+    {
+     "amount": 1,
+     "modifier": "cracker, rectangle",
+     "grams": 6
+    },
+    {
+     "amount": 1,
+     "modifier": "cup oyster crackers",
+     "grams": 45
+    }
+   ]
+  },
+  "Crackers, whole-wheat": {
+   "fdcId": 172749,
+   "per100g": {
+    "kcal": 427,
+    "proteinG": 10.58,
+    "carbG": 69.55,
+    "fatG": 14.13,
+    "fiberG": 10.3,
+    "sodiumMg": 800,
+    "sugarsG": 1.19
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "serving",
+     "grams": 28
+    },
+    {
+     "amount": 6,
+     "modifier": "crackers, Triscuits, regular size",
+     "grams": 28
+    },
+    {
+     "amount": 1,
+     "modifier": "cracker",
+     "grams": 4.6
+    },
+    {
+     "amount": 0.5,
+     "modifier": "oz",
+     "grams": 14.2
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, crushed",
+     "grams": 94
+    },
+    {
+     "amount": 10,
+     "modifier": "Triscuit Bits",
+     "grams": 10
+    }
+   ]
+  },
+  "Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 171723,
+   "per100g": {
+    "kcal": 308,
+    "proteinG": 0.17,
+    "carbG": 82.8,
+    "fatG": 1.09,
+    "fiberG": 5.3,
+    "sodiumMg": 5,
+    "sugarsG": 72.56
+   },
+   "portions": [
+    {
+     "amount": 0.25,
+     "modifier": "cup",
+     "grams": 40
+    }
+   ]
+  },
+  "Cream, fluid, half and half": {
+   "fdcId": 171255,
+   "per100g": {
+    "kcal": 131,
+    "proteinG": 3.13,
+    "carbG": 4.3,
+    "fatG": 11.5,
+    "fiberG": 0,
+    "sodiumMg": 61,
+    "sugarsG": 4.13
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "fl oz",
+     "grams": 30.2
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 242
+    },
+    {
+     "amount": 1,
+     "modifier": "container, individual (.5 fl oz)",
+     "grams": 15
+    }
+   ]
+  },
+  "Cream, fluid, heavy whipping": {
+   "fdcId": 170859,
+   "per100g": {
+    "kcal": 340,
+    "proteinG": 2.84,
+    "carbG": 2.84,
+    "fatG": 36.08,
+    "fiberG": 0,
+    "sodiumMg": 27,
+    "sugarsG": 2.92
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, whipped",
+     "grams": 120
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, fluid (yields 2 cups whipped)",
+     "grams": 238
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "fl oz",
+     "grams": 29.8
+    }
+   ]
+  },
+  "Cream, sour, cultured": {
+   "fdcId": 171257,
+   "per100g": {
+    "kcal": 198,
+    "proteinG": 2.44,
+    "carbG": 4.63,
+    "fatG": 19.35,
+    "fiberG": 0,
+    "sodiumMg": 31,
+    "sugarsG": 3.41
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 12
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 230
+    }
+   ]
+  },
+  "Crustaceans, shrimp, raw": {
+   "fdcId": 175179,
+   "per100g": {
+    "kcal": 85,
+    "proteinG": 20.1,
+    "carbG": 0,
+    "fatG": 0.51,
+    "fiberG": 0,
+    "sodiumMg": 119,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 3,
+     "modifier": "oz",
+     "grams": 85
+    }
+   ]
+  },
+  "Cucumber, with peel, raw": {
+   "fdcId": 168409,
+   "per100g": {
+    "kcal": 15,
+    "proteinG": 0.65,
+    "carbG": 3.63,
+    "fatG": 0.11,
+    "fiberG": 0.5,
+    "sodiumMg": 2,
+    "sugarsG": 1.67
+   },
+   "portions": [
+    {
+     "amount": 0.5,
+     "modifier": "cup slices",
+     "grams": 52
+    },
+    {
+     "amount": 1,
+     "modifier": "cucumber (8-1/4\")",
+     "grams": 301
+    }
+   ]
+  },
+  "Dates, medjool": {
+   "fdcId": 168191,
+   "per100g": {
+    "kcal": 277,
+    "proteinG": 1.81,
+    "carbG": 74.97,
+    "fatG": 0.15,
+    "fiberG": 6.7,
+    "sodiumMg": 1,
+    "sugarsG": 66.47
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "date, pitted",
+     "grams": 24
+    }
+   ]
+  },
+  "Edamame, frozen, unprepared": {
+   "fdcId": 168410,
+   "per100g": {
+    "kcal": 109,
+    "proteinG": 11.22,
+    "carbG": 7.61,
+    "fatG": 4.73,
+    "fiberG": 4.8,
+    "sodiumMg": 6,
+    "sugarsG": 2.48
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 118
+    },
+    {
+     "amount": 1,
+     "modifier": "package",
+     "grams": 432
+    }
+   ]
+  },
+  "Egg, whole, raw, fresh": {
+   "fdcId": 171287,
+   "per100g": {
+    "kcal": 143,
+    "proteinG": 12.56,
+    "carbG": 0.72,
+    "fatG": 9.51,
+    "fiberG": 0,
+    "sodiumMg": 142,
+    "sugarsG": 0.37
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "large",
+     "grams": 50
+    },
+    {
+     "amount": 1,
+     "modifier": "extra large",
+     "grams": 56
+    },
+    {
+     "amount": 1,
+     "modifier": "jumbo",
+     "grams": 63
+    },
+    {
+     "amount": 1,
+     "modifier": "cup (4.86 large eggs)",
+     "grams": 243
+    },
+    {
+     "amount": 1,
+     "modifier": "medium",
+     "grams": 44
+    },
+    {
+     "amount": 1,
+     "modifier": "small",
+     "grams": 38
+    }
+   ]
+  },
+  "Eggplant, raw": {
+   "fdcId": 169228,
+   "per100g": {
+    "kcal": 25,
+    "proteinG": 0.98,
+    "carbG": 5.88,
+    "fatG": 0.18,
+    "fiberG": 3,
+    "sodiumMg": 2,
+    "sugarsG": 3.53
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, cubes",
+     "grams": 82
+    },
+    {
+     "amount": 1,
+     "modifier": "eggplant, peeled (yield from 1-1/4 lb)",
+     "grams": 458
+    },
+    {
+     "amount": 1,
+     "modifier": "eggplant, unpeeled (approx 1-1/4 lb)",
+     "grams": 548
+    }
+   ]
+  },
+  "English muffins, plain, enriched, without calcium propionate(includes sourdough)": {
+   "fdcId": 175063,
+   "per100g": {
+    "kcal": 235,
+    "proteinG": 7.7,
+    "carbG": 46,
+    "fatG": 1.8,
+    "fiberG": 2.7,
+    "sodiumMg": 464,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "muffin",
+     "grams": 57
+    }
+   ]
+  },
+  "Fish, cod, Atlantic, raw": {
+   "fdcId": 171955,
+   "per100g": {
+    "kcal": 82,
+    "proteinG": 17.81,
+    "carbG": 0,
+    "fatG": 0.67,
+    "fiberG": 0,
+    "sodiumMg": 54,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 3,
+     "modifier": "oz",
+     "grams": 85
+    },
+    {
+     "amount": 1,
+     "modifier": "fillet",
+     "grams": 231
+    }
+   ]
+  },
+  "Fish, fish sticks, frozen, prepared": {
+   "fdcId": 174195,
+   "per100g": {
+    "kcal": 277,
+    "proteinG": 11.01,
+    "carbG": 21.66,
+    "fatG": 16.23,
+    "fiberG": 1.5,
+    "sodiumMg": 402,
+    "sugarsG": 1.65
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "piece (4\" x 2\" x 1/2\")",
+     "grams": 57
+    },
+    {
+     "amount": 1,
+     "modifier": "stick (4\" x 1\" x 1/2\")",
+     "grams": 28
+    }
+   ]
+  },
+  "Fish, salmon, Atlantic, farmed, raw": {
+   "fdcId": 175167,
+   "per100g": {
+    "kcal": 208,
+    "proteinG": 20.42,
+    "carbG": 0,
+    "fatG": 13.42,
+    "fiberG": 0,
+    "sodiumMg": 59,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 3,
+     "modifier": "oz",
+     "grams": 85
+    },
+    {
+     "amount": 0.5,
+     "modifier": "fillet",
+     "grams": 198
+    }
+   ]
+  },
+  "Fish, salmon, pink, canned, drained solids": {
+   "fdcId": 175175,
+   "per100g": {
+    "kcal": 138,
+    "proteinG": 23.1,
+    "carbG": 0,
+    "fatG": 5.02,
+    "fiberG": 0,
+    "sodiumMg": 381,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 3,
+     "modifier": "oz",
+     "grams": 85
+    },
+    {
+     "amount": 1,
+     "modifier": "can drained solids (total)",
+     "grams": 315
+    }
+   ]
+  },
+  "Fish, tilapia, raw": {
+   "fdcId": 175176,
+   "per100g": {
+    "kcal": 96,
+    "proteinG": 20.08,
+    "carbG": 0,
+    "fatG": 1.7,
+    "fiberG": 0,
+    "sodiumMg": 52,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "fillet",
+     "grams": 116
+    }
+   ]
+  },
+  "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 173709,
+   "per100g": {
+    "kcal": 86,
+    "proteinG": 19.44,
+    "carbG": 0,
+    "fatG": 0.96,
+    "fiberG": 0,
+    "sodiumMg": 247,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 3,
+     "modifier": "oz",
+     "grams": 85
+    },
+    {
+     "amount": 1,
+     "modifier": "can",
+     "grams": 165
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, solid or chunks",
+     "grams": 154
+    },
+    {
+     "amount": 1,
+     "modifier": "can (12.5 oz), drained",
+     "grams": 315
+    }
+   ]
+  },
+  "Frankfurter, beef, unheated": {
+   "fdcId": 173862,
+   "per100g": {
+    "kcal": 315,
+    "proteinG": 11.69,
+    "carbG": 2.97,
+    "fatG": 28.1,
+    "fiberG": 0,
+    "sodiumMg": 865,
+    "sugarsG": 1.17
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "hot dog",
+     "grams": 49
+    },
+    {
+     "amount": 1,
+     "modifier": "package",
+     "grams": 446
+    }
+   ]
+  },
+  "Garlic, raw": {
+   "fdcId": 169230,
+   "per100g": {
+    "kcal": 149,
+    "proteinG": 6.36,
+    "carbG": 33.06,
+    "fatG": 0.5,
+    "fiberG": 2.1,
+    "sodiumMg": 17,
+    "sugarsG": 1
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 136
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 2.8
+    },
+    {
+     "amount": 1,
+     "modifier": "clove",
+     "grams": 3
+    },
+    {
+     "amount": 3,
+     "modifier": "cloves",
+     "grams": 9
+    }
+   ]
+  },
+  "Ginger root, raw": {
+   "fdcId": 169231,
+   "per100g": {
+    "kcal": 80,
+    "proteinG": 1.82,
+    "carbG": 17.77,
+    "fatG": 0.75,
+    "fiberG": 2,
+    "sodiumMg": 13,
+    "sugarsG": 1.7
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 2
+    },
+    {
+     "amount": 0.25,
+     "modifier": "cup slices (1\" dia)",
+     "grams": 24
+    },
+    {
+     "amount": 5,
+     "modifier": "slices (1\" dia)",
+     "grams": 11
+    }
+   ]
+  },
+  "Grapes, red or green (European type, such as Thompson seedless), raw": {
+   "fdcId": 174683,
+   "per100g": {
+    "kcal": 69,
+    "proteinG": 0.72,
+    "carbG": 18.1,
+    "fatG": 0.16,
+    "fiberG": 0.9,
+    "sodiumMg": 2,
+    "sugarsG": 15.48
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 151
+    },
+    {
+     "amount": 10,
+     "modifier": "grapes",
+     "grams": 49
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 126
+    }
+   ]
+  },
+  "Ham, sliced, regular (approximately 11% fat)": {
+   "fdcId": 173864,
+   "per100g": {
+    "kcal": 164,
+    "proteinG": 16.6,
+    "carbG": 3.63,
+    "fatG": 8.8,
+    "fiberG": 1.3,
+    "sodiumMg": 814,
+    "sugarsG": 1
+   },
+   "portions": [
+    {
+     "amount": 56,
+     "modifier": "grams 1 serving",
+     "grams": 56
+    },
+    {
+     "amount": 1,
+     "modifier": "slice",
+     "grams": 28
+    }
+   ]
+  },
+  "Honey": {
+   "fdcId": 169640,
+   "per100g": {
+    "kcal": 304,
+    "proteinG": 0.3,
+    "carbG": 82.4,
+    "fatG": 0,
+    "fiberG": 0.2,
+    "sodiumMg": 4,
+    "sugarsG": 82.12
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 339
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 21
+    },
+    {
+     "amount": 1,
+     "modifier": "packet (0.5 oz)",
+     "grams": 14
+    }
+   ]
+  },
+  "Hummus, commercial": {
+   "fdcId": 174289,
+   "per100g": {
+    "kcal": 237,
+    "proteinG": 7.78,
+    "carbG": 15,
+    "fatG": 17.82,
+    "fiberG": 5.5,
+    "sodiumMg": 426,
+    "sugarsG": 0.62
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 246
+    }
+   ]
+  },
+  "Ice creams, vanilla": {
+   "fdcId": 167575,
+   "per100g": {
+    "kcal": 207,
+    "proteinG": 3.5,
+    "carbG": 23.6,
+    "fatG": 11,
+    "fiberG": 0.7,
+    "sodiumMg": 80,
+    "sugarsG": 21.22
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "serving 1/2 cup",
+     "grams": 66
+    }
+   ]
+  },
+  "Jams and preserves": {
+   "fdcId": 169641,
+   "per100g": {
+    "kcal": 278,
+    "proteinG": 0.37,
+    "carbG": 68.86,
+    "fatG": 0.07,
+    "fiberG": 1.1,
+    "sodiumMg": 32,
+    "sugarsG": 48.5
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 20
+    },
+    {
+     "amount": 1,
+     "modifier": "packet (0.5 oz)",
+     "grams": 14
+    }
+   ]
+  },
+  "Kale, raw": {
+   "fdcId": 168421,
+   "per100g": {
+    "kcal": 35,
+    "proteinG": 2.92,
+    "carbG": 4.42,
+    "fatG": 1.49,
+    "fiberG": 4.1,
+    "sodiumMg": 53,
+    "sugarsG": 0.99
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 21
+    }
+   ]
+  },
+  "Kiwifruit, green, raw": {
+   "fdcId": 168153,
+   "per100g": {
+    "kcal": 61,
+    "proteinG": 1.14,
+    "carbG": 14.66,
+    "fatG": 0.52,
+    "fiberG": 3,
+    "sodiumMg": 3,
+    "sugarsG": 8.99
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, sliced",
+     "grams": 180
+    },
+    {
+     "amount": 1,
+     "modifier": "fruit (2\" dia)",
+     "grams": 69
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 148
+    }
+   ]
+  },
+  "Leavening agents, baking powder, double-acting, sodium aluminum sulfate": {
+   "fdcId": 172803,
+   "per100g": {
+    "kcal": 53,
+    "proteinG": 0,
+    "carbG": 27.7,
+    "fatG": 0,
+    "fiberG": 0.2,
+    "sodiumMg": 10600,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 4.6
+    },
+    {
+     "amount": 0.5,
+     "modifier": "tsp",
+     "grams": 2.3
+    }
+   ]
+  },
+  "Leavening agents, baking soda": {
+   "fdcId": 175040,
+   "per100g": {
+    "kcal": 0,
+    "proteinG": 0,
+    "carbG": 0,
+    "fatG": 0,
+    "fiberG": 0,
+    "sodiumMg": 27360,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 4.6
+    },
+    {
+     "amount": 0.5,
+     "modifier": "tsp",
+     "grams": 2.3
+    }
+   ]
+  },
+  "Leavening agents, yeast, baker's, active dry": {
+   "fdcId": 175043,
+   "per100g": {
+    "kcal": 325,
+    "proteinG": 40.44,
+    "carbG": 41.22,
+    "fatG": 7.61,
+    "fiberG": 26.9,
+    "sodiumMg": 51,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 4
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 12
+    },
+    {
+     "amount": 1,
+     "modifier": "packet",
+     "grams": 7.2
+    }
+   ]
+  },
+  "Leeks, (bulb and lower leaf-portion), raw": {
+   "fdcId": 169246,
+   "per100g": {
+    "kcal": 61,
+    "proteinG": 1.5,
+    "carbG": 14.15,
+    "fatG": 0.3,
+    "fiberG": 1.8,
+    "sodiumMg": 20,
+    "sugarsG": 3.9
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 89
+    },
+    {
+     "amount": 1,
+     "modifier": "leek",
+     "grams": 89
+    },
+    {
+     "amount": 1,
+     "modifier": "slice",
+     "grams": 6
+    }
+   ]
+  },
+  "Lemon juice from concentrate, canned or bottled": {
+   "fdcId": 167748,
+   "per100g": {
+    "kcal": 17,
+    "proteinG": 0.45,
+    "carbG": 5.62,
+    "fatG": 0.07,
+    "fiberG": 0.7,
+    "sodiumMg": 24,
+    "sugarsG": 1.53
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 5
+    },
+    {
+     "amount": 1,
+     "modifier": "fl oz",
+     "grams": 30.5
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 244
+    }
+   ]
+  },
+  "Lemons, raw, without peel": {
+   "fdcId": 167746,
+   "per100g": {
+    "kcal": 29,
+    "proteinG": 1.1,
+    "carbG": 9.32,
+    "fatG": 0.3,
+    "fiberG": 2.8,
+    "sodiumMg": 2,
+    "sugarsG": 2.5
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, sections",
+     "grams": 212
+    },
+    {
+     "amount": 1,
+     "modifier": "fruit (2-1/8\" dia)",
+     "grams": 58
+    },
+    {
+     "amount": 1,
+     "modifier": "fruit (2-3/8\" dia)",
+     "grams": 84
+    },
+    {
+     "amount": 1,
+     "modifier": "wedge or slice (1/8 of one 2-1/8\" dia lemon)",
+     "grams": 7
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 58
+    }
+   ]
+  },
+  "Lentils, pink or red, raw": {
+   "fdcId": 174284,
+   "per100g": {
+    "kcal": 358,
+    "proteinG": 23.91,
+    "carbG": 63.1,
+    "fatG": 2.17,
+    "fiberG": 10.8,
+    "sodiumMg": 7,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 192
+    }
+   ]
+  },
+  "Lentils, raw": {
+   "fdcId": 172420,
+   "per100g": {
+    "kcal": 352,
+    "proteinG": 24.63,
+    "carbG": 63.35,
+    "fatG": 1.06,
+    "fiberG": 10.7,
+    "sodiumMg": 6,
+    "sugarsG": 2.03
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 192
+    },
+    {
+     "amount": 1,
+     "modifier": "tablespoon",
+     "grams": 12
+    }
+   ]
+  },
+  "Lettuce, cos or romaine, raw": {
+   "fdcId": 169247,
+   "per100g": {
+    "kcal": 17,
+    "proteinG": 1.23,
+    "carbG": 3.29,
+    "fatG": 0.3,
+    "fiberG": 2.1,
+    "sodiumMg": 8,
+    "sugarsG": 1.19
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup shredded",
+     "grams": 47
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf inner",
+     "grams": 6
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf outer",
+     "grams": 28
+    },
+    {
+     "amount": 1,
+     "modifier": "head",
+     "grams": 626
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 85
+    }
+   ]
+  },
+  "Lettuce, green leaf, raw": {
+   "fdcId": 169249,
+   "per100g": {
+    "kcal": 15,
+    "proteinG": 1.36,
+    "carbG": 2.87,
+    "fatG": 0.15,
+    "fiberG": 1.3,
+    "sodiumMg": 28,
+    "sugarsG": 0.78
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup shredded",
+     "grams": 36
+    },
+    {
+     "amount": 1,
+     "modifier": "head",
+     "grams": 360
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf inner",
+     "grams": 4.8
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf outer",
+     "grams": 24
+    }
+   ]
+  },
+  "Lettuce, iceberg (includes crisphead types), raw": {
+   "fdcId": 169248,
+   "per100g": {
+    "kcal": 14,
+    "proteinG": 0.9,
+    "carbG": 2.97,
+    "fatG": 0.14,
+    "fiberG": 1.2,
+    "sodiumMg": 10,
+    "sugarsG": 1.97
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup shredded",
+     "grams": 72
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, chopped (1/2\" pieces, loosely packed)",
+     "grams": 57
+    },
+    {
+     "amount": 1,
+     "modifier": "head, large",
+     "grams": 755
+    },
+    {
+     "amount": 1,
+     "modifier": "head, medium (6\" dia)",
+     "grams": 539
+    },
+    {
+     "amount": 1,
+     "modifier": "head, small",
+     "grams": 324
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf, large",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf, medium",
+     "grams": 8
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf, small",
+     "grams": 5
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA Serving",
+     "grams": 89
+    }
+   ]
+  },
+  "Lime juice, canned or bottled, unsweetened": {
+   "fdcId": 168157,
+   "per100g": {
+    "kcal": 21,
+    "proteinG": 0.25,
+    "carbG": 6.69,
+    "fatG": 0.23,
+    "fiberG": 0.4,
+    "sodiumMg": 16,
+    "sugarsG": 1.37
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 246
+    },
+    {
+     "amount": 1,
+     "modifier": "fl oz",
+     "grams": 30.8
+    }
+   ]
+  },
+  "Limes, raw": {
+   "fdcId": 168155,
+   "per100g": {
+    "kcal": 30,
+    "proteinG": 0.7,
+    "carbG": 10.54,
+    "fatG": 0.2,
+    "fiberG": 2.8,
+    "sodiumMg": 2,
+    "sugarsG": 1.69
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "fruit (2\" dia)",
+     "grams": 67
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 67
+    }
+   ]
+  },
+  "Mangos, raw": {
+   "fdcId": 169910,
+   "per100g": {
+    "kcal": 60,
+    "proteinG": 0.82,
+    "carbG": 14.98,
+    "fatG": 0.38,
+    "fiberG": 1.6,
+    "sodiumMg": 1,
+    "sugarsG": 13.66
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup pieces",
+     "grams": 165
+    },
+    {
+     "amount": 1,
+     "modifier": "fruit without refuse",
+     "grams": 336
+    }
+   ]
+  },
+  "Melons, cantaloupe, raw": {
+   "fdcId": 169092,
+   "per100g": {
+    "kcal": 34,
+    "proteinG": 0.84,
+    "carbG": 8.16,
+    "fatG": 0.19,
+    "fiberG": 0.9,
+    "sodiumMg": 16,
+    "sugarsG": 7.86
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, balls",
+     "grams": 177
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, cubes",
+     "grams": 160
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, diced",
+     "grams": 156
+    },
+    {
+     "amount": 1,
+     "modifier": "melon, large (about 6-1/2\" dia)",
+     "grams": 814
+    },
+    {
+     "amount": 1,
+     "modifier": "wedge, large (1/8 of large melon)",
+     "grams": 102
+    },
+    {
+     "amount": 1,
+     "modifier": "melon, medium (about 5\" dia)",
+     "grams": 552
+    },
+    {
+     "amount": 1,
+     "modifier": "wedge, medium (1/8 of medium melon)",
+     "grams": 69
+    },
+    {
+     "amount": 1,
+     "modifier": "melon, small (about 4-1/4\" dia)",
+     "grams": 441
+    },
+    {
+     "amount": 1,
+     "modifier": "wedge, small (1/8 of small melon)",
+     "grams": 55
+    },
+    {
+     "amount": 10,
+     "modifier": "cantaloupe balls",
+     "grams": 138
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 134
+    }
+   ]
+  },
+  "Milk, buttermilk, fluid, cultured, lowfat": {
+   "fdcId": 170874,
+   "per100g": {
+    "kcal": 40,
+    "proteinG": 3.31,
+    "carbG": 4.79,
+    "fatG": 1.07,
+    "fiberG": 0,
+    "sodiumMg": 148,
+    "sugarsG": 5.36
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 245
+    },
+    {
+     "amount": 1,
+     "modifier": "fl oz",
+     "grams": 30.6
+    },
+    {
+     "amount": 1,
+     "modifier": "quart",
+     "grams": 980
+    }
+   ]
+  },
+  "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D": {
+   "fdcId": 171267,
+   "per100g": {
+    "kcal": 50,
+    "proteinG": 3.3,
+    "carbG": 4.8,
+    "fatG": 1.98,
+    "fiberG": 0,
+    "sodiumMg": 47,
+    "sugarsG": 5.06
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 244
+    },
+    {
+     "amount": 1,
+     "modifier": "fl oz",
+     "grams": 30.5
+    },
+    {
+     "amount": 1,
+     "modifier": "quart",
+     "grams": 976
+    }
+   ]
+  },
+  "Milk, whole, 3.25% milkfat, with added vitamin D": {
+   "fdcId": 171265,
+   "per100g": {
+    "kcal": 61,
+    "proteinG": 3.15,
+    "carbG": 4.8,
+    "fatG": 3.25,
+    "fiberG": 0,
+    "sodiumMg": 43,
+    "sugarsG": 5.05
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 244
+    },
+    {
+     "amount": 1,
+     "modifier": "fl oz",
+     "grams": 30.5
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "quart",
+     "grams": 976
+    }
+   ]
+  },
+  "Mushrooms, white, raw": {
+   "fdcId": 169251,
+   "per100g": {
+    "kcal": 22,
+    "proteinG": 3.09,
+    "carbG": 3.26,
+    "fatG": 0.34,
+    "fiberG": 1,
+    "sodiumMg": 5,
+    "sugarsG": 1.98
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, pieces or slices",
+     "grams": 70
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, whole",
+     "grams": 96
+    },
+    {
+     "amount": 1,
+     "modifier": "large",
+     "grams": 23
+    },
+    {
+     "amount": 1,
+     "modifier": "medium",
+     "grams": 18
+    },
+    {
+     "amount": 1,
+     "modifier": "slice",
+     "grams": 6
+    },
+    {
+     "amount": 1,
+     "modifier": "small",
+     "grams": 10
+    },
+    {
+     "amount": 0.5,
+     "modifier": "cup pieces",
+     "grams": 35
+    }
+   ]
+  },
+  "Mustard, prepared, yellow": {
+   "fdcId": 172234,
+   "per100g": {
+    "kcal": 60,
+    "proteinG": 3.74,
+    "carbG": 5.83,
+    "fatG": 3.34,
+    "fiberG": 4,
+    "sodiumMg": 1104,
+    "sugarsG": 0.92
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp or 1 packet",
+     "grams": 5
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 249
+    }
+   ]
+  },
+  "Noodles, egg, dry, enriched": {
+   "fdcId": 169731,
+   "per100g": {
+    "kcal": 384,
+    "proteinG": 14.16,
+    "carbG": 71.27,
+    "fatG": 4.44,
+    "fiberG": 3.3,
+    "sodiumMg": 21,
+    "sugarsG": 1.88
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 38
+    },
+    {
+     "amount": 2,
+     "modifier": "oz",
+     "grams": 57
+    }
+   ]
+  },
+  "Nuts, almond butter, plain, without salt added": {
+   "fdcId": 168588,
+   "per100g": {
+    "kcal": 614,
+    "proteinG": 20.96,
+    "carbG": 18.82,
+    "fatG": 55.5,
+    "fiberG": 10.3,
+    "sodiumMg": 7,
+    "sugarsG": 4.43
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 16
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 250
+    }
+   ]
+  },
+  "Nuts, almonds": {
+   "fdcId": 170567,
+   "per100g": {
+    "kcal": 579,
+    "proteinG": 21.15,
+    "carbG": 21.55,
+    "fatG": 49.93,
+    "fiberG": 12.5,
+    "sodiumMg": 1,
+    "sugarsG": 4.35
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, whole",
+     "grams": 143
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, sliced",
+     "grams": 92
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, slivered",
+     "grams": 108
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, ground",
+     "grams": 95
+    },
+    {
+     "amount": 1,
+     "modifier": "oz (23 whole kernels)",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "almond",
+     "grams": 1.2
+    }
+   ]
+  },
+  "Nuts, cashew nuts, raw": {
+   "fdcId": 170162,
+   "per100g": {
+    "kcal": 553,
+    "proteinG": 18.22,
+    "carbG": 30.19,
+    "fatG": 43.85,
+    "fiberG": 3.3,
+    "sodiumMg": 12,
+    "sugarsG": 5.91
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Nuts, coconut milk, canned (liquid expressed from grated meat and water)": {
+   "fdcId": 170173,
+   "per100g": {
+    "kcal": 197,
+    "proteinG": 2.02,
+    "carbG": 2.81,
+    "fatG": 21.33,
+    "fiberG": 0,
+    "sodiumMg": 13,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 226
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 15
+    }
+   ]
+  },
+  "Nuts, walnuts, english": {
+   "fdcId": 170187,
+   "per100g": {
+    "kcal": 654,
+    "proteinG": 15.23,
+    "carbG": 13.71,
+    "fatG": 65.21,
+    "fiberG": 6.7,
+    "sodiumMg": 2,
+    "sugarsG": 2.61
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, chopped",
+     "grams": 117
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, ground",
+     "grams": 80
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, in shell, edible yield (7 nuts)",
+     "grams": 28
+    },
+    {
+     "amount": 1,
+     "modifier": "cup shelled (50 halves)",
+     "grams": 100
+    },
+    {
+     "amount": 1,
+     "modifier": "cup pieces or chips",
+     "grams": 120
+    },
+    {
+     "amount": 1,
+     "modifier": "oz (14 halves)",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Oil, canola": {
+   "fdcId": 172336,
+   "per100g": {
+    "kcal": 884,
+    "proteinG": 0,
+    "carbG": 0,
+    "fatG": 100,
+    "fiberG": 0,
+    "sodiumMg": 0,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 14
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 218
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 4.5
+    }
+   ]
+  },
+  "Oil, coconut": {
+   "fdcId": 171412,
+   "per100g": {
+    "kcal": 892,
+    "proteinG": 0,
+    "carbG": 0,
+    "fatG": 99.06,
+    "fiberG": 0,
+    "sodiumMg": 0,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 13.6
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 218
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 4.5
+    }
+   ]
+  },
+  "Oil, olive, salad or cooking": {
+   "fdcId": 171413,
+   "per100g": {
+    "kcal": 884,
+    "proteinG": 0,
+    "carbG": 0,
+    "fatG": 100,
+    "fiberG": 0,
+    "sodiumMg": 2,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tablespoon",
+     "grams": 13.5
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 216
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 4.5
+    }
+   ]
+  },
+  "Oil, sesame, salad or cooking": {
+   "fdcId": 171016,
+   "per100g": {
+    "kcal": 884,
+    "proteinG": 0,
+    "carbG": 0,
+    "fatG": 100,
+    "fiberG": 0,
+    "sodiumMg": 0,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tablespoon",
+     "grams": 13.6
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 218
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 4.5
+    }
+   ]
+  },
+  "Olives, ripe, canned (small-extra large)": {
+   "fdcId": 169094,
+   "per100g": {
+    "kcal": 116,
+    "proteinG": 0.84,
+    "carbG": 6.04,
+    "fatG": 10.9,
+    "fiberG": 1.6,
+    "sodiumMg": 735,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 8.4
+    },
+    {
+     "amount": 1,
+     "modifier": "large",
+     "grams": 4.4
+    },
+    {
+     "amount": 1,
+     "modifier": "small",
+     "grams": 3.2
+    }
+   ]
+  },
+  "Onions, raw": {
+   "fdcId": 170000,
+   "per100g": {
+    "kcal": 40,
+    "proteinG": 1.1,
+    "carbG": 9.34,
+    "fatG": 0.1,
+    "fiberG": 1.7,
+    "sodiumMg": 4,
+    "sugarsG": 4.24
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, chopped",
+     "grams": 160
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, sliced",
+     "grams": 115
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp chopped",
+     "grams": 10
+    },
+    {
+     "amount": 1,
+     "modifier": "large",
+     "grams": 150
+    },
+    {
+     "amount": 1,
+     "modifier": "slice, large (1/4\" thick)",
+     "grams": 38
+    },
+    {
+     "amount": 1,
+     "modifier": "medium (2-1/2\" dia)",
+     "grams": 110
+    },
+    {
+     "amount": 1,
+     "modifier": "slice, medium (1/8\" thick)",
+     "grams": 14
+    },
+    {
+     "amount": 1,
+     "modifier": "small",
+     "grams": 70
+    },
+    {
+     "amount": 1,
+     "modifier": "slice, thin",
+     "grams": 9
+    },
+    {
+     "amount": 10,
+     "modifier": "rings",
+     "grams": 60
+    }
+   ]
+  },
+  "Onions, spring or scallions (includes tops and bulb), raw": {
+   "fdcId": 170005,
+   "per100g": {
+    "kcal": 32,
+    "proteinG": 1.83,
+    "carbG": 7.34,
+    "fatG": 0.19,
+    "fiberG": 2.6,
+    "sodiumMg": 16,
+    "sugarsG": 2.33
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, chopped",
+     "grams": 100
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp chopped",
+     "grams": 6
+    },
+    {
+     "amount": 1,
+     "modifier": "large",
+     "grams": 25
+    },
+    {
+     "amount": 1,
+     "modifier": "medium (4-1/8\" long)",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "small (3\" long)",
+     "grams": 5
+    }
+   ]
+  },
+  "Orange juice, chilled, includes from concentrate": {
+   "fdcId": 169100,
+   "per100g": {
+    "kcal": 49,
+    "proteinG": 0.68,
+    "carbG": 11.54,
+    "fatG": 0.12,
+    "fiberG": 0.3,
+    "sodiumMg": 2,
+    "sugarsG": 8.31
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 249
+    },
+    {
+     "amount": 1,
+     "modifier": "fl oz",
+     "grams": 31.1
+    }
+   ]
+  },
+  "Oranges, raw, all commercial varieties": {
+   "fdcId": 169097,
+   "per100g": {
+    "kcal": 47,
+    "proteinG": 0.94,
+    "carbG": 11.75,
+    "fatG": 0.12,
+    "fiberG": 2.4,
+    "sodiumMg": 0,
+    "sugarsG": 9.35
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, sections",
+     "grams": 180
+    },
+    {
+     "amount": 1,
+     "modifier": "large (3-1/16\" dia)",
+     "grams": 184
+    },
+    {
+     "amount": 1,
+     "modifier": "small (2-3/8\" dia)",
+     "grams": 96
+    },
+    {
+     "amount": 1,
+     "modifier": "fruit (2-5/8\" dia)",
+     "grams": 131
+    }
+   ]
+  },
+  "Parsley, fresh": {
+   "fdcId": 170416,
+   "per100g": {
+    "kcal": 36,
+    "proteinG": 2.97,
+    "carbG": 6.33,
+    "fatG": 0.79,
+    "fiberG": 3.3,
+    "sodiumMg": 56,
+    "sugarsG": 0.85
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup chopped",
+     "grams": 60
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 3.8
+    },
+    {
+     "amount": 10,
+     "modifier": "sprigs",
+     "grams": 10
+    }
+   ]
+  },
+  "Pasta, dry, enriched": {
+   "fdcId": 169736,
+   "per100g": {
+    "kcal": 371,
+    "proteinG": 13.04,
+    "carbG": 74.67,
+    "fatG": 1.51,
+    "fiberG": 3.2,
+    "sodiumMg": 6,
+    "sugarsG": 2.67
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup spaghetti",
+     "grams": 91
+    },
+    {
+     "amount": 2,
+     "modifier": "oz",
+     "grams": 57
+    },
+    {
+     "amount": 1,
+     "modifier": "cup elbows",
+     "grams": 122
+    },
+    {
+     "amount": 1,
+     "modifier": "cup penne",
+     "grams": 95
+    },
+    {
+     "amount": 1,
+     "modifier": "cup farfalle",
+     "grams": 81
+    },
+    {
+     "amount": 1,
+     "modifier": "cup rotini",
+     "grams": 96
+    },
+    {
+     "amount": 1,
+     "modifier": "cup shells",
+     "grams": 64
+    },
+    {
+     "amount": 1,
+     "modifier": "cup lasagna",
+     "grams": 90
+    }
+   ]
+  },
+  "Pasta, whole-wheat, dry (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 169738,
+   "per100g": {
+    "kcal": 352,
+    "proteinG": 13.87,
+    "carbG": 73.37,
+    "fatG": 2.93,
+    "fiberG": 9.2,
+    "sodiumMg": 6,
+    "sugarsG": 2.74
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup spaghetti",
+     "grams": 91
+    },
+    {
+     "amount": 1,
+     "modifier": "cup elbows",
+     "grams": 122
+    },
+    {
+     "amount": 1,
+     "modifier": "cup penne",
+     "grams": 95
+    },
+    {
+     "amount": 1,
+     "modifier": "cup farfalle",
+     "grams": 81
+    },
+    {
+     "amount": 1,
+     "modifier": "cup rotini",
+     "grams": 96
+    },
+    {
+     "amount": 1,
+     "modifier": "cup shells",
+     "grams": 64
+    },
+    {
+     "amount": 1,
+     "modifier": "cup lasagne",
+     "grams": 90
+    }
+   ]
+  },
+  "Peaches, canned, juice pack, solids and liquids": {
+   "fdcId": 169930,
+   "per100g": {
+    "kcal": 44,
+    "proteinG": 0.63,
+    "carbG": 11.57,
+    "fatG": 0.03,
+    "fiberG": 1.3,
+    "sodiumMg": 4,
+    "sugarsG": 10.27
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 250
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, halves or slices",
+     "grams": 248
+    },
+    {
+     "amount": 1,
+     "modifier": "half, with liquid",
+     "grams": 98
+    }
+   ]
+  },
+  "Peaches, yellow, raw": {
+   "fdcId": 169928,
+   "per100g": {
+    "kcal": 39,
+    "proteinG": 0.91,
+    "carbG": 9.54,
+    "fatG": 0.25,
+    "fiberG": 1.5,
+    "sodiumMg": 0,
+    "sugarsG": 8.39
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup slices",
+     "grams": 154
+    },
+    {
+     "amount": 1,
+     "modifier": "small (2-1/2\" dia)",
+     "grams": 130
+    },
+    {
+     "amount": 1,
+     "modifier": "medium (2-2/3\" dia)",
+     "grams": 150
+    },
+    {
+     "amount": 1,
+     "modifier": "large (2-3/4\" dia)",
+     "grams": 175
+    },
+    {
+     "amount": 1,
+     "modifier": "extra large (3\" dia)",
+     "grams": 224
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 147
+    }
+   ]
+  },
+  "Peanut butter, smooth style, with salt (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 174266,
+   "per100g": {
+    "kcal": 598,
+    "proteinG": 22.21,
+    "carbG": 22.31,
+    "fatG": 51.36,
+    "fiberG": 5,
+    "sodiumMg": 426,
+    "sugarsG": 10.49
+   },
+   "portions": [
+    {
+     "amount": 2,
+     "modifier": "tbsp",
+     "grams": 32
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 258
+    }
+   ]
+  },
+  "Peanuts, all types, dry-roasted, with salt": {
+   "fdcId": 174262,
+   "per100g": {
+    "kcal": 587,
+    "proteinG": 24.35,
+    "carbG": 21.26,
+    "fatG": 49.66,
+    "fiberG": 8.4,
+    "sodiumMg": 410,
+    "sugarsG": 4.9
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "peanut",
+     "grams": 1
+    }
+   ]
+  },
+  "Pears, raw": {
+   "fdcId": 169118,
+   "per100g": {
+    "kcal": 57,
+    "proteinG": 0.36,
+    "carbG": 15.23,
+    "fatG": 0.14,
+    "fiberG": 3.1,
+    "sodiumMg": 1,
+    "sugarsG": 9.75
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, slices",
+     "grams": 140
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, cubes",
+     "grams": 161
+    },
+    {
+     "amount": 1,
+     "modifier": "small",
+     "grams": 148
+    },
+    {
+     "amount": 1,
+     "modifier": "medium",
+     "grams": 178
+    },
+    {
+     "amount": 1,
+     "modifier": "large",
+     "grams": 230
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 166
+    }
+   ]
+  },
+  "Peas, edible-podded, raw": {
+   "fdcId": 170010,
+   "per100g": {
+    "kcal": 42,
+    "proteinG": 2.8,
+    "carbG": 7.55,
+    "fatG": 0.2,
+    "fiberG": 2.6,
+    "sodiumMg": 4,
+    "sugarsG": 4
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, chopped",
+     "grams": 98
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, whole",
+     "grams": 63
+    },
+    {
+     "amount": 10,
+     "modifier": "pea pods",
+     "grams": 34
+    }
+   ]
+  },
+  "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 170016,
+   "per100g": {
+    "kcal": 77,
+    "proteinG": 5.22,
+    "carbG": 13.62,
+    "fatG": 0.4,
+    "fiberG": 4.5,
+    "sodiumMg": 108,
+    "sugarsG": 5
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 134
+    },
+    {
+     "amount": 1,
+     "modifier": "package",
+     "grams": 284
+    }
+   ]
+  },
+  "Peas, green, split, mature seeds, raw": {
+   "fdcId": 172428,
+   "per100g": {
+    "kcal": 364,
+    "proteinG": 23.12,
+    "carbG": 61.63,
+    "fatG": 3.89,
+    "fiberG": 22.2,
+    "sodiumMg": 5,
+    "sugarsG": 3.14
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 196
+    }
+   ]
+  },
+  "Peppers, jalapeno, raw": {
+   "fdcId": 168576,
+   "per100g": {
+    "kcal": 29,
+    "proteinG": 0.91,
+    "carbG": 6.5,
+    "fatG": 0.37,
+    "fiberG": 2.8,
+    "sodiumMg": 3,
+    "sugarsG": 4.12
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, sliced",
+     "grams": 90
+    },
+    {
+     "amount": 1,
+     "modifier": "pepper",
+     "grams": 14
+    }
+   ]
+  },
+  "Peppers, sweet, green, raw": {
+   "fdcId": 170427,
+   "per100g": {
+    "kcal": 20,
+    "proteinG": 0.86,
+    "carbG": 4.64,
+    "fatG": 0.17,
+    "fiberG": 1.7,
+    "sodiumMg": 3,
+    "sugarsG": 2.4
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, chopped",
+     "grams": 149
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, sliced",
+     "grams": 92
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 9.3
+    },
+    {
+     "amount": 1,
+     "modifier": "large (2-1/4 per lb, approx 3-3/4\" long, 3\" dia)",
+     "grams": 164
+    },
+    {
+     "amount": 1,
+     "modifier": "medium (approx 2-3/4\" long, 2-1/2\" dia)",
+     "grams": 119
+    },
+    {
+     "amount": 1,
+     "modifier": "ring (3\" dia, 1/4\" thick)",
+     "grams": 10
+    },
+    {
+     "amount": 1,
+     "modifier": "small",
+     "grams": 74
+    },
+    {
+     "amount": 10,
+     "modifier": "strips",
+     "grams": 27
+    }
+   ]
+  },
+  "Peppers, sweet, red, raw": {
+   "fdcId": 170108,
+   "per100g": {
+    "kcal": 26,
+    "proteinG": 0.99,
+    "carbG": 6.03,
+    "fatG": 0.3,
+    "fiberG": 2.1,
+    "sodiumMg": 4,
+    "sugarsG": 4.2
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, chopped",
+     "grams": 149
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, sliced",
+     "grams": 92
+    },
+    {
+     "amount": 1,
+     "modifier": "tablespoon",
+     "grams": 9.3
+    },
+    {
+     "amount": 1,
+     "modifier": "large (2-1/4 per pound, approx 3-3/4\" long, 3\" dia.)",
+     "grams": 164
+    },
+    {
+     "amount": 1,
+     "modifier": "medium (approx 2-3/4\" long, 2-1/2 dia.)",
+     "grams": 119
+    },
+    {
+     "amount": 1,
+     "modifier": "small",
+     "grams": 74
+    },
+    {
+     "amount": 1,
+     "modifier": "ring (3\" dia., 1/4\" thick)",
+     "grams": 10
+    }
+   ]
+  },
+  "Pickles, cucumber, dill or kosher dill": {
+   "fdcId": 168558,
+   "per100g": {
+    "kcal": 12,
+    "proteinG": 0.5,
+    "carbG": 2.41,
+    "fatG": 0.3,
+    "fiberG": 1,
+    "sodiumMg": 809,
+    "sugarsG": 1.07
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "spear, small",
+     "grams": 35
+    },
+    {
+     "amount": 1,
+     "modifier": "slice",
+     "grams": 7
+    },
+    {
+     "amount": 1,
+     "modifier": "large (4\" long)",
+     "grams": 135
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, chopped or diced",
+     "grams": 143
+    },
+    {
+     "amount": 1,
+     "modifier": "cup (about 23 slices)",
+     "grams": 155
+    }
+   ]
+  },
+  "Pineapple, canned, juice pack, solids and liquids": {
+   "fdcId": 169126,
+   "per100g": {
+    "kcal": 60,
+    "proteinG": 0.42,
+    "carbG": 15.7,
+    "fatG": 0.08,
+    "fiberG": 0.8,
+    "sodiumMg": 1,
+    "sugarsG": 14.45
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, crushed, sliced, or chunks",
+     "grams": 249
+    },
+    {
+     "amount": 1,
+     "modifier": "slice or ring (3\" dia) with liquid",
+     "grams": 47
+    }
+   ]
+  },
+  "Pineapple, raw, all varieties": {
+   "fdcId": 169124,
+   "per100g": {
+    "kcal": 50,
+    "proteinG": 0.54,
+    "carbG": 13.12,
+    "fatG": 0.12,
+    "fiberG": 1.4,
+    "sodiumMg": 1,
+    "sugarsG": 9.85
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, chunks",
+     "grams": 165
+    },
+    {
+     "amount": 1,
+     "modifier": "fruit",
+     "grams": 905
+    },
+    {
+     "amount": 1,
+     "modifier": "slice (4-2/3\" dia x 3/4\" thick)",
+     "grams": 166
+    },
+    {
+     "amount": 1,
+     "modifier": "slice (3-1/2\" dia x 3/4\" thick)",
+     "grams": 84
+    },
+    {
+     "amount": 1,
+     "modifier": "slice, thin (3-1/2\" dia x 1/2\" thick)",
+     "grams": 56
+    }
+   ]
+  },
+  "Pork, cured, bacon, unprepared": {
+   "fdcId": 168277,
+   "per100g": {
+    "kcal": 393,
+    "proteinG": 13.66,
+    "carbG": 0,
+    "fatG": 37.13,
+    "fiberG": 0,
+    "sodiumMg": 751,
+    "sugarsG": 0.35
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "slice raw",
+     "grams": 28
+    },
+    {
+     "amount": 1,
+     "modifier": "package",
+     "grams": 442
+    }
+   ]
+  },
+  "Pork, fresh, ground, raw": {
+   "fdcId": 167902,
+   "per100g": {
+    "kcal": 263,
+    "proteinG": 16.88,
+    "carbG": 0,
+    "fatG": 21.19,
+    "fiberG": 0,
+    "sodiumMg": 56,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    }
+   ]
+  },
+  "Pork, fresh, loin, center loin (chops), bone-in, separable lean and fat, raw": {
+   "fdcId": 168238,
+   "per100g": {
+    "kcal": 170,
+    "proteinG": 20.71,
+    "carbG": 0,
+    "fatG": 9.03,
+    "fiberG": 0,
+    "sodiumMg": 55,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "chop without refuse (Yield from 1 raw chop, with refuse, weighing 259g)",
+     "grams": 199
+    }
+   ]
+  },
+  "Pork, fresh, loin, tenderloin, separable lean only, raw": {
+   "fdcId": 168249,
+   "per100g": {
+    "kcal": 109,
+    "proteinG": 20.95,
+    "carbG": 0,
+    "fatG": 2.17,
+    "fiberG": 0,
+    "sodiumMg": 53,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "lb",
+     "grams": 453.6
+    },
+    {
+     "amount": 1,
+     "modifier": "roast",
+     "grams": 505
+    }
+   ]
+  },
+  "Pork, fresh, shoulder, whole, separable lean and fat, raw": {
+   "fdcId": 167843,
+   "per100g": {
+    "kcal": 236,
+    "proteinG": 17.18,
+    "carbG": 0,
+    "fatG": 17.99,
+    "fiberG": 0,
+    "sodiumMg": 65,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "lb",
+     "grams": 453.6
+    }
+   ]
+  },
+  "Potatoes, hash brown, frozen, plain, unprepared": {
+   "fdcId": 170043,
+   "per100g": {
+    "kcal": 82,
+    "proteinG": 2.06,
+    "carbG": 17.72,
+    "fatG": 0.62,
+    "fiberG": 1.4,
+    "sodiumMg": 22,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 0.5,
+     "modifier": "cup",
+     "grams": 105
+    },
+    {
+     "amount": 1,
+     "modifier": "package (12 oz)",
+     "grams": 340
+    }
+   ]
+  },
+  "Potatoes, red, flesh and skin, raw": {
+   "fdcId": 170029,
+   "per100g": {
+    "kcal": 70,
+    "proteinG": 1.89,
+    "carbG": 15.9,
+    "fatG": 0.14,
+    "fiberG": 1.7,
+    "sodiumMg": 18,
+    "sugarsG": 1.29
+   },
+   "portions": [
+    {
+     "amount": 0.5,
+     "modifier": "cup, diced",
+     "grams": 75
+    },
+    {
+     "amount": 1,
+     "modifier": "potato large (3\" to 4-1/4\" dia)",
+     "grams": 369
+    },
+    {
+     "amount": 1,
+     "modifier": "potato medium (2-1/4\" to 3-1/4\" dia)",
+     "grams": 213
+    },
+    {
+     "amount": 1,
+     "modifier": "potato small (1-3/4\" to 2-1/4\" dia)",
+     "grams": 170
+    }
+   ]
+  },
+  "Potatoes, russet, flesh and skin, raw (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 170027,
+   "per100g": {
+    "kcal": 79,
+    "proteinG": 2.14,
+    "carbG": 18.07,
+    "fatG": 0.08,
+    "fiberG": 1.3,
+    "sodiumMg": 5,
+    "sugarsG": 0.62
+   },
+   "portions": [
+    {
+     "amount": 0.5,
+     "modifier": "cup, diced",
+     "grams": 75
+    },
+    {
+     "amount": 1,
+     "modifier": "potato large (3\" to 4-1/4\" dia)",
+     "grams": 369
+    },
+    {
+     "amount": 1,
+     "modifier": "Potato medium (2-1/4\" to 3-1/4\" dia)",
+     "grams": 213
+    },
+    {
+     "amount": 1,
+     "modifier": "Potato small (1-3/4\" to 2-1/4\" dia)",
+     "grams": 170
+    }
+   ]
+  },
+  "Pumpkin, canned, without salt": {
+   "fdcId": 168450,
+   "per100g": {
+    "kcal": 34,
+    "proteinG": 1.1,
+    "carbG": 8.09,
+    "fatG": 0.28,
+    "fiberG": 2.9,
+    "sodiumMg": 5,
+    "sugarsG": 3.3
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 245
+    }
+   ]
+  },
+  "Quinoa, uncooked": {
+   "fdcId": 168874,
+   "per100g": {
+    "kcal": 368,
+    "proteinG": 14.12,
+    "carbG": 64.16,
+    "fatG": 6.07,
+    "fiberG": 7,
+    "sodiumMg": 5,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 170
+    }
+   ]
+  },
+  "Radishes, raw": {
+   "fdcId": 169276,
+   "per100g": {
+    "kcal": 16,
+    "proteinG": 0.68,
+    "carbG": 3.4,
+    "fatG": 0.1,
+    "fiberG": 1.6,
+    "sodiumMg": 39,
+    "sugarsG": 1.86
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup slices",
+     "grams": 116
+    },
+    {
+     "amount": 1,
+     "modifier": "large (1\" to 1-1/4\" dia)",
+     "grams": 9
+    },
+    {
+     "amount": 1,
+     "modifier": "medium (3/4\" to 1\" dia)",
+     "grams": 4.5
+    },
+    {
+     "amount": 1,
+     "modifier": "slice",
+     "grams": 1
+    },
+    {
+     "amount": 1,
+     "modifier": "small",
+     "grams": 2
+    },
+    {
+     "amount": 0.5,
+     "modifier": "cup slices",
+     "grams": 58
+    }
+   ]
+  },
+  "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 168165,
+   "per100g": {
+    "kcal": 299,
+    "proteinG": 3.3,
+    "carbG": 79.32,
+    "fatG": 0.25,
+    "fiberG": 4.5,
+    "sodiumMg": 26,
+    "sugarsG": 65.18
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, packed",
+     "grams": 165
+    },
+    {
+     "amount": 1,
+     "modifier": "cup (not packed)",
+     "grams": 145
+    },
+    {
+     "amount": 1,
+     "modifier": "miniature box (.5 oz)",
+     "grams": 14
+    },
+    {
+     "amount": 1,
+     "modifier": "small box (1.5 oz)",
+     "grams": 43
+    },
+    {
+     "amount": 50,
+     "modifier": "raisins",
+     "grams": 26
+    },
+    {
+     "amount": 1,
+     "modifier": "oz (60 raisins)",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Raspberries, frozen, red, unsweetened": {
+   "fdcId": 168209,
+   "per100g": {
+    "kcal": 56,
+    "proteinG": 1.15,
+    "carbG": 12.55,
+    "fatG": 0.81,
+    "fiberG": 4.3,
+    "sodiumMg": 4,
+    "sugarsG": 6.54
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, unthawed",
+     "grams": 140
+    }
+   ]
+  },
+  "Raspberries, raw": {
+   "fdcId": 167755,
+   "per100g": {
+    "kcal": 52,
+    "proteinG": 1.2,
+    "carbG": 11.94,
+    "fatG": 0.65,
+    "fiberG": 6.5,
+    "sodiumMg": 1,
+    "sugarsG": 4.42
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 123
+    },
+    {
+     "amount": 1,
+     "modifier": "pint as purchased, yields",
+     "grams": 312
+    },
+    {
+     "amount": 10,
+     "modifier": "raspberries",
+     "grams": 19
+    }
+   ]
+  },
+  "Refried beans, canned, traditional style": {
+   "fdcId": 172438,
+   "per100g": {
+    "kcal": 90,
+    "proteinG": 4.98,
+    "carbG": 13.55,
+    "fatG": 2.01,
+    "fiberG": 3.7,
+    "sodiumMg": 370,
+    "sugarsG": 0.54
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 238
+    },
+    {
+     "amount": 1,
+     "modifier": "can",
+     "grams": 442
+    }
+   ]
+  },
+  "Rice noodles, dry": {
+   "fdcId": 169742,
+   "per100g": {
+    "kcal": 364,
+    "proteinG": 5.95,
+    "carbG": 80.18,
+    "fatG": 0.56,
+    "fiberG": 1.6,
+    "sodiumMg": 182,
+    "sugarsG": 0.12
+   },
+   "portions": [
+    {
+     "amount": 2,
+     "modifier": "oz",
+     "grams": 57
+    }
+   ]
+  },
+  "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 169703,
+   "per100g": {
+    "kcal": 367,
+    "proteinG": 7.54,
+    "carbG": 76.25,
+    "fatG": 3.2,
+    "fiberG": 3.6,
+    "sodiumMg": 5,
+    "sugarsG": 0.66
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 185
+    }
+   ]
+  },
+  "Rice, white, long-grain, regular, raw, enriched": {
+   "fdcId": 168877,
+   "per100g": {
+    "kcal": 365,
+    "proteinG": 7.13,
+    "carbG": 79.95,
+    "fatG": 0.66,
+    "fiberG": 1.3,
+    "sodiumMg": 5,
+    "sugarsG": 0.12
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 185
+    }
+   ]
+  },
+  "Rolls, hamburger or hotdog, plain": {
+   "fdcId": 172796,
+   "per100g": {
+    "kcal": 279,
+    "proteinG": 9.77,
+    "carbG": 50.12,
+    "fatG": 3.91,
+    "fiberG": 1.8,
+    "sodiumMg": 494,
+    "sugarsG": 7.28
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "roll 1 serving",
+     "grams": 44
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Salad dressing, italian dressing, commercial, regular": {
+   "fdcId": 171019,
+   "per100g": {
+    "kcal": 240,
+    "proteinG": 0.41,
+    "carbG": 12.12,
+    "fatG": 21.12,
+    "fiberG": 0,
+    "sodiumMg": 993,
+    "sugarsG": 10.77
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 14.7
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 235
+    }
+   ]
+  },
+  "Salad dressing, mayonnaise, regular": {
+   "fdcId": 171009,
+   "per100g": {
+    "kcal": 680,
+    "proteinG": 0.96,
+    "carbG": 0.57,
+    "fatG": 74.85,
+    "fiberG": 0,
+    "sodiumMg": 635,
+    "sugarsG": 0.57
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 13.8
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 220
+    },
+    {
+     "amount": 1,
+     "modifier": "packet",
+     "grams": 10
+    }
+   ]
+  },
+  "Salad dressing, ranch dressing, regular": {
+   "fdcId": 173592,
+   "per100g": {
+    "kcal": 430,
+    "proteinG": 1.32,
+    "carbG": 5.9,
+    "fatG": 44.54,
+    "fiberG": 0,
+    "sodiumMg": 901,
+    "sugarsG": 4.69
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tablespoon",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "serving",
+     "grams": 30
+    }
+   ]
+  },
+  "Salt, table": {
+   "fdcId": 173468,
+   "per100g": {
+    "kcal": 0,
+    "proteinG": 0,
+    "carbG": 0,
+    "fatG": 0,
+    "fiberG": 0,
+    "sodiumMg": 38758,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 6
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 18
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 292
+    },
+    {
+     "amount": 1,
+     "modifier": "dash",
+     "grams": 0.4
+    }
+   ]
+  },
+  "Sauce, barbecue": {
+   "fdcId": 174523,
+   "per100g": {
+    "kcal": 172,
+    "proteinG": 0.82,
+    "carbG": 40.77,
+    "fatG": 0.63,
+    "fiberG": 0.9,
+    "sodiumMg": 1027,
+    "sugarsG": 33.24
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 17
+    },
+    {
+     "amount": 0.5,
+     "modifier": "cup",
+     "grams": 143
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 279
+    }
+   ]
+  },
+  "Sauce, fish, ready-to-serve": {
+   "fdcId": 174531,
+   "per100g": {
+    "kcal": 35,
+    "proteinG": 5.06,
+    "carbG": 3.64,
+    "fatG": 0.01,
+    "fiberG": 0,
+    "sodiumMg": 7851,
+    "sugarsG": 3.64
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 18
+    }
+   ]
+  },
+  "Sauce, hoisin, ready-to-serve": {
+   "fdcId": 172886,
+   "per100g": {
+    "kcal": 220,
+    "proteinG": 3.31,
+    "carbG": 44.08,
+    "fatG": 3.39,
+    "fiberG": 2.8,
+    "sodiumMg": 1615,
+    "sugarsG": 27.26
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 16
+    }
+   ]
+  },
+  "Sauce, hot chile, sriracha": {
+   "fdcId": 171186,
+   "per100g": {
+    "kcal": 93,
+    "proteinG": 1.93,
+    "carbG": 19.16,
+    "fatG": 0.93,
+    "fiberG": 2.2,
+    "sodiumMg": 2124,
+    "sugarsG": 15.11
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 6.5
+    }
+   ]
+  },
+  "Sauce, pasta, spaghetti/marinara, ready-to-serve": {
+   "fdcId": 171192,
+   "per100g": {
+    "kcal": 50,
+    "proteinG": 1.39,
+    "carbG": 7.43,
+    "fatG": 1.61,
+    "fiberG": 1.8,
+    "sodiumMg": 437,
+    "sugarsG": 4.91
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "serving 1/2 cup",
+     "grams": 132
+    }
+   ]
+  },
+  "Sauce, ready-to-serve, pepper or hot": {
+   "fdcId": 174527,
+   "per100g": {
+    "kcal": 11,
+    "proteinG": 0.51,
+    "carbG": 1.75,
+    "fatG": 0.37,
+    "fiberG": 0.3,
+    "sodiumMg": 2643,
+    "sugarsG": 1.26
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 4.7
+    },
+    {
+     "amount": 0.25,
+     "modifier": "tsp",
+     "grams": 1.2
+    }
+   ]
+  },
+  "Sauce, salsa, ready-to-serve": {
+   "fdcId": 174524,
+   "per100g": {
+    "kcal": 29,
+    "proteinG": 1.52,
+    "carbG": 6.64,
+    "fatG": 0.17,
+    "fiberG": 1.9,
+    "sodiumMg": 711,
+    "sugarsG": 4.01
+   },
+   "portions": [
+    {
+     "amount": 2,
+     "modifier": "tbsp",
+     "grams": 36
+    },
+    {
+     "amount": 0.5,
+     "modifier": "cup",
+     "grams": 130
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 259
+    }
+   ]
+  },
+  "Sauce, worcestershire": {
+   "fdcId": 171610,
+   "per100g": {
+    "kcal": 77,
+    "proteinG": 0,
+    "carbG": 19.17,
+    "fatG": 0,
+    "fiberG": 0,
+    "sodiumMg": 1300,
+    "sugarsG": 10.03
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 17
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 275
+    }
+   ]
+  },
+  "Sausage, Italian, pork, mild, raw": {
+   "fdcId": 171631,
+   "per100g": {
+    "kcal": 290,
+    "proteinG": 13.9,
+    "carbG": 2.97,
+    "fatG": 24.26,
+    "fiberG": 0,
+    "sodiumMg": 563,
+    "sugarsG": 1.19
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "link",
+     "grams": 101
+    }
+   ]
+  },
+  "Seeds, chia seeds, dried": {
+   "fdcId": 170554,
+   "per100g": {
+    "kcal": 486,
+    "proteinG": 16.54,
+    "carbG": 42.12,
+    "fatG": 30.74,
+    "fiberG": 34.4,
+    "sodiumMg": 16,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Seeds, flaxseed": {
+   "fdcId": 169414,
+   "per100g": {
+    "kcal": 534,
+    "proteinG": 18.29,
+    "carbG": 28.88,
+    "fatG": 42.16,
+    "fiberG": 27.3,
+    "sodiumMg": 30,
+    "sugarsG": 1.55
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp, whole",
+     "grams": 10.3
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, whole",
+     "grams": 168
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp, ground",
+     "grams": 7
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp, whole",
+     "grams": 3.4
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp, ground",
+     "grams": 2.5
+    }
+   ]
+  },
+  "Seeds, pumpkin and squash seed kernels, dried": {
+   "fdcId": 170556,
+   "per100g": {
+    "kcal": 559,
+    "proteinG": 30.23,
+    "carbG": 10.71,
+    "fatG": 49.05,
+    "fiberG": 6,
+    "sodiumMg": 7,
+    "sugarsG": 1.4
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 129
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)": {
+   "fdcId": 170189,
+   "per100g": {
+    "kcal": 595,
+    "proteinG": 17,
+    "carbG": 21.19,
+    "fatG": 53.76,
+    "fiberG": 9.3,
+    "sodiumMg": 115,
+    "sugarsG": 0.49
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Seeds, sesame seeds, whole, dried": {
+   "fdcId": 170150,
+   "per100g": {
+    "kcal": 573,
+    "proteinG": 17.73,
+    "carbG": 23.45,
+    "fatG": 49.67,
+    "fiberG": 11.8,
+    "sodiumMg": 11,
+    "sugarsG": 0.3
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 144
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 9
+    }
+   ]
+  },
+  "Seeds, sunflower seed butter, with salt added (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 168595,
+   "per100g": {
+    "kcal": 617,
+    "proteinG": 17.28,
+    "carbG": 23.32,
+    "fatG": 55.2,
+    "fiberG": 5.7,
+    "sodiumMg": 331,
+    "sugarsG": 10.54
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 16
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Seeds, sunflower seed kernels, dry roasted, with salt added": {
+   "fdcId": 169418,
+   "per100g": {
+    "kcal": 582,
+    "proteinG": 19.33,
+    "carbG": 24.07,
+    "fatG": 49.8,
+    "fiberG": 9,
+    "sodiumMg": 655,
+    "sugarsG": 2.73
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 128
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Shallots, raw": {
+   "fdcId": 170499,
+   "per100g": {
+    "kcal": 72,
+    "proteinG": 2.5,
+    "carbG": 16.8,
+    "fatG": 0.1,
+    "fiberG": 3.2,
+    "sodiumMg": 12,
+    "sugarsG": 7.87
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp chopped",
+     "grams": 10
+    }
+   ]
+  },
+  "Snacks, granola bars, soft, uncoated, plain": {
+   "fdcId": 167954,
+   "per100g": {
+    "kcal": 443,
+    "proteinG": 7.4,
+    "carbG": 67.3,
+    "fatG": 17.2,
+    "fiberG": 4.6,
+    "sodiumMg": 278,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "bar (1 oz)",
+     "grams": 28
+    }
+   ]
+  },
+  "Snacks, popcorn, air-popped": {
+   "fdcId": 167959,
+   "per100g": {
+    "kcal": 387,
+    "proteinG": 12.94,
+    "carbG": 77.78,
+    "fatG": 4.54,
+    "fiberG": 14.5,
+    "sodiumMg": 8,
+    "sugarsG": 0.87
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 8
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Snacks, pretzels, hard, plain, salted": {
+   "fdcId": 167555,
+   "per100g": {
+    "kcal": 384,
+    "proteinG": 10.04,
+    "carbG": 80.39,
+    "fatG": 2.93,
+    "fiberG": 3.4,
+    "sodiumMg": 1240,
+    "sugarsG": 2.21
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 10,
+     "modifier": "twists",
+     "grams": 60
+    }
+   ]
+  },
+  "Snacks, rice cakes, brown rice, plain, unsalted": {
+   "fdcId": 170250,
+   "per100g": {
+    "kcal": 387,
+    "proteinG": 8.2,
+    "carbG": 81.5,
+    "fatG": 2.8,
+    "fiberG": 4.2,
+    "sodiumMg": 26,
+    "sugarsG": 0.88
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cake",
+     "grams": 9
+    },
+    {
+     "amount": 2,
+     "modifier": "cakes",
+     "grams": 18
+    }
+   ]
+  },
+  "Snacks, tortilla chips, plain, white corn, salted": {
+   "fdcId": 167558,
+   "per100g": {
+    "kcal": 472,
+    "proteinG": 7.1,
+    "carbG": 67.78,
+    "fatG": 20.68,
+    "fiberG": 5.4,
+    "sodiumMg": 328,
+    "sugarsG": 0.78
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "bag",
+     "grams": 213
+    }
+   ]
+  },
+  "Soup, beef broth or bouillon canned, ready-to-serve": {
+   "fdcId": 171538,
+   "per100g": {
+    "kcal": 7,
+    "proteinG": 1.14,
+    "carbG": 0.04,
+    "fatG": 0.22,
+    "fiberG": 0,
+    "sodiumMg": 372,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 240
+    },
+    {
+     "amount": 1,
+     "modifier": "can 14.5 oz",
+     "grams": 435
+    },
+    {
+     "amount": 1,
+     "modifier": "container 32 oz",
+     "grams": 960
+    }
+   ]
+  },
+  "Soup, chicken broth, ready-to-serve": {
+   "fdcId": 174536,
+   "per100g": {
+    "kcal": 6,
+    "proteinG": 0.64,
+    "carbG": 0.44,
+    "fatG": 0.21,
+    "fiberG": 0,
+    "sodiumMg": 371,
+    "sugarsG": 0.43
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 249
+    }
+   ]
+  },
+  "Soup, tomato, canned, condensed": {
+   "fdcId": 172882,
+   "per100g": {
+    "kcal": 66,
+    "proteinG": 1.46,
+    "carbG": 15.22,
+    "fatG": 0.44,
+    "fiberG": 1.1,
+    "sodiumMg": 377,
+    "sugarsG": 8.23
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 148
+    },
+    {
+     "amount": 1,
+     "modifier": "can",
+     "grams": 294
+    }
+   ]
+  },
+  "Soup, vegetable broth, ready to serve": {
+   "fdcId": 171583,
+   "per100g": {
+    "kcal": 5,
+    "proteinG": 0.24,
+    "carbG": 0.93,
+    "fatG": 0.07,
+    "fiberG": 0,
+    "sodiumMg": 296,
+    "sugarsG": 0.55
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 221
+    },
+    {
+     "amount": 1,
+     "modifier": "can",
+     "grams": 390
+    },
+    {
+     "amount": 1,
+     "modifier": "carton (32 oz)",
+     "grams": 926
+    }
+   ]
+  },
+  "Soy sauce made from soy and wheat (shoyu)": {
+   "fdcId": 174277,
+   "per100g": {
+    "kcal": 53,
+    "proteinG": 8.14,
+    "carbG": 4.93,
+    "fatG": 0.57,
+    "fiberG": 0.8,
+    "sodiumMg": 5493,
+    "sugarsG": 0.4
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 16
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 5.3
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 255
+    },
+    {
+     "amount": 1,
+     "modifier": "individual packet",
+     "grams": 8.9
+    }
+   ]
+  },
+  "Soymilk, original and vanilla, with added calcium, vitamins A and D": {
+   "fdcId": 172456,
+   "per100g": {
+    "kcal": 43,
+    "proteinG": 2.6,
+    "carbG": 4.92,
+    "fatG": 1.47,
+    "fiberG": 0.2,
+    "sodiumMg": 47,
+    "sugarsG": 3.65
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 243
+    },
+    {
+     "amount": 1,
+     "modifier": "fl oz",
+     "grams": 30.6
+    }
+   ]
+  },
+  "Spices, allspice, ground": {
+   "fdcId": 171315,
+   "per100g": {
+    "kcal": 263,
+    "proteinG": 6.09,
+    "carbG": 72.12,
+    "fatG": 8.69,
+    "fiberG": 21.6,
+    "sodiumMg": 77,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 1.9
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 6
+    }
+   ]
+  },
+  "Spices, basil, dried": {
+   "fdcId": 171317,
+   "per100g": {
+    "kcal": 233,
+    "proteinG": 22.98,
+    "carbG": 47.75,
+    "fatG": 4.07,
+    "fiberG": 37.7,
+    "sodiumMg": 76,
+    "sugarsG": 1.71
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp, leaves",
+     "grams": 0.7
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp, leaves",
+     "grams": 2.1
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp, ground",
+     "grams": 1.4
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp, ground",
+     "grams": 4.5
+    }
+   ]
+  },
+  "Spices, bay leaf": {
+   "fdcId": 170917,
+   "per100g": {
+    "kcal": 313,
+    "proteinG": 7.61,
+    "carbG": 74.97,
+    "fatG": 8.36,
+    "fiberG": 26.3,
+    "sodiumMg": 23,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp, crumbled",
+     "grams": 0.6
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp, crumbled",
+     "grams": 1.8
+    }
+   ]
+  },
+  "Spices, cardamom": {
+   "fdcId": 170919,
+   "per100g": {
+    "kcal": 311,
+    "proteinG": 10.76,
+    "carbG": 68.47,
+    "fatG": 6.7,
+    "fiberG": 28,
+    "sodiumMg": 18,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp, ground",
+     "grams": 2
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp, ground",
+     "grams": 5.8
+    }
+   ]
+  },
+  "Spices, chili powder": {
+   "fdcId": 171319,
+   "per100g": {
+    "kcal": 282,
+    "proteinG": 13.46,
+    "carbG": 49.7,
+    "fatG": 14.28,
+    "fiberG": 34.8,
+    "sodiumMg": 2867,
+    "sugarsG": 7.19
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 2.7
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 8
+    }
+   ]
+  },
+  "Spices, cinnamon, ground": {
+   "fdcId": 171320,
+   "per100g": {
+    "kcal": 247,
+    "proteinG": 3.99,
+    "carbG": 80.59,
+    "fatG": 1.24,
+    "fiberG": 53.1,
+    "sodiumMg": 10,
+    "sugarsG": 2.17
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 2.6
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 7.8
+    }
+   ]
+  },
+  "Spices, cloves, ground": {
+   "fdcId": 171321,
+   "per100g": {
+    "kcal": 274,
+    "proteinG": 5.97,
+    "carbG": 65.53,
+    "fatG": 13,
+    "fiberG": 33.9,
+    "sodiumMg": 277,
+    "sugarsG": 2.38
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 2.1
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 6.5
+    }
+   ]
+  },
+  "Spices, coriander seed": {
+   "fdcId": 170922,
+   "per100g": {
+    "kcal": 298,
+    "proteinG": 12.37,
+    "carbG": 54.99,
+    "fatG": 17.77,
+    "fiberG": 41.9,
+    "sodiumMg": 35,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 1.8
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 5
+    }
+   ]
+  },
+  "Spices, cumin seed": {
+   "fdcId": 170923,
+   "per100g": {
+    "kcal": 375,
+    "proteinG": 17.81,
+    "carbG": 44.24,
+    "fatG": 22.27,
+    "fiberG": 10.5,
+    "sodiumMg": 168,
+    "sugarsG": 2.25
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp, whole",
+     "grams": 2.1
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp, whole",
+     "grams": 6
+    }
+   ]
+  },
+  "Spices, curry powder": {
+   "fdcId": 170924,
+   "per100g": {
+    "kcal": 325,
+    "proteinG": 14.29,
+    "carbG": 55.83,
+    "fatG": 14.01,
+    "fiberG": 53.2,
+    "sodiumMg": 52,
+    "sugarsG": 2.76
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 2
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 6.3
+    }
+   ]
+  },
+  "Spices, dill weed, dried": {
+   "fdcId": 171322,
+   "per100g": {
+    "kcal": 253,
+    "proteinG": 19.96,
+    "carbG": 55.82,
+    "fatG": 4.36,
+    "fiberG": 13.6,
+    "sodiumMg": 208,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 1
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 3.1
+    }
+   ]
+  },
+  "Spices, garlic powder": {
+   "fdcId": 171325,
+   "per100g": {
+    "kcal": 331,
+    "proteinG": 16.55,
+    "carbG": 72.73,
+    "fatG": 0.73,
+    "fiberG": 9,
+    "sodiumMg": 60,
+    "sugarsG": 2.43
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 3.1
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 9.7
+    }
+   ]
+  },
+  "Spices, ginger, ground": {
+   "fdcId": 170926,
+   "per100g": {
+    "kcal": 335,
+    "proteinG": 8.98,
+    "carbG": 71.62,
+    "fatG": 4.24,
+    "fiberG": 14.1,
+    "sodiumMg": 27,
+    "sugarsG": 3.39
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 1.8
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 5.2
+    }
+   ]
+  },
+  "Spices, mustard seed, ground": {
+   "fdcId": 170929,
+   "per100g": {
+    "kcal": 508,
+    "proteinG": 26.08,
+    "carbG": 28.09,
+    "fatG": 36.24,
+    "fiberG": 12.2,
+    "sodiumMg": 13,
+    "sugarsG": 6.79
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 2
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 6.3
+    }
+   ]
+  },
+  "Spices, nutmeg, ground": {
+   "fdcId": 171326,
+   "per100g": {
+    "kcal": 525,
+    "proteinG": 5.84,
+    "carbG": 49.29,
+    "fatG": 36.31,
+    "fiberG": 20.8,
+    "sodiumMg": 16,
+    "sugarsG": 2.99
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 2.2
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 7
+    }
+   ]
+  },
+  "Spices, onion powder": {
+   "fdcId": 171327,
+   "per100g": {
+    "kcal": 341,
+    "proteinG": 10.41,
+    "carbG": 79.12,
+    "fatG": 1.04,
+    "fiberG": 15.2,
+    "sodiumMg": 73,
+    "sugarsG": 6.63
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 2.4
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 6.9
+    }
+   ]
+  },
+  "Spices, oregano, dried": {
+   "fdcId": 171328,
+   "per100g": {
+    "kcal": 265,
+    "proteinG": 9,
+    "carbG": 68.92,
+    "fatG": 4.28,
+    "fiberG": 42.5,
+    "sodiumMg": 25,
+    "sugarsG": 4.09
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp, leaves",
+     "grams": 1
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp, ground",
+     "grams": 1.8
+    }
+   ]
+  },
+  "Spices, paprika": {
+   "fdcId": 171329,
+   "per100g": {
+    "kcal": 282,
+    "proteinG": 14.14,
+    "carbG": 53.99,
+    "fatG": 12.89,
+    "fiberG": 34.9,
+    "sodiumMg": 68,
+    "sugarsG": 10.34
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 2.3
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 6.8
+    }
+   ]
+  },
+  "Spices, parsley, dried": {
+   "fdcId": 170930,
+   "per100g": {
+    "kcal": 292,
+    "proteinG": 26.63,
+    "carbG": 50.64,
+    "fatG": 5.48,
+    "fiberG": 26.7,
+    "sodiumMg": 452,
+    "sugarsG": 7.27
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 0.5
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 1.6
+    }
+   ]
+  },
+  "Spices, pepper, black": {
+   "fdcId": 170931,
+   "per100g": {
+    "kcal": 251,
+    "proteinG": 10.39,
+    "carbG": 63.95,
+    "fatG": 3.26,
+    "fiberG": 25.3,
+    "sodiumMg": 20,
+    "sugarsG": 0.64
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp, ground",
+     "grams": 2.3
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp, ground",
+     "grams": 6.9
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp, whole",
+     "grams": 2.9
+    },
+    {
+     "amount": 1,
+     "modifier": "dash",
+     "grams": 0.1
+    }
+   ]
+  },
+  "Spices, pepper, red or cayenne": {
+   "fdcId": 170932,
+   "per100g": {
+    "kcal": 318,
+    "proteinG": 12.01,
+    "carbG": 56.63,
+    "fatG": 17.27,
+    "fiberG": 27.2,
+    "sodiumMg": 30,
+    "sugarsG": 10.34
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 1.8
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 5.3
+    }
+   ]
+  },
+  "Spices, poultry seasoning": {
+   "fdcId": 171331,
+   "per100g": {
+    "kcal": 307,
+    "proteinG": 9.59,
+    "carbG": 65.59,
+    "fatG": 7.53,
+    "fiberG": 11.3,
+    "sodiumMg": 27,
+    "sugarsG": 1.8
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 1.5
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 4.4
+    }
+   ]
+  },
+  "Spices, pumpkin pie spice": {
+   "fdcId": 171332,
+   "per100g": {
+    "kcal": 342,
+    "proteinG": 5.76,
+    "carbG": 69.28,
+    "fatG": 12.6,
+    "fiberG": 14.8,
+    "sodiumMg": 52,
+    "sugarsG": 7.76
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 1.7
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 5.6
+    }
+   ]
+  },
+  "Spices, rosemary, dried": {
+   "fdcId": 171333,
+   "per100g": {
+    "kcal": 331,
+    "proteinG": 4.88,
+    "carbG": 64.06,
+    "fatG": 15.22,
+    "fiberG": 42.6,
+    "sodiumMg": 50,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 1.2
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 3.3
+    }
+   ]
+  },
+  "Spices, sage, ground": {
+   "fdcId": 170935,
+   "per100g": {
+    "kcal": 315,
+    "proteinG": 10.63,
+    "carbG": 60.73,
+    "fatG": 12.75,
+    "fiberG": 40.3,
+    "sodiumMg": 11,
+    "sugarsG": 1.71
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 0.7
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 2
+    }
+   ]
+  },
+  "Spices, thyme, dried": {
+   "fdcId": 170938,
+   "per100g": {
+    "kcal": 276,
+    "proteinG": 9.11,
+    "carbG": 63.94,
+    "fatG": 7.43,
+    "fiberG": 37,
+    "sodiumMg": 55,
+    "sugarsG": 1.71
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp, leaves",
+     "grams": 1
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp, leaves",
+     "grams": 2.7
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp, ground",
+     "grams": 1.4
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp, ground",
+     "grams": 4.3
+    }
+   ]
+  },
+  "Spices, turmeric, ground": {
+   "fdcId": 172231,
+   "per100g": {
+    "kcal": 312,
+    "proteinG": 9.68,
+    "carbG": 67.14,
+    "fatG": 3.25,
+    "fiberG": 22.7,
+    "sodiumMg": 27,
+    "sugarsG": 3.21
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 3
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 9.4
+    }
+   ]
+  },
+  "Spinach, frozen, chopped or leaf, unprepared (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 169287,
+   "per100g": {
+    "kcal": 29,
+    "proteinG": 3.63,
+    "carbG": 4.21,
+    "fatG": 0.57,
+    "fiberG": 2.9,
+    "sodiumMg": 74,
+    "sugarsG": 0.65
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 156
+    },
+    {
+     "amount": 1,
+     "modifier": "package (10 oz)",
+     "grams": 284
+    }
+   ]
+  },
+  "Spinach, raw": {
+   "fdcId": 168462,
+   "per100g": {
+    "kcal": 23,
+    "proteinG": 2.86,
+    "carbG": 3.63,
+    "fatG": 0.39,
+    "fiberG": 2.2,
+    "sodiumMg": 79,
+    "sugarsG": 0.42
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 30
+    },
+    {
+     "amount": 1,
+     "modifier": "bunch",
+     "grams": 340
+    },
+    {
+     "amount": 1,
+     "modifier": "leaf",
+     "grams": 10
+    },
+    {
+     "amount": 1,
+     "modifier": "package (10 oz)",
+     "grams": 284
+    }
+   ]
+  },
+  "Squash, summer, crookneck and straightneck, raw": {
+   "fdcId": 168464,
+   "per100g": {
+    "kcal": 19,
+    "proteinG": 1.01,
+    "carbG": 3.88,
+    "fatG": 0.27,
+    "fiberG": 1,
+    "sodiumMg": 2,
+    "sugarsG": 2.88
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup sliced",
+     "grams": 127
+    }
+   ]
+  },
+  "Squash, summer, zucchini, includes skin, raw": {
+   "fdcId": 169291,
+   "per100g": {
+    "kcal": 17,
+    "proteinG": 1.21,
+    "carbG": 3.11,
+    "fatG": 0.32,
+    "fiberG": 1,
+    "sodiumMg": 8,
+    "sugarsG": 2.5
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, chopped",
+     "grams": 124
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, sliced",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "large",
+     "grams": 323
+    },
+    {
+     "amount": 1,
+     "modifier": "medium",
+     "grams": 196
+    },
+    {
+     "amount": 1,
+     "modifier": "slice",
+     "grams": 9.9
+    },
+    {
+     "amount": 1,
+     "modifier": "small",
+     "grams": 118
+    }
+   ]
+  },
+  "Squash, winter, butternut, raw": {
+   "fdcId": 169295,
+   "per100g": {
+    "kcal": 45,
+    "proteinG": 1,
+    "carbG": 11.69,
+    "fatG": 0.1,
+    "fiberG": 2,
+    "sodiumMg": 4,
+    "sugarsG": 2.2
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, cubes",
+     "grams": 140
+    }
+   ]
+  },
+  "Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 168173,
+   "per100g": {
+    "kcal": 35,
+    "proteinG": 0.43,
+    "carbG": 9.13,
+    "fatG": 0.11,
+    "fiberG": 2.1,
+    "sodiumMg": 2,
+    "sugarsG": 4.56
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, thawed",
+     "grams": 221
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, unthawed",
+     "grams": 149
+    },
+    {
+     "amount": 1,
+     "modifier": "berry",
+     "grams": 10.6
+    },
+    {
+     "amount": 1,
+     "modifier": "package (20 oz)",
+     "grams": 567
+    }
+   ]
+  },
+  "Strawberries, raw": {
+   "fdcId": 167762,
+   "per100g": {
+    "kcal": 32,
+    "proteinG": 0.67,
+    "carbG": 7.68,
+    "fatG": 0.3,
+    "fiberG": 2,
+    "sodiumMg": 1,
+    "sugarsG": 4.89
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, halves",
+     "grams": 152
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, pureed",
+     "grams": 232
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, sliced",
+     "grams": 166
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, whole",
+     "grams": 144
+    },
+    {
+     "amount": 1,
+     "modifier": "extra large (1-5/8\" dia)",
+     "grams": 27
+    },
+    {
+     "amount": 1,
+     "modifier": "large (1-3/8\" dia)",
+     "grams": 18
+    },
+    {
+     "amount": 1,
+     "modifier": "medium (1-1/4\" dia)",
+     "grams": 12
+    },
+    {
+     "amount": 1,
+     "modifier": "pint as purchased, yields",
+     "grams": 357
+    },
+    {
+     "amount": 1,
+     "modifier": "small (1\" dia)",
+     "grams": 7
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 147
+    }
+   ]
+  },
+  "Sugars, brown": {
+   "fdcId": 168833,
+   "per100g": {
+    "kcal": 380,
+    "proteinG": 0.12,
+    "carbG": 98.09,
+    "fatG": 0,
+    "fiberG": 0,
+    "sodiumMg": 28,
+    "sugarsG": 97.02
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp unpacked",
+     "grams": 3
+    },
+    {
+     "amount": 1,
+     "modifier": "cup packed",
+     "grams": 220
+    },
+    {
+     "amount": 1,
+     "modifier": "cup unpacked",
+     "grams": 145
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp packed",
+     "grams": 4.6
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp brownulated",
+     "grams": 3.2
+    }
+   ]
+  },
+  "Sugars, granulated": {
+   "fdcId": 169655,
+   "per100g": {
+    "kcal": 387,
+    "proteinG": 0,
+    "carbG": 99.98,
+    "fatG": 0,
+    "fiberG": 0,
+    "sodiumMg": 1,
+    "sugarsG": 99.8
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "serving packet",
+     "grams": 2.8
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 4.2
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 200
+    },
+    {
+     "amount": 1,
+     "modifier": "serving 1 cube",
+     "grams": 2.3
+    }
+   ]
+  },
+  "Sugars, powdered": {
+   "fdcId": 169656,
+   "per100g": {
+    "kcal": 389,
+    "proteinG": 0,
+    "carbG": 99.77,
+    "fatG": 0,
+    "fiberG": 0,
+    "sodiumMg": 2,
+    "sugarsG": 97.81
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup unsifted",
+     "grams": 120
+    },
+    {
+     "amount": 1,
+     "modifier": "cup sifted",
+     "grams": 100
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp unsifted",
+     "grams": 8
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 2.5
+    }
+   ]
+  },
+  "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 168482,
+   "per100g": {
+    "kcal": 86,
+    "proteinG": 1.57,
+    "carbG": 20.12,
+    "fatG": 0.05,
+    "fiberG": 3,
+    "sodiumMg": 55,
+    "sugarsG": 4.18
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, cubes",
+     "grams": 133
+    },
+    {
+     "amount": 1,
+     "modifier": "sweetpotato, 5\" long",
+     "grams": 130
+    }
+   ]
+  },
+  "Syrups, maple": {
+   "fdcId": 169661,
+   "per100g": {
+    "kcal": 260,
+    "proteinG": 0.04,
+    "carbG": 67.04,
+    "fatG": 0.06,
+    "fiberG": 0,
+    "sodiumMg": 12,
+    "sugarsG": 60.46
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 20
+    },
+    {
+     "amount": 1,
+     "modifier": "serving 1/4 cup",
+     "grams": 83
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 315
+    }
+   ]
+  },
+  "Taco shells, baked": {
+   "fdcId": 172800,
+   "per100g": {
+    "kcal": 476,
+    "proteinG": 6.41,
+    "carbG": 63.49,
+    "fatG": 21.79,
+    "fiberG": 6.7,
+    "sodiumMg": 324,
+    "sugarsG": 1.5
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "shell",
+     "grams": 12.9
+    },
+    {
+     "amount": 1,
+     "modifier": "taco",
+     "grams": 12.7
+    },
+    {
+     "amount": 1,
+     "modifier": "medium (approx 5\" dia)",
+     "grams": 13.3
+    },
+    {
+     "amount": 1,
+     "modifier": "large (6-1/2\" dia)",
+     "grams": 21
+    },
+    {
+     "amount": 1,
+     "modifier": "miniature (3\" dia)",
+     "grams": 5
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "Tangerines, (mandarin oranges), canned, juice pack": {
+   "fdcId": 169106,
+   "per100g": {
+    "kcal": 37,
+    "proteinG": 0.62,
+    "carbG": 9.57,
+    "fatG": 0.03,
+    "fiberG": 0.7,
+    "sodiumMg": 5,
+    "sugarsG": 8.87
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 249
+    }
+   ]
+  },
+  "Tangerines, (mandarin oranges), raw": {
+   "fdcId": 169105,
+   "per100g": {
+    "kcal": 53,
+    "proteinG": 0.81,
+    "carbG": 13.34,
+    "fatG": 0.31,
+    "fiberG": 1.8,
+    "sodiumMg": 2,
+    "sugarsG": 10.58
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, sections",
+     "grams": 195
+    },
+    {
+     "amount": 1,
+     "modifier": "small (2-1/4\" dia)",
+     "grams": 76
+    },
+    {
+     "amount": 1,
+     "modifier": "medium (2-1/2\" dia)",
+     "grams": 88
+    },
+    {
+     "amount": 1,
+     "modifier": "large (2-3/4\" dia)",
+     "grams": 120
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 109
+    }
+   ]
+  },
+  "Tofu, raw, firm, prepared with calcium sulfate": {
+   "fdcId": 172475,
+   "per100g": {
+    "kcal": 144,
+    "proteinG": 17.27,
+    "carbG": 2.78,
+    "fatG": 8.72,
+    "fiberG": 2.3,
+    "sodiumMg": 14,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 0.5,
+     "modifier": "cup",
+     "grams": 126
+    },
+    {
+     "amount": 0.25,
+     "modifier": "block",
+     "grams": 81
+    }
+   ]
+  },
+  "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 170459,
+   "per100g": {
+    "kcal": 82,
+    "proteinG": 4.32,
+    "carbG": 18.91,
+    "fatG": 0.47,
+    "fiberG": 4.1,
+    "sodiumMg": 59,
+    "sugarsG": 12.18
+   },
+   "portions": [
+    {
+     "amount": 0.25,
+     "modifier": "cup",
+     "grams": 66
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 262
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 16
+    },
+    {
+     "amount": 1,
+     "modifier": "can (6 oz)",
+     "grams": 170
+    }
+   ]
+  },
+  "Tomato products, canned, sauce": {
+   "fdcId": 170054,
+   "per100g": {
+    "kcal": 24,
+    "proteinG": 1.2,
+    "carbG": 5.31,
+    "fatG": 0.3,
+    "fiberG": 1.5,
+    "sodiumMg": 474,
+    "sugarsG": 3.56
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 245
+    }
+   ]
+  },
+  "Tomatoes, crushed, canned": {
+   "fdcId": 170501,
+   "per100g": {
+    "kcal": 32,
+    "proteinG": 1.64,
+    "carbG": 7.29,
+    "fatG": 0.28,
+    "fiberG": 1.9,
+    "sodiumMg": 186,
+    "sugarsG": 4.4
+   },
+   "portions": [
+    {
+     "amount": 0.5,
+     "modifier": "cup",
+     "grams": 121
+    }
+   ]
+  },
+  "Tomatoes, red, ripe, canned, packed in tomato juice": {
+   "fdcId": 170051,
+   "per100g": {
+    "kcal": 16,
+    "proteinG": 0.79,
+    "carbG": 3.47,
+    "fatG": 0.25,
+    "fiberG": 1.9,
+    "sodiumMg": 115,
+    "sugarsG": 2.55
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 240
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "can",
+     "grams": 190
+    },
+    {
+     "amount": 1,
+     "modifier": "large",
+     "grams": 164
+    },
+    {
+     "amount": 1,
+     "modifier": "medium",
+     "grams": 111
+    },
+    {
+     "amount": 1,
+     "modifier": "small",
+     "grams": 82
+    }
+   ]
+  },
+  "Tomatoes, red, ripe, raw, year round average": {
+   "fdcId": 170457,
+   "per100g": {
+    "kcal": 18,
+    "proteinG": 0.88,
+    "carbG": 3.89,
+    "fatG": 0.2,
+    "fiberG": 1.2,
+    "sodiumMg": 5,
+    "sugarsG": 2.63
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup cherry tomatoes",
+     "grams": 149
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, chopped or sliced",
+     "grams": 180
+    },
+    {
+     "amount": 1,
+     "modifier": "Italian tomato",
+     "grams": 62
+    },
+    {
+     "amount": 1,
+     "modifier": "cherry",
+     "grams": 17
+    },
+    {
+     "amount": 1,
+     "modifier": "large whole (3\" dia)",
+     "grams": 182
+    },
+    {
+     "amount": 1,
+     "modifier": "medium whole (2-3/5\" dia)",
+     "grams": 123
+    },
+    {
+     "amount": 1,
+     "modifier": "slice, medium (1/4\" thick)",
+     "grams": 20
+    },
+    {
+     "amount": 1,
+     "modifier": "plum tomato",
+     "grams": 62
+    },
+    {
+     "amount": 1,
+     "modifier": "small whole (2-2/5\" dia)",
+     "grams": 91
+    },
+    {
+     "amount": 1,
+     "modifier": "slice, thick/large (1/2\" thick)",
+     "grams": 27
+    },
+    {
+     "amount": 1,
+     "modifier": "wedge (1/4 of medium tomato)",
+     "grams": 31
+    },
+    {
+     "amount": 1,
+     "modifier": "slice, thin/small",
+     "grams": 15
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 148
+    }
+   ]
+  },
+  "Tortillas, ready-to-bake or -fry, corn": {
+   "fdcId": 175036,
+   "per100g": {
+    "kcal": 218,
+    "proteinG": 5.7,
+    "carbG": 44.64,
+    "fatG": 2.85,
+    "fiberG": 6.3,
+    "sodiumMg": 45,
+    "sugarsG": 0.88
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "enchilada",
+     "grams": 19
+    },
+    {
+     "amount": 1,
+     "modifier": "tortilla",
+     "grams": 24
+    }
+   ]
+  },
+  "Tortillas, ready-to-bake or -fry, flour, refrigerated": {
+   "fdcId": 175037,
+   "per100g": {
+    "kcal": 306,
+    "proteinG": 8.2,
+    "carbG": 49.38,
+    "fatG": 7.99,
+    "fiberG": 3.5,
+    "sodiumMg": 736,
+    "sugarsG": 3.71
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tortilla",
+     "grams": 48
+    },
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "tortilla medium (approx 6\" dia)",
+     "grams": 30
+    },
+    {
+     "amount": 1,
+     "modifier": "package",
+     "grams": 407
+    },
+    {
+     "amount": 1,
+     "modifier": "tortilla (approx 10\" dia)",
+     "grams": 72
+    },
+    {
+     "amount": 1,
+     "modifier": "tortilla (approx 12\" dia)",
+     "grams": 117
+    },
+    {
+     "amount": 1,
+     "modifier": "tortilla (approx 7-8\" dia)",
+     "grams": 49
+    }
+   ]
+  },
+  "Turkey, ground, 93% lean, 7% fat, raw": {
+   "fdcId": 172850,
+   "per100g": {
+    "kcal": 150,
+    "proteinG": 18.73,
+    "carbG": 0,
+    "fatG": 8.34,
+    "fiberG": 0,
+    "sodiumMg": 69,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 4,
+     "modifier": "oz",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "lb",
+     "grams": 453
+    },
+    {
+     "amount": 1,
+     "modifier": "serving (cooked from 4 oz)",
+     "grams": 85
+    }
+   ]
+  },
+  "Turkey, white, rotisserie, deli cut": {
+   "fdcId": 174613,
+   "per100g": {
+    "kcal": 112,
+    "proteinG": 13.5,
+    "carbG": 7.7,
+    "fatG": 3,
+    "fiberG": 0.4,
+    "sodiumMg": 1200,
+    "sugarsG": 4
+   },
+   "portions": [
+    {
+     "amount": 1.69,
+     "modifier": "oz (1 serving)",
+     "grams": 48
+    }
+   ]
+  },
+  "Vanilla extract": {
+   "fdcId": 173471,
+   "per100g": {
+    "kcal": 288,
+    "proteinG": 0.06,
+    "carbG": 12.65,
+    "fatG": 0.06,
+    "fiberG": 0,
+    "sodiumMg": 9,
+    "sugarsG": 12.65
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 4.2
+    },
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 13
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 208
+    }
+   ]
+  },
+  "Vegetables, mixed, frozen, unprepared": {
+   "fdcId": 170471,
+   "per100g": {
+    "kcal": 72,
+    "proteinG": 3.33,
+    "carbG": 13.47,
+    "fatG": 0.52,
+    "fiberG": 4,
+    "sodiumMg": 47,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 0.33,
+     "modifier": "package (10 oz)",
+     "grams": 95
+    },
+    {
+     "amount": 1,
+     "modifier": "package (10 oz)",
+     "grams": 284
+    },
+    {
+     "amount": 1,
+     "modifier": "pack (2-1/2 lb)",
+     "grams": 1134
+    }
+   ]
+  },
+  "Vinegar, balsamic": {
+   "fdcId": 172241,
+   "per100g": {
+    "kcal": 88,
+    "proteinG": 0.49,
+    "carbG": 17.03,
+    "fatG": 0,
+    "fiberG": 0,
+    "sodiumMg": 23,
+    "sugarsG": 14.95
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 16
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 255
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 5.3
+    }
+   ]
+  },
+  "Vinegar, cider": {
+   "fdcId": 173469,
+   "per100g": {
+    "kcal": 21,
+    "proteinG": 0,
+    "carbG": 0.93,
+    "fatG": 0,
+    "fiberG": 0,
+    "sodiumMg": 5,
+    "sugarsG": 0.4
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 14.9
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 239
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 5
+    }
+   ]
+  },
+  "Vinegar, distilled": {
+   "fdcId": 172237,
+   "per100g": {
+    "kcal": 18,
+    "proteinG": 0,
+    "carbG": 0.04,
+    "fatG": 0,
+    "fiberG": 0,
+    "sodiumMg": 2,
+    "sugarsG": 0.04
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 14.9
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 238
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 5
+    }
+   ]
+  },
+  "Vinegar, red wine": {
+   "fdcId": 172240,
+   "per100g": {
+    "kcal": 19,
+    "proteinG": 0.04,
+    "carbG": 0.27,
+    "fatG": 0,
+    "fiberG": 0,
+    "sodiumMg": 8,
+    "sugarsG": 0
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "tbsp",
+     "grams": 14.9
+    },
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 239
+    },
+    {
+     "amount": 1,
+     "modifier": "tsp",
+     "grams": 5
+    }
+   ]
+  },
+  "Waffles, plain, frozen, ready-to-heat": {
+   "fdcId": 175038,
+   "per100g": {
+    "kcal": 285,
+    "proteinG": 6.47,
+    "carbG": 42.98,
+    "fatG": 9.7,
+    "fiberG": 2.2,
+    "sodiumMg": 638,
+    "sugarsG": 4.91
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1,
+     "modifier": "waffle, square (4\" square) (include frozen)",
+     "grams": 35
+    }
+   ]
+  },
+  "Watermelon, raw": {
+   "fdcId": 167765,
+   "per100g": {
+    "kcal": 30,
+    "proteinG": 0.61,
+    "carbG": 7.55,
+    "fatG": 0.15,
+    "fiberG": 0.4,
+    "sodiumMg": 1,
+    "sugarsG": 6.2
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup, balls",
+     "grams": 154
+    },
+    {
+     "amount": 1,
+     "modifier": "cup, diced",
+     "grams": 152
+    },
+    {
+     "amount": 1,
+     "modifier": "melon (15\" long x 7-1/2\" dia)",
+     "grams": 4518
+    },
+    {
+     "amount": 1,
+     "modifier": "wedge (approx 1/16 of melon)",
+     "grams": 286
+    },
+    {
+     "amount": 10,
+     "modifier": "watermelon balls",
+     "grams": 122
+    },
+    {
+     "amount": 1,
+     "modifier": "NLEA serving",
+     "grams": 280
+    }
+   ]
+  },
+  "Wheat flour, white, all-purpose, enriched, bleached": {
+   "fdcId": 168894,
+   "per100g": {
+    "kcal": 364,
+    "proteinG": 10.33,
+    "carbG": 76.31,
+    "fatG": 0.98,
+    "fiberG": 2.7,
+    "sodiumMg": 2,
+    "sugarsG": 0.27
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 125
+    }
+   ]
+  },
+  "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)": {
+   "fdcId": 168893,
+   "per100g": {
+    "kcal": 340,
+    "proteinG": 13.21,
+    "carbG": 71.97,
+    "fatG": 2.5,
+    "fiberG": 10.7,
+    "sodiumMg": 2,
+    "sugarsG": 0.41
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "cup",
+     "grams": 120
+    }
+   ]
+  },
+  "Yogurt, Greek, plain, whole milk": {
+   "fdcId": 171304,
+   "per100g": {
+    "kcal": 97,
+    "proteinG": 9,
+    "carbG": 3.98,
+    "fatG": 5,
+    "fiberG": 0,
+    "sodiumMg": 35,
+    "sugarsG": 4
+   },
+   "portions": []
+  },
+  "Yogurt, plain, whole milk": {
+   "fdcId": 171284,
+   "per100g": {
+    "kcal": 61,
+    "proteinG": 3.47,
+    "carbG": 4.66,
+    "fatG": 3.25,
+    "fiberG": 0,
+    "sodiumMg": 46,
+    "sugarsG": 4.66
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "container (6 oz)",
+     "grams": 170
+    },
+    {
+     "amount": 1,
+     "modifier": "container (8 oz)",
+     "grams": 227
+    },
+    {
+     "amount": 0.5,
+     "modifier": "container (4 oz)",
+     "grams": 113
+    },
+    {
+     "amount": 1,
+     "modifier": "cup (8 fl oz)",
+     "grams": 245
+    }
+   ]
+  },
+  "Yogurt, vanilla, low fat.": {
+   "fdcId": 170888,
+   "per100g": {
+    "kcal": 85,
+    "proteinG": 4.93,
+    "carbG": 13.8,
+    "fatG": 1.25,
+    "fiberG": 0,
+    "sodiumMg": 66,
+    "sugarsG": 13.8
+   },
+   "portions": [
+    {
+     "amount": 1,
+     "modifier": "container (6 oz)",
+     "grams": 170
+    },
+    {
+     "amount": 1,
+     "modifier": "container (8 oz)",
+     "grams": 227
+    },
+    {
+     "amount": 1,
+     "modifier": "cup (8 fl oz)",
+     "grams": 245
+    }
+   ]
+  }
+ }
+}
