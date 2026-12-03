@@ -113,7 +113,7 @@ What this produces:
 - **"Usable after the plan ends" needs real time left:** surplus earns carryover credit only if it has **≥ 4 days** of shelf life left after the plan's last day. Otherwise it is treated as likely waste (credit 0), so spinach that dies next Sunday doesn't count as savings.
 - **Cheapest package mix:** when a store sells several sizes, the planner buys the cheapest combination that covers the need (e.g. two 1-lb bags vs one 3-lb bag), with carryover and waste included.
 - **Status-tracked items (spices, oil, salt):** when "have", they cost nothing to use (amounts are tiny and the drawdown is negligible). When "low" or "out" and the plan uses them, the item is added to the shopping list at its package price.
-- **Worked example (to be completed with exact numbers during design):** using 1 lb of owned dried beans ($1.50/lb) costs $1.20 of drawdown, which beats buying canned beans ($0.90 × 3 cans = $2.70). Using owned spinach that expires Tuesday costs $0.00.
+- **Worked example (to be completed with exact numbers during design):** using 1 lb of owned dried beans ($1.50/lb, ≈ 4 cans' worth once cooked) costs $1.20 of drawdown, which beats buying canned beans ($0.90 × 4 cans = $3.60). Dried beans take hours, though, so they suit weekend batch cooking, not a weeknight dinner under the 45-minute cap. Using owned spinach that expires Tuesday costs $0.00.
 - The plan screen still shows **cash at the till** as the headline number, with true cost beside it.
 
 ### 4.2 Health score and the $1.50/day rule
