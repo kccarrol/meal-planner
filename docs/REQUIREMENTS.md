@@ -1,6 +1,6 @@
 # Meal Planner: Requirements Definition
 
-**Status:** Draft v1 (requirements phase)
+**Status:** Draft v2 (requirements phase, open questions answered)
 **Next phases:** Planning → Design → Implementation → Testing
 
 ## 1. Goal
@@ -19,12 +19,13 @@ A web app that builds weekly meal plans for a family of 4 from food already in t
 |---|---|
 | Platform | Web app that works well on phones (used in the kitchen and at the store) |
 | Users | One user account (no login sharing in v1) |
-| Household | Plans for **4 people** (household size can be changed in settings) |
+| Household | **2 adults + 2 kids** (kids get smaller portions; household can be changed in settings) |
 | Plan horizon | **Weekly** |
 | Meals covered | **Breakfast, lunch, dinner, snacks**, every day |
-| Hosting | No preference. Proposed: simple to self-host (see §9) |
+| Hosting | **Local-first:** installed on the phone as an app, data stored on the device, works offline (see §9) |
+| Stores | **2–3 stores**, with prices tracked per store |
 
-**Out of scope for v1:** multiple user accounts or shared households, live store price APIs, AI-generated recipes, per-person calorie targets.
+**Out of scope for v1:** multiple user accounts or shared households, cloud hosting/sync, live store price APIs, AI-generated recipes, per-person calorie targets.
 The data model will be built so multi-user support can be added later.
 
 ## 3. Functional Requirements
@@ -33,15 +34,16 @@ The data model will be built so multi-user support can be added later.
 - **INV-1** Add, edit and remove items with name, quantity, unit, location (pantry, fridge, freezer, spice), purchase date and **expiration date**.
 - **INV-2** Manual entry with ingredient autocomplete and unit conversion (for example cups ↔ grams ↔ oz).
 - **INV-3** **Barcode scanning** with the phone camera fills in the product name and package size.
-- **INV-4** **Receipt import:** upload or photograph a receipt; the app reads the line items, the user confirms them, and they are added to inventory. **Prices are recorded** in the price book (§3.4).
+- **INV-4** **Receipt import:** upload or photograph a receipt; the app reads the line items on the device. A **required review screen** lets the user correct items before they are added to inventory. Prices are recorded in the price book (§3.4) for that store.
 - **INV-5** **Auto-deduct:** marking a meal as cooked subtracts its ingredients, scaled to the servings made. Leftovers go into inventory as their own items.
 - **INV-6** Spices and staples can be tracked as "have / low / out" instead of by exact quantity.
 - **INV-7** Shows expiring-soon and low-stock items.
 
 ### 3.2 Recipes
-- **REC-1** **Built-in starter library** of budget-friendly family recipes (breakfast, lunch, dinner and snacks).
+- **REC-1** **Built-in starter library** of **about 60** budget-friendly family recipes (breakfast, lunch, dinner and snacks), covering American comfort food, Mexican/Tex-Mex, Asian-inspired and Italian/Mediterranean dishes.
 - **REC-2** Users can add and edit their **own recipes**.
-- **REC-3** **Import from a URL**, reading the schema.org Recipe data most recipe sites publish. The user reviews and fixes the result.
+- **REC-3** **Import from a URL**, reading the schema.org Recipe data most recipe sites publish. The user reviews and fixes the result. This is the only feature that needs a network helper, because browsers can't read other sites directly; it is optional and can be turned off.
+- **REC-7** Recipe flags: **packable** (can be eaten cold or at room temperature, no reheating) and **nut-free**.
 - **REC-4** Each recipe has its ingredients (with quantities), servings, meal type(s), prep/cook time, tags and nutrition. Nutrition is calculated from the ingredients when it isn't supplied.
 - **REC-5** Recipes can be scaled to the household size.
 - **REC-6** Ratings (favorite, neutral, dislike).
@@ -57,10 +59,13 @@ The data model will be built so multi-user support can be added later.
 - **PLAN-8** **Learns from preferences:** favorites are boosted, disliked recipes and avoided ingredients are excluded.
 - **PLAN-9** Shows the plan's total estimated cost, cost per serving, value of inventory used, and a nutrition summary for each day and the week.
 - **PLAN-10** Optional weekly budget cap that triggers a warning. The main target is still the lowest spend.
+- **PLAN-11** **Lunches:** each day's lunch is set as *home*, *packed* or *school*. Packed lunches must be packable recipes; school lunches must also be nut-free. Dinner leftovers can fill lunches when they meet those rules.
+- **PLAN-12** **Snacks:** mostly staple snacks taken from inventory (fruit, yogurt, crackers and so on), with an occasional prepared snack recipe (setting: how many per week).
+- **PLAN-13** **Portions:** quantities are scaled per person, with kids at a smaller portion (default 0.6 of an adult's, adjustable).
 
 ### 3.4 Prices
-- **PRICE-1** A **user-maintained price book**: price per package/unit for each ingredient, with an optional store name.
-- **PRICE-2** Updated automatically from imported receipts. The most recent or average price is used for estimates.
+- **PRICE-1** A **user-maintained price book**: price per package/unit for each ingredient **for each store** (2–3 stores).
+- **PRICE-2** Updated automatically from imported receipts. The most recent price for each store is used for estimates.
 - **PRICE-3** Ingredients without a price are marked "unknown cost" and filled with a placeholder estimate. The user is asked to add the real price.
 
 ### 3.5 Shopping List
@@ -69,6 +74,7 @@ The data model will be built so multi-user support can be added later.
 - **SHOP-3** **Grouped by store section/aisle** (produce, dairy, meat, dry goods, frozen and so on).
 - **SHOP-4** Works well on a phone for checking items off. Checked-off items **are added to inventory** with the price paid (editable).
 - **SHOP-5** Shows the estimated total.
+- **SHOP-6** **Store assignment:** each item is assigned to the store where it is cheapest, and the list is split by store (with an option to put everything at one store when the savings are small).
 
 ### 3.6 Preferences & Settings
 - **PREF-1** Household size, plus optional portion adjustments (adults vs kids).
@@ -80,7 +86,7 @@ The data model will be built so multi-user support can be added later.
 ## 4. Non-Functional Requirements
 - **NFR-1** Mobile-first layout that is easy to use with one hand at the store.
 - **NFR-2** Plan generation finishes in under about 5 seconds for a library of around 500 recipes.
-- **NFR-3** Data is stored locally or self-hosted. No account needed with an outside service for the core features.
+- **NFR-3** **Local-first:** all data stays on the device (browser storage); no account or server needed. Works **offline**, including in the store.
 - **NFR-4** Data can be exported and backed up (JSON/CSV).
 - **NFR-5** Calculations that can be tested: cost, nutrition and unit-conversion code is covered by unit tests.
 
@@ -92,8 +98,8 @@ Ingredient (canonical name, category/aisle, unit-conversion data, nutrition per 
 |---|---|---|
 | Barcode lookup | **Open Food Facts** (free, open) | Also supplies nutrition and processing level (NOVA score) |
 | Nutrition data | **USDA FoodData Central** (free; key needed for the API) or a bundled dataset | Used to calculate recipe nutrition |
-| Receipt reading | Local OCR (**Tesseract.js**) plus line-item matching and a user review step | Receipt OCR is imperfect; the review step is required |
-| Recipe import | schema.org/JSON-LD parser | Works for most major recipe sites |
+| Receipt reading | On-device OCR (**Tesseract.js**) plus line-item matching and a user review step | Receipt OCR is imperfect; the review step is required |
+| Recipe import | schema.org/JSON-LD parser through a small optional fetch helper | Browsers can't read other sites directly; the helper is the only part that uses the network |
 
 ## 7. Success Criteria
 - A week's plan for 4 people can be generated from inventory in one click.
@@ -101,18 +107,20 @@ Ingredient (canonical name, category/aisle, unit-conversion data, nutrition per 
 - The shopping list can be used in the store, and checking items off updates inventory.
 - Cooking a meal updates inventory without re-entering anything.
 
-## 8. Open Questions
-1. **Snacks:** plan them as recipes, or as a simple list of staple snacks (fruit, yogurt and so on)?
-2. **Portion sizes:** are all 4 people adults, or should kids get smaller portions?
-3. **Lunches:** packed or school lunches with special needs (no reheating, nut-free for school)?
-4. **Starter library size:** about 60–100 recipes to start? Any cuisines to favor?
-5. **Stores:** one main grocery store, or prices tracked across several stores?
-6. **Receipt OCR accuracy:** is a review screen before items are added acceptable?
-7. **Hosting:** run on a home machine or server, or deploy to a cheap cloud host?
+## 8. Resolved Questions
+| Question | Decision |
+|---|---|
+| Snacks | Mostly staple snacks, with an occasional snack recipe |
+| Portions | 2 adults + 2 kids (kids at a smaller portion) |
+| Lunches | All cases: at home, packed/no reheating, nut-free for school, leftovers allowed |
+| Starter library | About 60 recipes: American comfort, Mexican/Tex-Mex, Asian-inspired, Italian/Mediterranean |
+| Stores | 2–3 stores, prices tracked per store |
+| Receipt review | A review screen is required before items are added |
+| Hosting | Local only: on-device app (**to confirm:** phone vs home computer) |
 
 ## 9. Proposed Technical Direction (to be finalized in design)
-- **Frontend:** TypeScript + React (Vite), installable as a PWA, with the camera used for barcodes.
-- **Backend:** TypeScript (Node, e.g. Fastify) REST API.
-- **Database:** SQLite through an ORM (e.g. Drizzle/Prisma), one file that is easy to back up.
+- **App:** TypeScript + React (Vite), a **PWA installed on the phone**, with the camera used for barcodes. Works offline.
+- **Storage:** on-device database (IndexedDB via Dexie, or SQLite-WASM), with JSON export/import for backups.
+- **Backend:** none for the core app. One small optional helper for recipe URL import.
 - **Planner engine:** a scoring and optimization module that can be tested separately (greedy search with local improvement to begin with, with the option of an integer-programming solver later).
 - **Testing:** Vitest for unit tests (planner, cost, nutrition, units) and Playwright for end-to-end tests.
