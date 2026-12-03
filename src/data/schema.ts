@@ -123,6 +123,18 @@ export type Group = 'all' | 'adults' | 'kids';
 export type LunchMode = 'home' | 'packed' | 'daycare';
 export type Weekday = 'sat' | 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri';
 
+/** The household's own planning rules (Settings › House rules). */
+export interface HouseRules {
+  /** At most this many cooked meals a week use the ingredient (e.g. canned tuna: 1). Leftover reheats don't count. */
+  ingredientWeeklyCaps: { ingredientId: Id; maxMealsPerWeek: number }[];
+  /** At most this many different lunch and dinner recipes a week share one protein tag; 0 turns it off. Kept meals don't count. */
+  proteinMaxDishesPerWeek: number;
+  /** Dinners without much vegetable get a frozen-vegetable side, added to the shopping list. */
+  vegWithEveryDinner: boolean;
+  /** Prefer one quick weeknight dinner (≤ easyNightMaxMin active minutes) each week. */
+  easyNightPerWeek: boolean;
+}
+
 export interface Settings {
   adults: Adult[];
   kids: Child[];
@@ -147,6 +159,9 @@ export interface Settings {
   };
   expiringSoonDays: number;                // 3
   snackRecipesPerWeek: number;             // 2
+  houseRules: HouseRules;
+  /** Off: cooked food stays in the fridge and is eaten that week; only raw food is frozen. */
+  freezeCookedMeals: boolean;              // false
   importHelperUrl?: string;
   lastBackupAt?: ISODate;
   setupCompletedAt?: ISODate;              // first-run setup finished (the first backup reminder counts from here)

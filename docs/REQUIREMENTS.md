@@ -102,6 +102,8 @@ The data model will be built so multi-user support can be added later.
 - **PREF-4** Variety rules and how far ahead to treat items as "expiring soon".
 - **PREF-5** Health weight ($/day), safety floors, pantry carryover factor (default 0.8), and active-time caps (weeknight dinner 45, weekday breakfast 15, daycare lunch 15).
 - **PREF-6** **Onboarding in 4 steps:** who's eating (incl. "anyone breastfeeding?"), allergies & foods to avoid, shopping (one store to start + day), and a tap-to-select pantry checklist; a new user gets to a first plan in about 3 minutes.
+- **PREF-8** **House rules:** weekly caps on single ingredients (default: canned tuna in at most 1 meal), at most 2 different lunch/dinner recipes per protein, a vegetable with every dinner (a frozen-veg side is added when a dinner is light on vegetables), and one easy weeknight dinner. Each can be turned off. Meals the user keeps don't count against them. "Never plan" lists the recipes rated "Don't plan this".
+- **PREF-9** **Freezing cooked meals** is off by default: cooked food stays in the fridge and is eaten that week. Raw food can still be frozen.
 - **PREF-7** **Plain language:** the UI shows one money figure per screen, health as a word, and everyday terms (see DESIGN §1a).
 
 ## 4. Non-Functional Requirements

@@ -109,6 +109,20 @@ Drawn on the canvas (all clickable; nav and buttons work):
 - **Setup steps 1–3** (M3): who's eating, allergies & foods to avoid, shopping.
 - **Add item sheet** (M3): ingredient autocomplete → amount + unit → location → expiry (prefilled, marked "estimated").
 
+## 4a. Design review: meal-prep additions (Dec 2026)
+
+The canvas gained screens and settings taken from the household's existing meal-prep habits (tuna once a week, no egg salad, a vegetable with every dinner, a Sunday prep session, smoothies, a monthly warehouse-club trip). Each was checked against the goals in REQUIREMENTS §1 (hard rules → cost → health → variety) and the v1 scope.
+
+| Addition | Fits the goals? | Decision |
+|---|---|---|
+| **House rules** (Settings) | Yes: hard rules and variety preferences the household already follows | **Built.** `Settings.houseRules`: weekly cap per ingredient (canned tuna 1), at most 2 different lunch/dinner recipes per protein, a frozen-veg side for dinners with under 1 produce serving per serving, and a soft $1 nudge toward one weeknight dinner with ≤ 20 hands-on minutes. Meals the user keeps don't count ("unless you pick it yourself"). Caps and the protein limit are hard rules, like the weekly dinner cap |
+| "Reuse ingredients before buying new ones" switch | No: this *is* the true-cost model (priority 2); switching it off would mean ignoring cost | **Dropped** from the design |
+| "Never plan" list | Duplicates the existing "Don't plan this" rating (PLAN-8) | **Built as a view of disliked recipes** with "Allow again", not a second list |
+| **Freeze cooked meals** (off) | Yes, with a change: PLAN §4.5 let the planner freeze leftovers (already deferred to v1.1). The household doesn't freeze cooked food | **Built** as `Settings.freezeCookedMeals` (default off). The v1.1 leftover-freezing move only runs when it is on. Raw food in the freezer is unaffected. Canvas screens no longer freeze the chili |
+| **Sunday prep** screen | Yes: PLAN-18 already encourages weekend batch cooking, and Sunday is day 2 of the Sat→Fri week | **Scheduled for M5b/M6**: it is a view of the plan (batch dinners, assembled-ahead bakes, packed lunches, make-ahead breakfasts), so it needs the plan screens. Every item must respect `leftoverShelfLifeDays` (review found a Friday daycare lunch packed on Sunday, 5 days ahead; fixed on the canvas) |
+| **Daily smoothie** slot | Partly: PLAN-1 and the calorie shares (PLAN §4.3) assume 4 slots | **Next**: an optional daily smoothie taken from the snack calorie share, using nut-free smoothie recipes so the toddler can share. Needs starter recipes and a slot-share change |
+| **Monthly bulk trip** | No, for v1: the plan horizon is one week, mid-week trips are out of scope, and the cost model already buys a bigger pack when the extra keeps and saves money (example E5) | **v2 candidate** (PLAN §11). The canvas artboard is marked as a proposal |
+
 ## 5. Planner model: final definitions (corrects PLAN v2.3)
 
 Working through the examples found a **double count** in PLAN §4.1: purchased surplus that spoils was charged once through the package price and again as waste. The final model separates *money* from *preferences*:
@@ -180,3 +194,4 @@ The full schema is in [`src/data/schema.ts`](../src/data/schema.ts) (passes `tsc
 | Bulk buys | **Save long-term by default** (carryover 0.8); a **Cash-tight week** switch on the Plan screen sets carryover to 0 for that plan only |
 | Color review (v1.2): one meaning per color, `control` token, switches, dark theme | **Applied** to tokens, mockups and `src/styles.css` |
 | Remaining screens (§4 list) | Drawn just before their milestone |
+| Meal-prep additions (§4a) | House rules, Never plan and Freezer **built**; Sunday prep with M5b/M6; smoothie next; monthly bulk trip **v2** |

@@ -5,10 +5,14 @@ import { normalizeName } from '../domain/match';
 import { toISODate } from '../domain/dates';
 import { db } from './db';
 import type { Id, Ingredient, Settings } from './schema';
+import { withSettingsDefaults } from '../planner/defaults';
 
 /** undefined while loading, null before first-run setup. */
 export function useSettings(): Settings | null | undefined {
-  return useLiveQuery(async () => (await db.settings.get('settings'))?.value ?? null);
+  return useLiveQuery(async () => {
+    const v = (await db.settings.get('settings'))?.value;
+    return v ? withSettingsDefaults(v) : null;
+  });
 }
 
 export function useIngredients(): { list: Ingredient[]; byId: Map<Id, Ingredient> } | undefined {

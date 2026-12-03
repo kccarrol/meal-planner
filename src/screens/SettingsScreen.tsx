@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Link } from 'react-router-dom';
 import { ScreenHeader } from '../components/ScreenHeader';
-import { BottomSheet, Button } from '../components/ui';
+import { BottomSheet, Button, Switch } from '../components/ui';
+import { setRating } from '../data/recipes';
+import { updateHouseRules, updateSettings, withIngredientCap } from '../data/settings';
 import { db } from '../data/db';
 import { backupFileName, BackupError, exportBackup, markBackedUp, parseBackup, restoreBackup, type Backup } from '../data/backup';
 import { todayISO, useSettings } from '../data/hooks';
@@ -22,7 +25,10 @@ export function SettingsScreen() {
   return (
     <>
       <ScreenHeader title="Settings" />
-      <section className="flex flex-col gap-2">
+      <HouseRulesSection />
+      <NeverPlanSection />
+      <FreezerSection />
+      <section className="mt-6 flex flex-col gap-2">
         <h2 className="m-0 text-xs font-bold uppercase tracking-[0.06em] text-muted">Storage</h2>
         <div className="flex flex-col divide-y divide-line-soft rounded-[14px] border border-line bg-surface">
           <div className="flex flex-col gap-0.5 px-3.5 py-3">
@@ -40,6 +46,82 @@ export function SettingsScreen() {
         Nutrition and child-safety rules follow general guidance and aren’t medical advice. Check with your pediatrician or doctor, and always read product labels for allergens.
       </p>
     </>
+  );
+}
+
+const sectionTitle = 'm-0 text-xs font-bold uppercase tracking-[0.06em] text-muted';
+const card = 'flex flex-col divide-y divide-line-soft rounded-[14px] border border-line bg-surface';
+
+/** The household's own planning rules (DESIGN §4a). Kept meals never count against them. */
+function HouseRulesSection() {
+  const settings = useSettings();
+  if (!settings) return null;
+  const r = settings.houseRules;
+  const tuna = r.ingredientWeeklyCaps.some((c) => c.ingredientId === 'tuna');
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className={sectionTitle}>House rules</h2>
+      <div className={card}>
+        <div className="px-3.5 py-1.5">
+          <Switch label="Tuna once a week at most" hint="In any form, lunch or dinner" checked={tuna}
+            onChange={(v) => void updateSettings(db, (s) => ({ ...s, houseRules: withIngredientCap(s.houseRules, 'tuna', v ? 1 : null) }))} />
+        </div>
+        <div className="px-3.5 py-1.5">
+          <Switch label="Same protein in 2 dishes a week at most" hint="Across lunches and dinners" checked={r.proteinMaxDishesPerWeek > 0}
+            onChange={(v) => void updateHouseRules(db, { proteinMaxDishesPerWeek: v ? 2 : 0 })} />
+        </div>
+        <div className="px-3.5 py-1.5">
+          <Switch label="A vegetable with every dinner" hint="Adds a frozen-veg side when a dinner is light on vegetables" checked={r.vegWithEveryDinner}
+            onChange={(v) => void updateHouseRules(db, { vegWithEveryDinner: v })} />
+        </div>
+        <div className="px-3.5 py-1.5">
+          <Switch label="One easy night a week" hint="A weeknight dinner with 20 minutes or less of hands-on time" checked={r.easyNightPerWeek}
+            onChange={(v) => void updateHouseRules(db, { easyNightPerWeek: v })} />
+        </div>
+      </div>
+      <p className="m-0 text-[13px] text-muted">Meals you keep in the plan yourself don’t count against these rules.</p>
+    </section>
+  );
+}
+
+/** Recipes rated “Don’t plan this”, with a way to allow them again. */
+function NeverPlanSection() {
+  const never = useLiveQuery(async () => {
+    const ids = (await db.ratings.toArray()).filter((x) => x.rating === 'dislike').map((x) => x.recipeId);
+    const rs = await db.recipes.bulkGet(ids);
+    return rs.filter((x) => !!x).map((x) => ({ id: x.id, title: x.title })).sort((a, b) => a.title.localeCompare(b.title));
+  });
+  return (
+    <section className="mt-6 flex flex-col gap-2">
+      <h2 className={sectionTitle}>Never plan</h2>
+      <div className={card}>
+        {never?.length ? never.map((x) => (
+          <div key={x.id} className="flex min-h-12 items-center justify-between gap-3 px-3.5 py-2">
+            <Link to={`/recipes/${x.id}`} className="text-[15px] text-ink no-underline">{x.title}</Link>
+            <Button variant="quiet" className="px-1" onClick={() => void setRating(db, x.id, 'neutral')} aria-label={`Allow ${x.title} again`}>Allow again</Button>
+          </div>
+        )) : (
+          <p className="m-0 px-3.5 py-3 text-[13px] text-muted">{never ? 'Nothing yet. Open a recipe and choose “Don’t plan this” to keep it out of every plan.' : '…'}</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function FreezerSection() {
+  const settings = useSettings();
+  if (!settings) return null;
+  const on = settings.freezeCookedMeals;
+  return (
+    <section className="mt-6 flex flex-col gap-2">
+      <h2 className={sectionTitle}>Freezer</h2>
+      <div className={`${card} px-3.5 py-1.5`}>
+        <Switch label="Freeze cooked meals" checked={on} onChange={(v) => void updateSettings(db, (s) => ({ ...s, freezeCookedMeals: v }))}
+          hint={on
+            ? 'Extra portions of freezable dishes can go in the freezer for a later week.'
+            : 'Cooked food stays in the fridge and is eaten that week. Only raw food goes in the freezer.'} />
+      </div>
+    </section>
   );
 }
 

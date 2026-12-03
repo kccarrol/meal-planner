@@ -1,5 +1,25 @@
 // Default settings for this household (REQUIREMENTS, PLAN §4). Used by onboarding and the planner spike.
-import type { Settings } from '../data/schema';
+import type { HouseRules, Settings } from '../data/schema';
+
+/** House rules from the household's meal-prep habits: tuna once a week, varied proteins, a vegetable every dinner, one easy night. */
+export function defaultHouseRules(): HouseRules {
+  return {
+    ingredientWeeklyCaps: [{ ingredientId: 'tuna', maxMealsPerWeek: 1 }],
+    proteinMaxDishesPerWeek: 2,
+    vegWithEveryDinner: true,
+    easyNightPerWeek: true
+  };
+}
+
+/** Fills in settings added after a household's setup, so older saved settings keep working. */
+export function withSettingsDefaults(s: Settings): Settings {
+  const d = defaultSettings();
+  return {
+    ...s,
+    houseRules: { ...d.houseRules, ...(s.houseRules ?? {}) },
+    freezeCookedMeals: s.freezeCookedMeals ?? d.freezeCookedMeals
+  };
+}
 
 export function defaultSettings(): Settings {
   const weekday = [{ group: 'adults' as const, mode: 'home' as const }, { group: 'kids' as const, mode: 'daycare' as const }];
@@ -33,6 +53,8 @@ export function defaultSettings(): Settings {
       sameDayRepeatPenaltyCents: 100, backToBackDinnerPenaltyCents: 100
     },
     expiringSoonDays: 3,
-    snackRecipesPerWeek: 2
+    snackRecipesPerWeek: 2,
+    houseRules: defaultHouseRules(),
+    freezeCookedMeals: false
   };
 }

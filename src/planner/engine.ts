@@ -1,9 +1,10 @@
 // Planner engine (PLAN §4.6), first version from the planner spike.
 // Pure and synchronous so it can run in a Web Worker unchanged. Seeded, so the same input gives the same plan.
 import type {
-  Allergen, Cents, Group, ISODate, Ingredient, InventoryLot, MealType, Price, Rating, Recipe,
+  Allergen, Cents, Group, HouseRules, ISODate, Ingredient, InventoryLot, MealType, Price, Rating, Recipe,
   RecipeFacts, RecipeIngredient, Settings, Store
 } from '../data/schema';
+import { defaultHouseRules } from './defaults';
 import { drawdownCents, type CostSettings } from '../domain/cost';
 import { addDays, daysBetween, weekdayOf } from '../domain/dates';
 import { healthPenaltyCents, householdDayScore, personDayScore, produceServingsFor, type PersonDayIntake } from '../domain/health';
@@ -76,6 +77,7 @@ export interface Evaluation {
   warnings: string[];               // soft issues shown to the user, e.g. a pre-shopping top-up
   shopping: ShoppingLine[];
   usedExpiring: Map<string, string[]>; // slot key → owned ingredient names expiring during the plan
+  vegSides: Map<string, number>;       // dinner slot key → grams of frozen-veg side added (house rule)
 }
 
 export interface PlanResult {
@@ -93,6 +95,10 @@ const PRE_SHOP_TOPUP = 300;          // soft: Saturday breakfast needs something
 const DAYS = 7;
 const SLOT_RANK: Record<MealType, number> = { breakfast: 0, lunch: 1, dinner: 2, snack: 3 };
 const TODDLER_MILK_ML = 473;         // ~2 cups a day for ages 1–3 (PLAN §4.2)
+const VEG_SIDE_G = { adult: 80, young: 40 };  // one fruit/veg serving (PLAN §4.2)
+const VEG_SIDE_BELOW = 1;            // a dinner with under 1 produce serving per serving gets a side
+const EASY_NIGHT_MAX_MIN = 20;       // "easy night": a weeknight dinner with this little hands-on time
+const EASY_NIGHT_MISSING_CENTS = 100;
 
 interface Ctx {
   input: PlannerInput;
@@ -111,6 +117,9 @@ interface Ctx {
   unitPrice: Map<string, number>;   // cheapest cents per base unit (for valuing owned food)
   favorites: Set<string>;
   milkId?: string;
+  rules: HouseRules;
+  vegSideId?: string;                              // frozen mixed vegetables, for the vegetable side
+  capsByRecipe: Map<string, string[]>;             // recipe → capped ingredient ids it uses
   mixCache: Map<string, PackageMix | undefined>; // ing|store|qty → cheapest mix (pure, so safe to cache)
   dates: ISODate[];                                // day index → date
   bought: Map<string, { expires: ISODate; daysLeft: number }>; // purchase on shopping day: use-by and life after the plan
@@ -212,8 +221,16 @@ function prepare(input: PlannerInput): Ctx {
       return [i.id, { expires, daysLeft: daysBetween(planEnd, expires) }];
     })),
     lotDaysLeft: new Map(input.inventory.map((l) => [l.id, daysBetween(planEnd, l.expiresAt)])),
-    milkId: input.ingredients.find((i) => i.name === 'whole milk')?.id
+    milkId: input.ingredients.find((i) => i.name === 'whole milk')?.id,
+    rules: s.houseRules ?? defaultHouseRules(),
+    vegSideId: input.ingredients.find((i) => i.name === 'frozen mixed vegetables')?.id,
+    capsByRecipe: new Map()
   };
+  const capped = new Set(ctx.rules.ingredientWeeklyCaps.map((c) => c.ingredientId));
+  for (const r of input.recipes) {
+    const ids = [...new Set((lines.get(r.id) ?? []).filter((l) => !l.optional && l.ingredientId && capped.has(l.ingredientId)).map((l) => l.ingredientId!))];
+    if (ids.length) ctx.capsByRecipe.set(r.id, ids);
+  }
 
   const usable = input.recipes.filter((r) => !disliked.has(r.id));
   for (const slot of slots) {
@@ -307,6 +324,30 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       if (!eligible(ctx, r, slot, true)) violations.push(`${slot.key}: leftover not allowed here`);
     }
   }
+  // house rule: a vegetable with every dinner. Dinners light on vegetables get a frozen-veg side.
+  const vegSides = new Map<string, number>(); // dinner slot → grams of side
+  const vegSide = ctx.rules.vegWithEveryDinner && ctx.vegSideId ? ctx.ingredients.get(ctx.vegSideId) : undefined;
+  if (vegSide) {
+    for (const slot of ctx.slots) {
+      if (slot.mealType !== 'dinner') continue;
+      const rid = recipeOf(a, slot.key);
+      if (!rid || ctx.facts.get(rid)!.produceServingsPerServing >= VEG_SIDE_BELOW) continue;
+      let grams = 0;
+      for (const p of slot.people) {
+        const g = p.kind === 'child' && (p.ageYears ?? 99) < 4 ? VEG_SIDE_G.young : VEG_SIDE_G.adult;
+        grams += g;
+        const n = scaleNutrition(vegSide.nutrition, g / 100);
+        const k = intakeKey(slot.day, p.id);
+        const cur = intake.get(k) ?? { kcal: 0, proteinG: 0, carbG: 0, fatG: 0, sodiumMg: 0, addedSugarG: 0, produceGrams: 0, juiceGrams: 0, nova4Kcal: 0 };
+        intake.set(k, {
+          ...cur, kcal: cur.kcal + n.kcal, proteinG: cur.proteinG + n.proteinG, carbG: cur.carbG + n.carbG, fatG: cur.fatG + n.fatG,
+          sodiumMg: cur.sodiumMg + n.sodiumMg, addedSugarG: cur.addedSugarG + n.addedSugarG, produceGrams: cur.produceGrams + g
+        });
+      }
+      vegSides.set(slot.key, grams);
+    }
+  }
+
   // snacks close each person's calorie gap (PLAN §4.3)
   for (const slot of ctx.slots) {
     if (slot.mealType !== 'snack') continue;
@@ -334,6 +375,10 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       if (!l.ingredientId || l.optional) continue;
       demands.push({ ingredientId: l.ingredientId, qty: (l.qtyBase * servings) / r.servings, order: slot.order, date: slot.date, slotKey: key, day: slot.day, mealType: slot.mealType });
     }
+  }
+  for (const [key, grams] of vegSides) {
+    const slot = ctx.slotByKey.get(key)!;
+    demands.push({ ingredientId: vegSide!.id, qty: grams, order: slot.order, date: slot.date, slotKey: key, day: slot.day, mealType: slot.mealType });
   }
   if (milk && toddlers.length) {
     for (let d = 0; d < DAYS; d++) {
@@ -517,6 +562,35 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     const rid = recipeOf(a, dn.key);
     if (rid && ctx.input.lastWeekDinners?.includes(rid)) variety += v.lastWeekDinnerPenaltyCents;
   }
+  // house rules (Settings › House rules). Meals the user kept don't count: "unless you pick it yourself".
+  const lockedKeys = ctx.input.locked ?? {};
+  const capUses = new Map<string, number>();
+  const proteinDishes = new Map<string, Set<string>>();
+  let easyNight = false;
+  for (const slot of ctx.slots) {
+    const o = a.get(slot.key);
+    if (o?.type !== 'recipe') continue;
+    const r = ctx.recipes.get(o.recipeId)!;
+    if (slot.mealType === 'dinner' && slot.capMin !== undefined && r.activeMin <= EASY_NIGHT_MAX_MIN) easyNight = true;
+    if (slot.key in lockedKeys) continue;
+    for (const id of ctx.capsByRecipe.get(o.recipeId) ?? []) capUses.set(id, (capUses.get(id) ?? 0) + 1);
+    if (slot.mealType === 'lunch' || slot.mealType === 'dinner') {
+      const pr = proteinOf(o.recipeId);
+      if (pr) proteinDishes.set(pr, (proteinDishes.get(pr) ?? new Set()).add(o.recipeId));
+    }
+  }
+  for (const c of ctx.rules.ingredientWeeklyCaps) {
+    const n = capUses.get(c.ingredientId) ?? 0;
+    if (n > c.maxMealsPerWeek) violations.push(`${ctx.ingredients.get(c.ingredientId)?.name ?? c.ingredientId} in ${n} meals (house rule: ${c.maxMealsPerWeek})`);
+  }
+  const maxDishes = ctx.rules.proteinMaxDishesPerWeek;
+  if (maxDishes > 0) {
+    for (const [pr, set] of proteinDishes) {
+      if (set.size > maxDishes) violations.push(`${set.size} ${pr.slice('protein:'.length)} dishes (house rule: ${maxDishes})`);
+    }
+  }
+  if (complete && ctx.rules.easyNightPerWeek && !easyNight) variety += EASY_NIGHT_MISSING_CENTS;
+
   const favUses = new Map<string, number>();
   for (const slot of ctx.slots) {
     const o = a.get(slot.key);
@@ -529,7 +603,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   return {
     score, cashCents: cash, trueCostCents: trueCost, pantryUsedCents: pantryUsed, pantryValueUsedCents: pantryValue, creditCents: credit,
     wastePenaltyCents: waste, healthPenaltyCents: healthPen, varietyCents: variety, dayScores, violations,
-    warnings: [...new Set(warnings)], shopping, usedExpiring
+    warnings: [...new Set(warnings)], shopping, usedExpiring, vegSides
   };
 }
 
@@ -652,6 +726,7 @@ function describe(ctx: Ctx, a: Assignment, e: Evaluation): PlannedSlot[] {
     const takers = leftoverTakers.get(slot.key);
     if (takers?.length) parts.push(`makes ${takers.length} leftover lunch${takers.length > 1 ? 'es' : ''}`);
     parts.push(o.type === 'leftover' ? 'reheat' : `${r.activeMin} min`);
+    if (e.vegSides.has(slot.key)) parts.push('with a frozen-veg side');
     if (slot.daycare) parts.push('nut-free');
     out.push({ slot, option: o, recipeId: rid, servings: own, portions, explanation: parts.join(' · ') });
   }
