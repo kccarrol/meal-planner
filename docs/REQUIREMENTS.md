@@ -1,6 +1,6 @@
 # Meal Planner: Requirements Definition
 
-**Status:** Draft v2 (requirements phase, open questions answered)
+**Status:** Approved v2 (requirements complete)
 **Next phases:** Planning → Design → Implementation → Testing
 
 ## 1. Goal
@@ -116,7 +116,7 @@ Ingredient (canonical name, category/aisle, unit-conversion data, nutrition per 
 | Starter library | About 60 recipes: American comfort, Mexican/Tex-Mex, Asian-inspired, Italian/Mediterranean |
 | Stores | 2–3 stores, prices tracked per store |
 | Receipt review | A review screen is required before items are added |
-| Hosting | Local only: on-device app (**to confirm:** phone vs home computer) |
+| Hosting | Local only: installed on the phone as an app, data stays on the phone (confirmed) |
 
 ## 9. Proposed Technical Direction (to be finalized in design)
 - **App:** TypeScript + React (Vite), a **PWA installed on the phone**, with the camera used for barcodes. Works offline.
