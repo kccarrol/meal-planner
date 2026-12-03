@@ -1,8 +1,8 @@
 # Meal Planner: Project Plan
 
-**Status:** v2.10 (M3 inventory, onboarding and backup done; see §12 Changelog)
+**Status:** v2.11 (M4 recipes done; see §12 Changelog)
 **Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (v3.2) · Design: [DESIGN.md](DESIGN.md)
-**Next:** M0, M1, the planner spike ([SPIKE.md](SPIKE.md)) M2a and M2b (catalog and 60-recipe starter library: [CATALOG.md](CATALOG.md)) and M3 (setup wizard, pantry, backup) are done. Next: M4 (recipes)
+**Next:** M0, M1, the planner spike ([SPIKE.md](SPIKE.md)) M2a and M2b (catalog and 60-recipe starter library: [CATALOG.md](CATALOG.md)) M3 (setup wizard, pantry, backup) and M4 (recipes) are done. A demo build deploys to GitHub Pages on every push. Next: M5a (planner engine)
 
 ---
 
@@ -336,6 +336,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 Multiple accounts/sync, per-person allergies, live store prices, AI-generated recipes, personal calorie or diet goals, mid-week top-up shopping trips, ingredient substitution groups ("any frozen veg"). Substitution groups are the top candidate for v2, since they would make more use of the pantry. **Baby-food mode** (purées and mashes taken from family meals, honey and salt rules for under 1) is the next candidate, for when the baby starts solids.
 
 ## 12. Changelog
+- **v2.11 (M4 recipes):** Recipe list with search, meal type, and quick filters (favorites, 15/45 minutes, packable, nut-free, cuisine) kept in the address so Back returns to the same view; each row shows the food cost per serving. Recipe page: cost, allergen tags (household allergies in orange), "Not checked for nuts" when a line isn't in the food list, prep notes for each planned-for child's age, ingredients marked In pantry / Use soon / Running low, steps, per-serving nutrition, and a Favorite / It's fine / Don't plan this rating. Editor: ingredients typed one per line and checked against the food list as you type, with live calories, cost and allergens. Editing a starter recipe keeps its id (so ratings stay) and makes it the user's copy, which library updates skip; "Restore the original" undoes it. Only the user's own recipes can be deleted. Cost per serving leaves out have/low/out staples, which cost nothing per use (§4). "Mark as made" moves to M6, where it belongs to a planned meal.
 - **v2.10 (M3 inventory, onboarding, backup):** A 4-step setup (who's eating, allergies and foods to avoid, shopping, what you have) gets a new user to a usable pantry in about a minute. Pantry: food items with estimated use-by dates, manual add with autocomplete and unit conversion, edit and remove, have/low/out for staples and spices, and a weekly "still there?" check. Backup: save to a JSON file, restore with a confirmation that shows what's in it, refuse files that aren't backups, and a reminder after 7 days. The seed catalog and starter library load on first run and refresh on version bumps without touching the user's edits. Selected segmented-control options get an outline so they stand out in dark mode.
 - **v2.9 (M2b starter library):** 60 original mild recipes (12 breakfasts, 12 lunches, 26 dinners, 10 snacks), built and validated with the catalog. Running the spike planner on the real data showed the soft dinner-repeat penalty losing to grocery cost (the same two dinners all week from an empty pantry), so the weekly dinner limit is now a hard rule. New M5a issues in SPIKE.md.
 - **v2.8 (M2a catalog):** 295 ingredients built from USDA SR Legacy plus a curated list (`npm run catalog:build`, `catalog:check`); see CATALOG.md. Conservative allergen tags (granola, granola bars, chocolate chips, bagels, condensed tomato soup) and a name-based allergen check in validation.

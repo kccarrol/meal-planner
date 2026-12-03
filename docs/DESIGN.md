@@ -102,7 +102,7 @@ Drawn on the canvas (all clickable; nav and buttons work):
 | **Settings** | Household toggles; **Cheaper ↔ Healthier** slider (word + "$x extra a day"); routine; backup; disclaimer | Toggles, slider, Export | Edit sheets |
 
 **Screens specified but not yet drawn** (to draw before or during the milestone that builds them):
-- **Recipes list** (M4): search; filters for meal type, cuisine, packable, nut-free, ≤ 15/45 min, favorites; rating chips.
+- **Recipes list** (M4, built): search; meal-type control; a scrolling row of filter chips (favorites, 15/45 min, packable, nut-free, cuisine) with the active ones repeated under the count; rows show meal · hands-on time · calories, cost per serving on the right, and tags for Favorite / Not planned / Not checked for nuts / Yours.
 - **Import review** (M7): parsed lines, each with a matched ingredient or **"Unmatched: tap to map"**. While any line is unmatched, a banner says "Not checked for nuts: can't be used for daycare lunch".
 - **Pantry check mode** (M3): one item per card; Keep / Adjust / Gone; progress "4 of 6".
 - **Shopping-day card** on Today (M6): "It's shopping day: 1. Check the plan 2. Shop".

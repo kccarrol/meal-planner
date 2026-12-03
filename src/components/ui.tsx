@@ -1,5 +1,5 @@
 // Shared controls (DESIGN §2.4). Colors come from the theme tokens, so dark mode needs no variants.
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 
 type Variant = 'primary' | 'secondary' | 'quiet' | 'danger';
 const VARIANT: Record<Variant, string> = {
@@ -141,4 +141,28 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 
 export function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="m-0 mb-2 mt-5 text-xs font-bold uppercase tracking-[0.06em] text-muted">{children}</h2>;
+}
+
+export function TextArea({ label, hint, rows = 5, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; hint?: string }) {
+  const id = useId();
+  const hintId = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-[13px] font-semibold text-muted">{label}</label>
+      {hint && <span id={hintId} className="text-[12px] text-muted">{hint}</span>}
+      <textarea id={id} rows={rows} aria-describedby={hint ? hintId : undefined} {...p}
+        className="rounded-xl border border-control bg-surface px-3 py-2.5 text-[16px] leading-relaxed text-ink placeholder:text-muted" />
+    </div>
+  );
+}
+
+/** Small read-only label. green = yours/good, orange = needs attention, blue = information, plain = neutral fact. */
+export function Tag({ tone = 'plain', children }: { tone?: 'plain' | 'green' | 'orange' | 'blue'; children: ReactNode }) {
+  const tones = {
+    plain: 'border border-line bg-surface text-muted',
+    green: 'bg-green-tint text-green-ink',
+    orange: 'bg-orange-tint text-orange-ink',
+    blue: 'bg-blue-tint text-blue-ink'
+  };
+  return <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${tones[tone]}`}>{children}</span>;
 }
