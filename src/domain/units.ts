@@ -5,7 +5,7 @@ type Dim = 'mass' | 'volume' | 'count';
 interface UnitDef { dim: Dim; toBase: number }
 
 // US customary kitchen units.
-const UNITS: Record<string, UnitDef> = {
+export const UNITS: Record<string, UnitDef> = {
   g: { dim: 'mass', toBase: 1 },
   kg: { dim: 'mass', toBase: 1000 },
   oz: { dim: 'mass', toBase: 28.349523125 },

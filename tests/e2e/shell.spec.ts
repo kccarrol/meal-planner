@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { completeSetup } from './helpers';
+
+test.beforeEach(async ({ page }) => { await completeSetup(page, []); });
 
 test('bottom navigation reaches every main screen', async ({ page }) => {
   await page.goto('/');

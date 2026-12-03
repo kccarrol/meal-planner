@@ -2,10 +2,15 @@ import { Link } from 'react-router-dom';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { EmptyState } from '../components/EmptyState';
 import { SlidersIcon } from '../components/icons';
+import { Banner } from '../components/ui';
+import { backupDue } from '../data/backup';
+import { todayISO, useSettings } from '../data/hooks';
 
 const today = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date());
 
 export function TodayScreen() {
+  const settings = useSettings();
+  const due = settings ? backupDue(settings.lastBackupAt, true, todayISO(), settings.setupCompletedAt) : false;
   return (
     <>
       <ScreenHeader
@@ -17,6 +22,13 @@ export function TodayScreen() {
           </Link>
         }
       />
+      {due && (
+        <div className="mb-3">
+          <Banner tone="blue" title="Time for a backup" action={<Link to="/settings" className="font-semibold text-blue-ink">Back up</Link>}>
+            It’s been over a week. A backup keeps your pantry and recipes safe.
+          </Banner>
+        </div>
+      )}
       <EmptyState title="No plan yet">
         Once your pantry and recipes are set up, your first week's plan will show here with today's meals and what to use up soon.
       </EmptyState>

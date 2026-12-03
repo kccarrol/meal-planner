@@ -1,4 +1,6 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useSettings } from './data/hooks';
+import { SetupScreen } from './screens/SetupScreen';
 import { BottomNav } from './components/BottomNav';
 import { TodayScreen } from './screens/TodayScreen';
 import { PlanScreen } from './screens/PlanScreen';
@@ -8,10 +10,24 @@ import { RecipesScreen } from './screens/RecipesScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 
 export function App() {
+  const settings = useSettings();
+  const { pathname } = useLocation();
+  if (settings === undefined) return <div className="h-dvh bg-bg" aria-busy="true" />;
+  // First run: setup until settings exist.
+  if (settings === null) {
+    return (
+      <div className="mx-auto flex h-dvh max-w-[480px] flex-col bg-bg">
+        <main className="flex-1 overflow-y-auto px-5 pb-2 pt-5">
+          {pathname === '/setup' ? <SetupScreen /> : <Navigate to="/setup" replace />}
+        </main>
+      </div>
+    );
+  }
   return (
     <div className="mx-auto flex h-dvh max-w-[480px] flex-col bg-bg">
       <main className="flex-1 overflow-y-auto px-5 pb-6 pt-5">
         <Routes>
+          <Route path="/setup" element={<Navigate to="/pantry" replace />} />{/* lands here right after setup */}
           <Route path="/" element={<TodayScreen />} />
           <Route path="/plan" element={<PlanScreen />} />
           <Route path="/shop" element={<ShopScreen />} />

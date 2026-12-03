@@ -73,7 +73,7 @@ Dark theme rules: no pure black (it smears on OLED when scrolling); cards are li
 Radii: cards 14, buttons 10–12, chips 999, sheets 22 (top). Spacing on a 4 px grid; screen padding 20; gap between cards 10–16. Bottom nav 72 px plus the phone's bottom safe area (`env(safe-area-inset-bottom)`); primary buttons 48–52 px tall. One solid green block per screen at most (the summary card or the main button), so the eye knows where to go.
 
 ### 2.4 Components (built once in M0/M3)
-`ScreenHeader` · `SummaryCard` (cash · pantry used · health) · `MealCard` (slot, title, meta, tag, toddler note, outcome buttons) · `PlanSlotRow` (lock + swap) · `DayTabs` · `Chip` / `StatusChip` · `SegmentedControl` (have/low/out, batch size, stores) · `Switch` (48 × 28 track, `role="switch"`, used for every on/off setting instead of a checkbox) · `ChecklistRow` · `BottomSheet` · `BottomNav` · `Banner` (pantry check, backup reminder) · `EmptyState`.
+`ScreenHeader` · `SummaryCard` (cash · pantry used · health) · `MealCard` (slot, title, meta, tag, toddler note, outcome buttons) · `PlanSlotRow` (lock + swap) · `DayTabs` · `Chip` / `StatusChip` · `SegmentedControl` (have/low/out, batch size, stores; the selected option is a raised surface with a 1 px `control` outline so it reads in dark mode too) · `Switch` (48 × 28 track, `role="switch"`, used for every on/off setting instead of a checkbox) · `ChecklistRow` · `BottomSheet` · `BottomNav` · `Banner` (pantry check, backup reminder) · `EmptyState`.
 
 ## 3. Information architecture
 ```

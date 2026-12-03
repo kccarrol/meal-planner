@@ -149,6 +149,7 @@ export interface Settings {
   snackRecipesPerWeek: number;             // 2
   importHelperUrl?: string;
   lastBackupAt?: ISODate;
+  setupCompletedAt?: ISODate;              // first-run setup finished (the first backup reminder counts from here)
 }
 
 // ---------- Plans ----------
