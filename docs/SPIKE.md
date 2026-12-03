@@ -12,7 +12,7 @@ The PLAN §4 planner on hand-written data: 46 ingredients, 21 recipes (5 breakfa
 | Does the cost model give sensible plans? | **Yes.** Food that's about to go off is used first (spinach and ricotta on Saturday). Dinners are sized to make leftover lunches. Cheap staples win. Bigger packs are bought when the extra keeps (about $19 of credit a week). |
 | Are hard rules met? | **Yes**, on every seed tried: nut-free packable daycare lunches, the 45/15/15-minute caps, the 85–115% calorie band, the fruit/veg floor, leftovers within 4 days, and nothing bought that spoils before it's used. |
 | Under 5 seconds? | **Yes.** A full plan takes the 2-second budget (12–20k evaluations). A usable plan exists after the first restart (~0.3 s). |
-| Cash-tight week | Works: cash at the till fell from $87.36 to $73.28 on seed 1, with no carryover credit. |
+| Cash-tight week | Works: cash at the till fell from $83.72 to $74.94 on seed 1, with no carryover credit. |
 | Typical week | $80–$88 at the till, $71–$77 true cost, health "Great" (93–95). |
 
 Sample week (seed 2): [spike-sample-week.txt](design/spike-sample-week.txt).
