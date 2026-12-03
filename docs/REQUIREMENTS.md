@@ -58,7 +58,7 @@ The data model will be built so multi-user support can be added later.
 - **PLAN-2** **Cost-first scoring** using the **true-cost model** (see Priority order and PLAN §4.1). The plan shows both the **cash at the till** and the true cost.
 - **PLAN-3** **Expiration priority:** schedules soon-to-expire items earliest in the week.
 - **PLAN-4** **Leftover planning:** batch-cooks and reuses food later in the week (for example a roast becomes tacos, or dinner leftovers become lunch).
-- **PLAN-5** **Variety rules:** limits on repeats, for example the same dinner at most once a week and the same breakfast at most N times. These are settings.
+- **PLAN-5** **Variety rules:** soft limits on repeats, leaning toward repetition to save money: the same dinner up to 2×/week, breakfast up to 5×, daycare lunch up to 3×. These are settings.
 - **PLAN-6** **Health scoring:** a 0–100 daily score (macros, fruit/veg, sodium, added sugar, processing) for each person. It converts to dollars so the planner pays at most **$1.50/day** (adjustable) for better health.
 - **PLAN-6a** **Safety floors:** daily calories within 85–115% of an age-based reference for each person, and at least 2 fruit/veg servings per person per day.
 - **PLAN-7** **Swap / lock:** the user can replace any meal with a ranked list of alternatives, or lock meals and regenerate the rest.
@@ -74,8 +74,8 @@ The data model will be built so multi-user support can be added later.
 - **PLAN-17** Each meal shows a short explanation (what it uses, cost per serving, health score).
 - **PLAN-18** **Weeknight dinners (Mon–Fri) take ≤ 45 minutes of hands-on time.** Weekend batch cooking is encouraged.
 - **PLAN-19** **Young-child rules (under 4):** choking-hazard foods are excluded or come with prep notes (e.g. quarter grapes); sodium limit 1,200 mg/day for ages 1–3; about 2 cups of milk a day planned for the toddler and counted in their nutrition; spicy dishes note setting aside the toddler's portion before adding heat. "Nut-free" means no peanuts and no tree nuts.
-- **PLAN-20** **Per-adult calorie reference**, with +400 kcal/day for a breastfeeding adult.
-- **PLAN-21** **Quick-slot caps:** weekday breakfast ≤ 10 active minutes; daycare-lunch prep ≤ 10 minutes unless it's leftovers.
+- **PLAN-20** **Per-adult calorie reference**, with +400 kcal/day for a breastfeeding adult. Current: both adults ~2,400; one breastfeeding (→ 2,800).
+- **PLAN-21** **Quick-slot caps:** weekday breakfast ≤ 15 active minutes; daycare-lunch prep ≤ 15 minutes unless it's leftovers.
 - **PLAN-22** **One-off schedule overrides** for a given week (daycare closed, sick day); only the affected meals are re-planned.
 - **PLAN-23** **End-of-week reconciliation:** meals not yet marked are confirmed before the next plan, so inventory stays accurate.
 
@@ -99,7 +99,7 @@ The data model will be built so multi-user support can be added later.
 - **PREF-2** Dietary restrictions and allergies (hard exclusions; household-wide in v1).
 - **PREF-3** Excluded or disliked ingredients.
 - **PREF-4** Variety rules and how far ahead to treat items as "expiring soon".
-- **PREF-5** Health weight ($/day), safety floors, pantry carryover factor (default 0.8), and active-time caps (weeknight dinner 45, weekday breakfast 10, daycare lunch 10).
+- **PREF-5** Health weight ($/day), safety floors, pantry carryover factor (default 0.8), and active-time caps (weeknight dinner 45, weekday breakfast 15, daycare lunch 15).
 - **PREF-6** **Onboarding wizard:** household, allergies, stores, shopping day, and a quick tap-to-select pantry checklist; a new user gets to a first plan in about 5 minutes.
 
 ## 4. Non-Functional Requirements
