@@ -1,6 +1,6 @@
 # Meal Planner: Design
 
-**Status:** v1 (design phase)
+**Status:** v1 (approved)
 **Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) v3.2 · [PLAN.md](PLAN.md) v2.4
 **Clickable mockups:** "Meal Planner – Screen Designs" canvas on claude.ai (private to the owner): https://claude.ai/artifact/KZQVUp25aFsuLjf89AoLtg
 **Companion files:** [`design/schema.ts`](design/schema.ts) (data schema, type-checked) · [`design/worked-examples.mjs`](design/worked-examples.mjs) (cost/health math, runnable)
@@ -124,8 +124,8 @@ The full schema is in [`design/schema.ts`](design/schema.ts) (passes `tsc --stri
 ## 8. Decisions and open questions
 | Item | Status |
 |---|---|
-| Visual system (§2) | Proposed: your review |
-| Bottom-nav IA with Settings in the header (§3) | Proposed |
+| Visual system (§2) and mockups | **Approved** |
+| Bottom-nav IA with Settings in the header (§3) | **Approved** |
 | Final cost model with no double count (§5) | **Fix applied**; PLAN updated to v2.4 |
-| Cash-tight-week toggle on the Plan screen | **To ask**: is family-pack buying (higher cash today, lower true cost) OK by default? |
+| Bulk buys | **Save long-term by default** (carryover 0.8); a **Cash-tight week** switch on the Plan screen sets carryover to 0 for that plan only |
 | Remaining screens (§4 list) | Drawn just before their milestone |

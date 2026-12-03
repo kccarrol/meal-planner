@@ -77,6 +77,7 @@ The data model will be built so multi-user support can be added later.
 - **PLAN-20** **Per-adult calorie reference**, with +400 kcal/day for a breastfeeding adult. Current: both adults ~2,400; one breastfeeding (→ 2,800).
 - **PLAN-21** **Quick-slot caps:** weekday breakfast ≤ 15 active minutes; daycare-lunch prep ≤ 15 minutes unless it's leftovers.
 - **PLAN-22** **One-off schedule overrides** for a given week (daycare closed, sick day); only the affected meals are re-planned.
+- **PLAN-24** **Cash-tight week:** a per-plan switch that minimizes cash at the till only (ignores long-term savings from bigger packs or pantry value). Off by default.
 - **PLAN-23** **End-of-week reconciliation:** meals not yet marked are confirmed before the next plan, so inventory stays accurate.
 
 ### 3.4 Prices
