@@ -14,6 +14,7 @@ test('house rules start on and stay changed after a reload', async ({ page }) =>
   const smoothie = page.getByRole('switch', { name: 'Daily smoothie' });
   await expect(smoothie).toHaveAttribute('aria-checked', 'false');
   await smoothie.click();
+  await expect(smoothie).toHaveAttribute('aria-checked', 'true');
   const freeze = page.getByRole('switch', { name: 'Freeze cooked meals' });
   await expect(freeze).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByText('Cooked food stays in the fridge and is eaten that week.')).toBeVisible();
