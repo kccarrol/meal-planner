@@ -14,9 +14,13 @@
   --color-surface: #FFFFFF;
   --color-line: #E2E4DE;
   --color-line-soft: #EEF0EB;
+  --color-control: #858C84;
   --color-green: #1E6B45;
   --color-green-ink: #14502F;
   --color-green-tint: #E6F2EA;
+  --color-green-wash: #F1F7F3;
+  --color-green-text: #1E6B45; /* green words, links, active tab */
+  --color-on-green-muted: #D5EBDD;
   --color-orange: #A3480B;
   --color-orange-ink: #8A3D0A;
   --color-orange-tint: #FCEBDD;
@@ -24,6 +28,34 @@
   --color-blue-tint: #E5EEF7;
   --font-sans: "Inter", system-ui, sans-serif;
   --font-display: "Space Grotesk", "Inter", sans-serif;
+}
+
+/* Dark theme: docs/DESIGN.md §2.1a. Same token names, so components need no dark: variants. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink: #ECEEE9;
+    --color-muted: #A9B0A9;
+    --color-bg: #121513;
+    --color-surface: #1B1F1C;
+    --color-line: #343A35;
+    --color-line-soft: #2A2F2B;
+    --color-control: #6B736C;
+    --color-green: #237A4F;
+    --color-green-ink: #8FDCAE;
+    --color-green-tint: #16301F;
+    --color-green-wash: #16251C;
+    --color-green-text: #8FDCAE;
+    --color-orange-ink: #F4B183;
+    --color-orange-tint: #3A2414;
+    --color-blue-ink: #A9C8EA;
+    --color-blue-tint: #172636;
+    color-scheme: dark;
+  }
+  :focus-visible { outline-color: var(--color-green-ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
 html, body, #root { height: 100%; }

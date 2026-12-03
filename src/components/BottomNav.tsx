@@ -18,7 +18,7 @@ export function BottomNav() {
           to={to}
           end={end}
           className={({ isActive }) =>
-            `flex h-[72px] flex-col items-center justify-center gap-1 text-[11px] no-underline ${isActive ? 'font-bold text-green' : 'font-medium text-muted'}`
+            `flex h-[72px] flex-col items-center justify-center gap-1 text-[11px] no-underline ${isActive ? 'font-bold text-green-text' : 'font-medium text-muted'}`
           }
         >
           <Icon />

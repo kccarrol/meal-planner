@@ -1,6 +1,6 @@
 # Meal Planner: Design
 
-**Status:** v1.1 (simplicity review applied)
+**Status:** v1.2 (color, theme and display review applied)
 **Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) v3.2 · [PLAN.md](PLAN.md) v2.4
 **Clickable mockups:** "Meal Planner – Screen Designs" canvas on claude.ai (private to the owner): https://claude.ai/artifact/KZQVUp25aFsuLjf89AoLtg
 **Companion files:** [`src/data/schema.ts`](../src/data/schema.ts) (data schema, type-checked) · [`design/worked-examples.mjs`](design/worked-examples.mjs) (cost/health math, runnable)
@@ -33,14 +33,36 @@
 | `muted` | #59615B | Secondary text, labels | 6.4:1 on white, 5.9:1 on `bg` |
 | `bg` | #F6F6F2 | App background | |
 | `surface` | #FFFFFF | Cards, sheets, nav | |
-| `line` | #E2E4DE | Borders, dividers | |
-| `green` | #1E6B45 | Brand, primary buttons, money, selected | White on green 6.5:1 |
+| `line` / `line-soft` | #E2E4DE / #EEF0EB | Card borders, dividers (decorative only) | |
+| `control` | #858C84 | Outlines of things you tap: empty check circles, switch tracks when off, inputs, dashed "add" buttons | 3.4:1 on white, 3.2:1 on `bg` (non-text ≥ 3:1) |
+| `green` | #1E6B45 | Brand, primary buttons, money, selected, switch on | White on green 6.5:1 |
+| `on-green-muted` | #D5EBDD | Secondary text on the green summary card | 5.2:1 on `green` |
+| `green-wash` | #F1F7F3 | Background of the selected option in a list (with a 2 px `green` border) | |
 | `green-ink` / `green-tint` | #14502F / #E6F2EA | "Nut-free", "From pantry", success | 8.2:1 |
-| `orange-ink` / `orange-tint` | #8A3D0A / #FCEBDD | Expiring soon, toddler prep notes, "not bought" | 6.6:1 |
+| `orange-ink` / `orange-tint` | #8A3D0A / #FCEBDD | Needs attention: use soon, costs more, not bought, didn't make it | 6.6:1 |
 | `orange` | #A3480B | Solid warning state (e.g. "Low") | White on orange 6.0:1 |
-| `blue-ink` / `blue-tint` | #1F4A73 / #E5EEF7 | Leftovers, batch cooking, "on list" | 7.8:1 |
+| `blue-ink` / `blue-tint` | #1F4A73 / #E5EEF7 | Information and tips: toddler notes, leftovers, "on list", price estimates | 7.8:1 |
 
 Status colors always pair with a text label (never color alone). Orange and blue are used instead of red and green so they can be told apart with color blindness.
+
+**One meaning per color.** Green = yours, saved, done, or the main action. Orange = needs attention soon. Blue = good to know, no action needed. Grey chips = plain facts (time, allergens, spice level). A tip must never be orange, or real warnings stop standing out.
+
+### 2.1a Dark theme (follows the phone's setting)
+Same roles, values tuned for a dark screen. Text pairs ≥ 4.5:1; control outlines ≥ 3:1. See the "Today – dark theme" artboard.
+
+| Token | Dark hex | Contrast |
+|---|---|---|
+| `bg` / `surface` / `line` / `line-soft` | #121513 / #1B1F1C / #343A35 / #2A2F2B | |
+| `ink` / `muted` | #ECEEE9 / #A9B0A9 | 14.3:1 / 7.5:1 on `surface` |
+| `control` | #6B736C | 3.4:1 on `surface` |
+| `green` (fills, buttons) | #237A4F | White on it 5.3:1; 3.2:1 against `surface` |
+| `green-text` (green words, links, active tab) / `green-tint` | #8FDCAE / #16301F | 10.3:1 on `surface`, 8.8:1 on tint |
+| `orange-ink` / `orange-tint` | #F4B183 / #3A2414 | 8.0:1 |
+| `blue-ink` / `blue-tint` | #A9C8EA / #172636 | 8.9:1 |
+
+In code, green words use the `green-text` token (#1E6B45 light, #8FDCAE dark) and green fills use `green`, so one class works in both themes.
+
+Dark theme rules: no pure black (it smears on OLED when scrolling); cards are lighter than the background instead of using shadows; the green summary card stays green.
 
 ### 2.2 Type
 - **Headings:** Space Grotesk 600–700: screen title 30 px, section 18 px, numbers 20–24 px.
@@ -48,10 +70,10 @@ Status colors always pair with a text label (never color alone). Orange and blue
 - Both from Google Fonts; bundled into the app for offline use (no runtime font fetch).
 
 ### 2.3 Shape and spacing
-Radii: cards 14, buttons 10–12, chips 999, sheets 22 (top). Spacing on a 4 px grid; screen padding 20; gap between cards 10–16. Bottom nav 72 px; primary buttons 48–52 px tall.
+Radii: cards 14, buttons 10–12, chips 999, sheets 22 (top). Spacing on a 4 px grid; screen padding 20; gap between cards 10–16. Bottom nav 72 px plus the phone's bottom safe area (`env(safe-area-inset-bottom)`); primary buttons 48–52 px tall. One solid green block per screen at most (the summary card or the main button), so the eye knows where to go.
 
 ### 2.4 Components (built once in M0/M3)
-`ScreenHeader` · `SummaryCard` (cash · pantry used · health) · `MealCard` (slot, title, meta, tag, toddler note, outcome buttons) · `PlanSlotRow` (lock + swap) · `DayTabs` · `Chip` / `StatusChip` · `SegmentedControl` (have/low/out, batch size, stores) · `ChecklistRow` · `BottomSheet` · `BottomNav` · `Banner` (pantry check, backup reminder) · `EmptyState`.
+`ScreenHeader` · `SummaryCard` (cash · pantry used · health) · `MealCard` (slot, title, meta, tag, toddler note, outcome buttons) · `PlanSlotRow` (lock + swap) · `DayTabs` · `Chip` / `StatusChip` · `SegmentedControl` (have/low/out, batch size, stores) · `Switch` (48 × 28 track, `role="switch"`, used for every on/off setting instead of a checkbox) · `ChecklistRow` · `BottomSheet` · `BottomNav` · `Banner` (pantry check, backup reminder) · `EmptyState`.
 
 ## 3. Information architecture
 ```
@@ -129,6 +151,8 @@ The full schema is in [`src/data/schema.ts`](../src/data/schema.ts) (passes `tsc
 - Real `<button>`, `<a>`, `<input>` + `<label>`. Day tabs use `role="tab"`; have/low/out and batch size use `role="radio"`; the swap sheet uses `role="dialog"`.
 - Icon-only buttons have `aria-label` (Mark as made / More options / Settings / Add item).
 - Touch targets ≥ 44 px. Text ≥ 11 px, and only for labels.
+- Outlines of controls use `control` (≥ 3:1). Keyboard focus shows a 3 px `green` ring with a 2 px gap (`green-ink` in dark theme).
+- Respect "reduce motion": no slide-in animations when it is on.
 - Copy: plain words, dollar amounts with cents, days as "Wed" rather than dates where possible; no jargon such as "drawdown" in the UI ("pantry used" instead).
 - Disclaimer in Settings and the first-run summary: general guidance, not medical advice; check product labels.
 
@@ -139,4 +163,5 @@ The full schema is in [`src/data/schema.ts`](../src/data/schema.ts) (passes `tsc
 | Bottom-nav IA with Settings in the header (§3) | **Approved** |
 | Final cost model with no double count (§5) | **Fix applied**; PLAN updated to v2.4 |
 | Bulk buys | **Save long-term by default** (carryover 0.8); a **Cash-tight week** switch on the Plan screen sets carryover to 0 for that plan only |
+| Color review (v1.2): one meaning per color, `control` token, switches, dark theme | **Applied** to tokens, mockups and `src/styles.css` |
 | Remaining screens (§4 list) | Drawn just before their milestone |
