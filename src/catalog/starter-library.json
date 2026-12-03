@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "recipes": [
   {
    "id": "overnightOats",
@@ -27,7 +27,7 @@
    ],
    "source": "starter",
    "starterId": "overnightOats",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "cheesyEggs",
@@ -55,7 +55,7 @@
    "toddlerPrepNote": "Cut toast into strips; separate clementine segments and halve them.",
    "source": "starter",
    "starterId": "cheesyEggs",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "bananaPancakes",
@@ -84,7 +84,7 @@
    ],
    "source": "starter",
    "starterId": "bananaPancakes",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "berryParfait",
@@ -112,7 +112,7 @@
    "toddlerPrepNote": "Squash the berries; no honey for babies under 1.",
    "source": "starter",
    "starterId": "berryParfait",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "breakfastBurritos",
@@ -142,7 +142,7 @@
    "toddlerPrepNote": "Cut into small pieces; skip the salsa if it is too tangy.",
    "source": "starter",
    "starterId": "breakfastBurritos",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "pbBananaToast",
@@ -170,7 +170,7 @@
    "toddlerPrepNote": "Spread the peanut butter very thinly; cut into strips. Not for daycare (nut-free).",
    "source": "starter",
    "starterId": "pbBananaToast",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "appleOatmeal",
@@ -198,7 +198,7 @@
    "toddlerPrepNote": "Let it cool; chop the raisins.",
    "source": "starter",
    "starterId": "appleOatmeal",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "breakfastTacos",
@@ -227,7 +227,7 @@
    "toddlerPrepNote": "Serve the fillings separately with torn tortilla.",
    "source": "starter",
    "starterId": "breakfastTacos",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "riceCongee",
@@ -256,7 +256,7 @@
    "toddlerPrepNote": "Chop the egg; skip the green onion.",
    "source": "starter",
    "starterId": "riceCongee",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "eggMuffins",
@@ -286,7 +286,7 @@
    ],
    "source": "starter",
    "starterId": "eggMuffins",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "berrySmoothie",
@@ -313,7 +313,7 @@
    "toddlerPrepNote": "Serve in an open cup or with a straw.",
    "source": "starter",
    "starterId": "berrySmoothie",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "muffinSandwich",
@@ -341,7 +341,7 @@
    "toddlerPrepNote": "Cook the yolk through; cut into quarters.",
    "source": "starter",
    "starterId": "muffinSandwich",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "hummusPinwheels",
@@ -368,7 +368,7 @@
    ],
    "source": "starter",
    "starterId": "hummusPinwheels",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "turkeyRollups",
@@ -395,7 +395,7 @@
    "toddlerPrepNote": "Cut into small rounds; thin apple slices.",
    "source": "starter",
    "starterId": "turkeyRollups",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "pastaSalad",
@@ -424,7 +424,7 @@
    "toddlerPrepNote": "Quarter the tomatoes lengthwise.",
    "source": "starter",
    "starterId": "pastaSalad",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "beanBurritos",
@@ -452,7 +452,7 @@
    ],
    "source": "starter",
    "starterId": "beanBurritos",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "sunButterSandwich",
@@ -479,7 +479,7 @@
    "toddlerPrepNote": "Spread thinly; cut strawberries small. Nut-free for daycare.",
    "source": "starter",
    "starterId": "sunButterSandwich",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "tunaCrackers",
@@ -507,7 +507,7 @@
    "toddlerPrepNote": "Light tuna, at most twice a week for little ones.",
    "source": "starter",
    "starterId": "tunaCrackers",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "riceBalls",
@@ -536,7 +536,7 @@
    "toddlerPrepNote": "Make small, flattened balls.",
    "source": "starter",
    "starterId": "riceBalls",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "quesadillas",
@@ -564,7 +564,7 @@
    ],
    "source": "starter",
    "starterId": "quesadillas",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "chickpeaPitas",
@@ -592,7 +592,7 @@
    "toddlerPrepNote": "Mash the chickpeas well; quarter the tomatoes.",
    "source": "starter",
    "starterId": "chickpeaPitas",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "eggSalad",
@@ -620,7 +620,7 @@
    "toddlerPrepNote": "Steam the carrots soft or cut into thin sticks.",
    "source": "starter",
    "starterId": "eggSalad",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "pitaPizzas",
@@ -647,7 +647,7 @@
    ],
    "source": "starter",
    "starterId": "pitaPizzas",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "minestrone",
@@ -678,7 +678,7 @@
    ],
    "source": "starter",
    "starterId": "minestrone",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "sheetPanChicken",
@@ -708,7 +708,7 @@
    "toddlerPrepNote": "Shred the chicken; cut the carrots small and soft.",
    "source": "starter",
    "starterId": "sheetPanChicken",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "turkeyChili",
@@ -737,7 +737,7 @@
    "toddlerPrepNote": "Mash some of the beans.",
    "source": "starter",
    "starterId": "turkeyChili",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "meatloaf",
@@ -767,7 +767,7 @@
    ],
    "source": "starter",
    "starterId": "meatloaf",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "macCheeseBroccoli",
@@ -796,7 +796,7 @@
    "toddlerPrepNote": "Chop the broccoli small.",
    "source": "starter",
    "starterId": "macCheeseBroccoli",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "chickenNoodleSoup",
@@ -827,7 +827,7 @@
    "toddlerPrepNote": "Cut the noodles and vegetables small; cool well.",
    "source": "starter",
    "starterId": "chickenNoodleSoup",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "potRoast",
@@ -858,7 +858,7 @@
    "toddlerPrepNote": "Shred the beef finely.",
    "source": "starter",
    "starterId": "potRoast",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "crispyFish",
@@ -887,7 +887,7 @@
    "toddlerPrepNote": "Flake and check for bones.",
    "source": "starter",
    "starterId": "crispyFish",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "sweetPotatoTacos",
@@ -916,7 +916,7 @@
    "toddlerPrepNote": "Serve as a deconstructed plate with soft tortilla pieces.",
    "source": "starter",
    "starterId": "sweetPotatoTacos",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "burritoBowls",
@@ -946,7 +946,7 @@
    "toddlerPrepNote": "Shred the chicken; serve salsa on the side.",
    "source": "starter",
    "starterId": "burritoBowls",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "enchiladaBake",
@@ -975,7 +975,7 @@
    ],
    "source": "starter",
    "starterId": "enchiladaBake",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "turkeyRiceSkillet",
@@ -1004,7 +1004,7 @@
    ],
    "source": "starter",
    "starterId": "turkeyRiceSkillet",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "tortillaSoup",
@@ -1036,7 +1036,7 @@
    "toddlerPrepNote": "Use soft tortilla pieces instead of crisp strips.",
    "source": "starter",
    "starterId": "tortillaSoup",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "friedRice",
@@ -1065,7 +1065,7 @@
    ],
    "source": "starter",
    "starterId": "friedRice",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "chickenStirFry",
@@ -1095,7 +1095,7 @@
    "toddlerPrepNote": "Chop the chicken small; cook the broccoli soft.",
    "source": "starter",
    "starterId": "chickenStirFry",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "teriyakiSalmon",
@@ -1124,7 +1124,7 @@
    "toddlerPrepNote": "Flake and check for bones.",
    "source": "starter",
    "starterId": "teriyakiSalmon",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "coconutCurry",
@@ -1153,7 +1153,7 @@
    ],
    "source": "starter",
    "starterId": "coconutCurry",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "lentilDal",
@@ -1183,7 +1183,7 @@
    ],
    "source": "starter",
    "starterId": "lentilDal",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "loMein",
@@ -1213,7 +1213,7 @@
    "toddlerPrepNote": "Cut the noodles short.",
    "source": "starter",
    "starterId": "loMein",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "tofuStirFry",
@@ -1243,7 +1243,7 @@
    "toddlerPrepNote": "Cut the tofu into small cubes.",
    "source": "starter",
    "starterId": "tofuStirFry",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "turkeyBolognese",
@@ -1272,7 +1272,7 @@
    "toddlerPrepNote": "Cut the spaghetti short.",
    "source": "starter",
    "starterId": "turkeyBolognese",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "spinachLasagna",
@@ -1303,7 +1303,7 @@
    ],
    "source": "starter",
    "starterId": "spinachLasagna",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "lemonChickenOrzo",
@@ -1333,7 +1333,7 @@
    ],
    "source": "starter",
    "starterId": "lemonChickenOrzo",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "sausageBeanSoup",
@@ -1364,7 +1364,7 @@
    "toddlerPrepNote": "Chop the kale and sausage finely.",
    "source": "starter",
    "starterId": "sausageBeanSoup",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "greekSheetPan",
@@ -1392,7 +1392,7 @@
    ],
    "source": "starter",
    "starterId": "greekSheetPan",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "shakshuka",
@@ -1423,7 +1423,7 @@
    "toddlerPrepNote": "Cook the toddler's egg until the yolk is firm.",
    "source": "starter",
    "starterId": "shakshuka",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "sheetPanPizza",
@@ -1452,7 +1452,7 @@
    ],
    "source": "starter",
    "starterId": "sheetPanPizza",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "appleCheddar",
@@ -1477,7 +1477,7 @@
    ],
    "source": "starter",
    "starterId": "appleCheddar",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "veggiesHummus",
@@ -1503,7 +1503,7 @@
    ],
    "source": "starter",
    "starterId": "veggiesHummus",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "yogurtBlueberries",
@@ -1529,7 +1529,7 @@
    "toddlerPrepNote": "Halve the blueberries.",
    "source": "starter",
    "starterId": "yogurtBlueberries",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "bananaSunButter",
@@ -1554,7 +1554,7 @@
    ],
    "source": "starter",
    "starterId": "bananaSunButter",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "cheeseCrackersGrapes",
@@ -1580,7 +1580,7 @@
    "toddlerPrepNote": "Quarter the grapes lengthwise.",
    "source": "starter",
    "starterId": "cheeseCrackersGrapes",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "oatBites",
@@ -1608,7 +1608,7 @@
    "toddlerPrepNote": "Flatten into discs for little ones.",
    "source": "starter",
    "starterId": "oatBites",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "bananaMuffins",
@@ -1638,7 +1638,7 @@
    ],
    "source": "starter",
    "starterId": "bananaMuffins",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "saltedEdamame",
@@ -1664,7 +1664,7 @@
    "toddlerPrepNote": "Mash or halve for under-4s.",
    "source": "starter",
    "starterId": "saltedEdamame",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "beanDip",
@@ -1691,7 +1691,7 @@
    "toddlerPrepNote": "Use soft tortilla pieces instead of chips.",
    "source": "starter",
    "starterId": "beanDip",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "cottagePeaches",
@@ -1716,7 +1716,7 @@
    ],
    "source": "starter",
    "starterId": "cottagePeaches",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "berryBananaSmoothie",
@@ -1729,8 +1729,8 @@
    "activeMin": 5,
    "totalMin": 5,
    "steps": [
-    "Prep day: bag the berries and sliced bananas into 4 freezer packs.",
-    "Each morning: blend one pack with 1/4 cup yogurt and 1/2 cup milk until smooth."
+    "Prep day: divide the berries and sliced bananas into freezer bags, one bag per serving. The plan says how many servings each morning needs.",
+    "Each morning: blend that day’s bags with 1/4 cup yogurt and 1/2 cup milk per bag until smooth."
    ],
    "packable": false,
    "freezable": false,
@@ -1744,7 +1744,7 @@
    "toddlerPrepNote": "A small portion in an open cup or with a straw.",
    "source": "starter",
    "starterId": "berryBananaSmoothie",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "bananaOatSmoothie",
@@ -1757,8 +1757,8 @@
    "activeMin": 5,
    "totalMin": 5,
    "steps": [
-    "Prep day: bag the sliced bananas, oats and cinnamon into 4 freezer packs.",
-    "Each morning: blend one pack with 1/4 cup yogurt and 1/2 cup milk until smooth."
+    "Prep day: divide the sliced bananas, oats and cinnamon into freezer bags, one bag per serving. The plan says how many servings each morning needs.",
+    "Each morning: blend that day’s bags with 1/4 cup yogurt and 1/2 cup milk per bag until smooth."
    ],
    "packable": false,
    "freezable": false,
@@ -1772,7 +1772,7 @@
    "toddlerPrepNote": "A small portion in an open cup or with a straw.",
    "source": "starter",
    "starterId": "bananaOatSmoothie",
-   "starterVersion": 2
+   "starterVersion": 3
   },
   {
    "id": "mangoSpinachSmoothie",
@@ -1785,8 +1785,8 @@
    "activeMin": 5,
    "totalMin": 5,
    "steps": [
-    "Prep day: bag the mango, spinach and sliced banana into 4 freezer packs.",
-    "Each morning: blend one pack with 1/4 cup yogurt and 1/2 cup milk until smooth."
+    "Prep day: divide the mango, spinach and sliced banana into freezer bags, one bag per serving. The plan says how many servings each morning needs.",
+    "Each morning: blend that day’s bags with 1/4 cup yogurt and 1/2 cup milk per bag until smooth."
    ],
    "packable": false,
    "freezable": false,
@@ -1800,7 +1800,7 @@
    "toddlerPrepNote": "A small portion in an open cup or with a straw.",
    "source": "starter",
    "starterId": "mangoSpinachSmoothie",
-   "starterVersion": 2
+   "starterVersion": 3
   }
  ],
  "recipeIngredients": [

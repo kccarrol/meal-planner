@@ -71,3 +71,15 @@ describe('daily smoothie', () => {
     }
   });
 });
+
+describe('smoothie recipe steps', () => {
+  // The planner sizes the smoothie for the household (about 2½ servings a morning for this family), so the steps
+  // must work per serving rather than name a fixed number of packs.
+  it('are written per serving', () => {
+    for (const r of library.recipes.filter((x) => x.tags.includes('smoothie'))) {
+      const text = r.steps.join(' ');
+      expect(text, r.id).toMatch(/one bag per serving/);
+      expect(text, r.id).not.toMatch(/\d+ freezer packs|one pack/);
+    }
+  });
+});
