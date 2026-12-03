@@ -127,7 +127,7 @@ The full schema is in [`src/data/schema.ts`](../src/data/schema.ts) (passes `tsc
 
 ## 7. Accessibility and content rules
 - Real `<button>`, `<a>`, `<input>` + `<label>`. Day tabs use `role="tab"`; have/low/out and batch size use `role="radio"`; the swap sheet uses `role="dialog"`.
-- Icon-only buttons have `aria-label` (Lock this meal / Swap this meal / Add item).
+- Icon-only buttons have `aria-label` (Mark as made / More options / Settings / Add item).
 - Touch targets ≥ 44 px. Text ≥ 11 px, and only for labels.
 - Copy: plain words, dollar amounts with cents, days as "Wed" rather than dates where possible; no jargon such as "drawdown" in the UI ("pantry used" instead).
 - Disclaimer in Settings and the first-run summary: general guidance, not medical advice; check product labels.

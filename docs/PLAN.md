@@ -57,7 +57,7 @@
 | Recipe import helper | User's own Cloudflare Worker (free tier), can be turned off | Gets around the browser's cross-site block for URL import only |
 | Nutrition source | Bundled subset of **USDA FoodData Central** (public domain), built by a script | Works offline; no API key at runtime |
 | Money | Integer cents | Avoids floating-point rounding errors |
-| Randomness | Seeded PRNG | Repeatable planner tests; "Regenerate" just uses a new seed |
+| Randomness | Seeded PRNG | Repeatable planner tests; "Shuffle the rest" just uses a new seed |
 | Testing | Vitest, fast-check, Playwright (**Chromium + WebKit**, phone viewport) | WebKit stands in for iPhone Safari |
 
 ## 3. Data Model
