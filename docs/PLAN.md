@@ -1,6 +1,6 @@
 # Meal Planner: Project Plan
 
-**Status:** Draft v1 (planning phase)
+**Status:** Approved v1 (planning complete)
 **Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (approved v2)
 **Next:** Design phase (screen mockups, detailed data schema, planner scoring examples)
 
@@ -104,7 +104,15 @@ score(plan) =  purchaseCost(plan)                 ← dominant; dollars of new s
 - Share of ultra-processed ingredients (NOVA level 4).
 - Vegetable/fruit servings below target.
 
-### 4.4 Swap and regenerate
+### 4.4 Lunch groups
+On weekdays the household splits at lunch, so the planner fills **two lunch slots**:
+- **Kids (2 servings, Mon–Fri):** packed school lunch: `packable && nutFree`, no reheating.
+- **Adults (2 servings, Mon–Fri):** at home: any lunch recipe. This is the **main use for dinner leftovers** (cheapest option).
+- **Weekends:** one shared home lunch for all 4.
+
+The schedule is set per person group and per day in Settings; the above is the default.
+
+### 4.5 Swap and regenerate
 - **Swap:** lists the top 5 alternatives for a slot, each showing how much it changes the week's cost and health.
 - **Lock + regenerate:** locked meals are fixed; the planner re-runs everything else.
 
@@ -139,10 +147,10 @@ score(plan) =  purchaseCost(plan)                 ← dominant; dollars of new s
 | **M4** | Recipes | Browse, filter, detail, create/edit, ratings | User recipe saved and its nutrition calculated |
 | **M5** | Planner v1 | Engine (filter, greedy, leftovers, local improvement), plan screen, swap/lock | Generates a week in under 5 s; its cost is lower than an inventory-ignoring baseline in tests |
 | **M6** | Shopping + cooking | Shopping list (missing only, packages, store split, aisle groups); check-off → inventory; cooked → deduct + leftovers | Full loop works: plan → shop → cook → inventory updated |
-| — | **MVP checkpoint** | M0–M6 | Usable for a real week |
-| **M7** | Barcode scanning | Camera scan, product cache, Open Food Facts lookup | Scanning a common product adds the correct item |
-| **M8** | Receipt import | OCR, line matching, review screen, price updates | A sample receipt is ≥80% matched; corrections teach aliases |
-| **M9** | URL import | Fetch helper + JSON-LD parser + review | Imports from major recipe sites |
+| **M7** | Recipe URL import | Fetch helper + JSON-LD parser + ingredient-line parsing/matching + review screen | Imports from major recipe sites; unmatched ingredients can be mapped on the review screen |
+| — | **MVP checkpoint** | M0–M7 | Usable for a real week, with web recipes |
+| **M8** | Barcode scanning | Camera scan, product cache, Open Food Facts lookup | Scanning a common product adds the correct item |
+| **M9** | Receipt import | OCR, line matching, review screen, price updates | A sample receipt is ≥80% matched; corrections teach aliases |
 | **M10** | Polish | Preference learning, backup/restore, storage-persistence prompts, accessibility | End-to-end suite green on mobile viewport |
 
 ## 8. Testing Strategy
@@ -164,7 +172,9 @@ score(plan) =  purchaseCost(plan)                 ← dominant; dollars of new s
 | Barcode lookup needs the network | Scanning fails offline | Local product cache; manual fallback; lookups queued until back online |
 | Tesseract language data is large (~10 MB) | Slow first use | Download on first receipt import, then cache |
 
-## 10. Decisions for You (before design)
-1. **Health weight default:** is about $1.50/day the right "extra I'd pay for healthier" amount? It can be changed in settings later.
-2. **MVP scope:** OK to ship M0–M6 first (manual entry only), then add barcode, receipt and URL import?
-3. **Default lunch schedule:** which days are packed/school vs home (e.g. Mon–Fri: kids = school, adults = packed; weekends = home)?
+## 10. Decisions (resolved)
+| Decision | Answer |
+|---|---|
+| Health weight default | **$1.50/day** extra allowed for a healthier plan (adjustable) |
+| MVP scope | M0–M7: manual entry **plus recipe URL import**. Barcode (M8) and receipt import (M9) come after the MVP |
+| Default lunch schedule | Mon–Fri: kids = packed school lunch (nut-free, no reheat), adults = at home. Weekends: everyone at home |
