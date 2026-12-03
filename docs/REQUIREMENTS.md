@@ -1,6 +1,6 @@
 # Meal Planner: Requirements Definition
 
-**Status:** Approved v2 (requirements complete)
+**Status:** v3 (aligned with PLAN v2 after deep review)
 **Next phases:** Planning → Design → Implementation → Testing
 
 ## 1. Goal
@@ -8,8 +8,8 @@
 A web app that builds weekly meal plans for a family of 4 from food already in the pantry, fridge and spice rack. It favors the **lowest grocery spend** first and **healthy, balanced meals** second.
 
 ### Priority order (used when goals conflict)
-1. **Hard constraints:** dietary restrictions, allergies, disliked or excluded ingredients.
-2. **Cost:** keep new grocery spend as low as possible. Using food already on hand, especially food close to expiring, counts as savings.
+1. **Hard constraints:** dietary restrictions, allergies, disliked or excluded ingredients, and basic safety floors (everyone gets enough calories and a minimum amount of fruit/veg).
+2. **Cost:** keep the *true* cost of the week as low as possible: cash spent, plus shelf-stable pantry food used up, minus purchased surplus that carries over, plus anything wasted. Food about to spoil is effectively free to use.
 3. **Health:** balanced macros, with limits on sodium, sugar and heavily processed food.
 4. **Preference/variety:** favorites, repeat limits, rotation.
 
@@ -19,13 +19,13 @@ A web app that builds weekly meal plans for a family of 4 from food already in t
 |---|---|
 | Platform | Web app that works well on phones (used in the kitchen and at the store) |
 | Users | One user account (no login sharing in v1) |
-| Household | **2 adults + 2 kids** (kids get smaller portions; household can be changed in settings) |
+| Household | **2 adults + 2 kids** (portions scaled by age-based calorie needs; household can be changed in settings) |
 | Plan horizon | **Weekly** |
 | Meals covered | **Breakfast, lunch, dinner, snacks**, every day |
 | Hosting | **Local-first:** installed on the phone as an app, data stored on the device, works offline (see §9) |
 | Stores | **2–3 stores**, with prices tracked per store |
 
-**Out of scope for v1:** multiple user accounts or shared households, cloud hosting/sync, live store price APIs, AI-generated recipes, per-person calorie targets.
+**Out of scope for v1:** multiple user accounts or shared households, cloud hosting/sync, live store price APIs, AI-generated recipes, personal calorie/diet *goals* (calorie adequacy is still checked), mid-week top-up trips, ingredient substitution groups.
 The data model will be built so multi-user support can be added later.
 
 ## 3. Functional Requirements
@@ -38,35 +38,45 @@ The data model will be built so multi-user support can be added later.
 - **INV-5** **Auto-deduct:** marking a meal as cooked subtracts its ingredients, scaled to the servings made. Leftovers go into inventory as their own items.
 - **INV-6** Spices and staples can be tracked as "have / low / out" instead of by exact quantity.
 - **INV-7** Shows expiring-soon and low-stock items.
+- **INV-8** **Expiry is auto-estimated** from each ingredient's shelf life and storage location; the user can edit it.
+- **INV-9** The same ingredient can have several **lots** with different expiry dates; the oldest-expiring lot is used first.
+- **INV-10** **Pantry check:** a quick weekly review of items likely to be low or expiring (keep / adjust / gone).
+- **INV-11** Meals can be marked **Skipped** or **Ate out**, so nothing is deducted for them.
 
 ### 3.2 Recipes
 - **REC-1** **Built-in starter library** of **about 60** budget-friendly family recipes (breakfast, lunch, dinner and snacks), covering American comfort food, Mexican/Tex-Mex, Asian-inspired and Italian/Mediterranean dishes.
 - **REC-2** Users can add and edit their **own recipes**.
-- **REC-3** **Import from a URL**, reading the schema.org Recipe data most recipe sites publish. The user reviews and fixes the result. This is the only feature that needs a network helper, because browsers can't read other sites directly; it is optional and can be turned off.
-- **REC-7** Recipe flags: **packable** (can be eaten cold or at room temperature, no reheating) and **nut-free**.
+- **REC-3** **Import from a URL**, reading the schema.org Recipe data most recipe sites publish. The user reviews and fixes the result. This is the only feature that needs a network helper, because browsers can't read other sites directly; it is optional and can be turned off. **Paste-text import** works offline with no helper.
 - **REC-4** Each recipe has its ingredients (with quantities), servings, meal type(s), prep/cook time, tags and nutrition. Nutrition is calculated from the ingredients when it isn't supplied.
 - **REC-5** Recipes can be scaled to the household size.
 - **REC-6** Ratings (favorite, neutral, dislike).
+- **REC-7** Recipe flags: **packable** (can be eaten cold or at room temperature, no reheating) and **freezable**. **Allergen facts (e.g. nut-free) are calculated from the ingredients**, never set by hand. A recipe with any ingredient line not matched to the catalog counts as **unverified** and can't be used where allergen certainty is needed (school lunches).
+- **REC-8** Leftover shelf life for each recipe (default 4 days in the fridge).
 
 ### 3.3 Meal Plan Generation
 - **PLAN-1** Builds a 7-day plan with breakfast, lunch, dinner and snacks for the household.
-- **PLAN-2** **Cost-first scoring:** spends as little as possible on missing ingredients. Food already owned counts as "free" for planning, with a bonus for food close to expiring.
+- **PLAN-2** **Cost-first scoring** using the **true-cost model** (see Priority order and PLAN §4.1). The plan shows both the **cash at the till** and the true cost.
 - **PLAN-3** **Expiration priority:** schedules soon-to-expire items earliest in the week.
 - **PLAN-4** **Leftover planning:** batch-cooks and reuses food later in the week (for example a roast becomes tacos, or dinner leftovers become lunch).
 - **PLAN-5** **Variety rules:** limits on repeats, for example the same dinner at most once a week and the same breakfast at most N times. These are settings.
-- **PLAN-6** **Health scoring:** checks the daily macro balance and penalizes high sodium, high added sugar and heavily processed food. This counts for less than cost.
+- **PLAN-6** **Health scoring:** a 0–100 daily score (macros, fruit/veg, sodium, added sugar, processing) for each person. It converts to dollars so the planner pays at most **$1.50/day** (adjustable) for better health.
+- **PLAN-6a** **Safety floors:** daily calories within 85–115% of an age-based reference for each person, and at least 2 fruit/veg servings per person per day.
 - **PLAN-7** **Swap / lock:** the user can replace any meal with a ranked list of alternatives, or lock meals and regenerate the rest.
 - **PLAN-8** **Learns from preferences:** favorites are boosted, disliked recipes and avoided ingredients are excluded.
 - **PLAN-9** Shows the plan's total estimated cost, cost per serving, value of inventory used, and a nutrition summary for each day and the week.
 - **PLAN-10** Optional weekly budget cap that triggers a warning. The main target is still the lowest spend.
-- **PLAN-11** **Lunches:** each day's lunch is set as *home*, *packed* or *school*. Packed lunches must be packable recipes; school lunches must also be nut-free. Dinner leftovers can fill lunches when they meet those rules.
+- **PLAN-11** **Lunches by person group:** each day's lunch is set per group (adults/kids/all) as *home*, *packed* or *school*. Packed lunches must be packable; school lunches must also be **verified** nut-free. Dinner leftovers can fill lunches when they meet those rules. Default: Mon–Fri kids packed school lunch and adults at home; weekends shared at home.
 - **PLAN-12** **Snacks:** mostly staple snacks taken from inventory (fruit, yogurt, crackers and so on), with an occasional prepared snack recipe (setting: how many per week).
-- **PLAN-13** **Portions:** quantities are scaled per person, with kids at a smaller portion (default 0.6 of an adult's, adjustable).
+- **PLAN-13** **Portions:** quantities are scaled by each person's age-based calorie needs (kids' ages set in settings).
+- **PLAN-14** **Shopping timing:** the plan starts on shopping day; perishables bought on the trip are scheduled before they spoil, and meals before the trip use only current inventory.
+- **PLAN-15** **Replan from today** after skipped meals, eating out or unplanned purchases, keeping meals already cooked.
+- **PLAN-16** If no plan meets every hard rule, the app says **which rule** blocks it, and never quietly breaks an allergy rule.
+- **PLAN-17** Each meal shows a short explanation (what it uses, cost per serving, health score).
 
 ### 3.4 Prices
 - **PRICE-1** A **user-maintained price book**: price per package/unit for each ingredient **for each store** (2–3 stores).
 - **PRICE-2** Updated automatically from imported receipts. The most recent price for each store is used for estimates.
-- **PRICE-3** Ingredients without a price are marked "unknown cost" and filled with a placeholder estimate. The user is asked to add the real price.
+- **PRICE-3** The catalog ships with **estimated prices**, clearly marked as estimates, so the first plan works right away. Real prices from shopping check-off and receipts replace them over time.
 
 ### 3.5 Shopping List
 - **SHOP-1** Generated from the plan, listing only what is missing after subtracting inventory.
@@ -74,36 +84,42 @@ The data model will be built so multi-user support can be added later.
 - **SHOP-3** **Grouped by store section/aisle** (produce, dairy, meat, dry goods, frozen and so on).
 - **SHOP-4** Works well on a phone for checking items off. Checked-off items **are added to inventory** with the price paid (editable).
 - **SHOP-5** Shows the estimated total.
-- **SHOP-6** **Store assignment:** each item is assigned to the store where it is cheapest, and the list is split by store (with an option to put everything at one store when the savings are small).
+- **SHOP-6** **Store assignment:** each item goes to the store where it is cheapest, and the list is split by store. A second store is used only when it saves at least $5 in total (setting).
+- **SHOP-7** Extra non-plan items can be added (not counted in the plan's cost). "Refresh" re-checks the list against the current inventory.
 
 ### 3.6 Preferences & Settings
-- **PREF-1** Household size, plus optional portion adjustments (adults vs kids).
-- **PREF-2** Dietary restrictions and allergies (hard exclusions).
+- **PREF-1** Household: number of adults and each kid's age; shopping day; lunch schedule per group.
+- **PREF-2** Dietary restrictions and allergies (hard exclusions; household-wide in v1).
 - **PREF-3** Excluded or disliked ingredients.
 - **PREF-4** Variety rules and how far ahead to treat items as "expiring soon".
-- **PREF-5** Optional target for daily macro balance and limits for sodium and sugar.
+- **PREF-5** Health weight ($/day), safety floors, pantry carryover factor (default 0.8), and an optional cap on weeknight cooking time.
+- **PREF-6** **Onboarding wizard:** household, allergies, stores, shopping day, and a quick tap-to-select pantry checklist; a new user gets to a first plan in about 5 minutes.
 
 ## 4. Non-Functional Requirements
 - **NFR-1** Mobile-first layout that is easy to use with one hand at the store.
 - **NFR-2** Plan generation finishes in under about 5 seconds for a library of around 500 recipes.
 - **NFR-3** **Local-first:** all data stays on the device (browser storage); no account or server needed. Works **offline**, including in the store.
-- **NFR-4** Data can be exported and backed up (JSON/CSV).
+- **NFR-4** Data can be exported and backed up (JSON), with a reminder after 7 days without a backup. **This is part of the MVP.**
+- **NFR-6** Allergen safety: allergen rules are derived from data and enforced as hard rules; the app reminds users to still check product labels.
+- **NFR-7** Works on iPhone Safari and Android Chrome when installed to the home screen.
 - **NFR-5** Calculations that can be tested: cost, nutrition and unit-conversion code is covered by unit tests.
 
-## 5. Key Data Entities (preliminary)
-Ingredient (canonical name, category/aisle, unit-conversion data, nutrition per 100 g) · InventoryItem · Product (barcode → ingredient + package size) · Recipe / RecipeIngredient · PriceEntry · MealPlan / PlannedMeal (with lock and leftover links) · ShoppingList / ShoppingItem · Preferences · Rating.
+## 5. Key Data Entities
+See PLAN.md §3 for the full model. Summary: Ingredient (base unit, unit map, nutrition, allergens, shelf life, NOVA) · InventoryLot · Product (barcode → ingredient + package size) · Recipe / RecipeIngredient · PriceEntry · MealPlan / PlannedMeal (with lock and leftover links) · ShoppingList / ShoppingItem · Preferences · Rating.
 
-## 6. Proposed External Services (to confirm in planning)
+## 6. External Services (decided)
 | Need | Proposal | Notes |
 |---|---|---|
 | Barcode lookup | **Open Food Facts** (free, open) | Also supplies nutrition and processing level (NOVA score) |
-| Nutrition data | **USDA FoodData Central** (free; key needed for the API) or a bundled dataset | Used to calculate recipe nutrition |
+| Nutrition data | Bundled subset of **USDA FoodData Central** (public domain), built by a script | Works offline; no API key at runtime |
 | Receipt reading | On-device OCR (**Tesseract.js**) plus line-item matching and a user review step | Receipt OCR is imperfect; the review step is required |
 | Recipe import | schema.org/JSON-LD parser through a small optional fetch helper | Browsers can't read other sites directly; the helper is the only part that uses the network |
 
 ## 7. Success Criteria
 - A week's plan for 4 people can be generated from inventory in one click.
-- The plan visibly uses up expiring items, and its new spend is lower than a plan that ignores inventory.
+- The plan visibly uses up expiring items; its cash and true cost are both ≤ a plan that ignores inventory, and it doesn't drain the pantry.
+- No plan ever puts an allergen into a meal for someone it's restricted for (verified by automated tests).
+- A new user reaches a first plan in about 5 minutes.
 - The shopping list can be used in the store, and checking items off updates inventory.
 - Cooking a meal updates inventory without re-entering anything.
 
@@ -118,9 +134,9 @@ Ingredient (canonical name, category/aisle, unit-conversion data, nutrition per 
 | Receipt review | A review screen is required before items are added |
 | Hosting | Local only: installed on the phone as an app, data stays on the phone (confirmed) |
 
-## 9. Proposed Technical Direction (to be finalized in design)
+## 9. Technical Direction (see PLAN.md for details)
 - **App:** TypeScript + React (Vite), a **PWA installed on the phone**, with the camera used for barcodes. Works offline.
-- **Storage:** on-device database (IndexedDB via Dexie, or SQLite-WASM), with JSON export/import for backups.
+- **Storage:** on-device database (IndexedDB via Dexie), with JSON export/import for backups.
 - **Backend:** none for the core app. One small optional helper for recipe URL import.
-- **Planner engine:** a scoring and optimization module that can be tested separately (greedy search with local improvement to begin with, with the option of an integer-programming solver later).
-- **Testing:** Vitest for unit tests (planner, cost, nutrition, units) and Playwright for end-to-end tests.
+- **Planner engine:** a seeded greedy build with local improvement, running in a Web Worker and tested separately (an integer-programming solver remains an option later).
+- **Testing:** Vitest + fast-check for unit/property tests; Playwright on Chromium + WebKit for end-to-end tests.

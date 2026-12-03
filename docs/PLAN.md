@@ -1,8 +1,8 @@
 # Meal Planner: Project Plan
 
-**Status:** Approved v1 (planning complete)
-**Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (approved v2)
-**Next:** Design phase (screen mockups, detailed data schema, planner scoring examples)
+**Status:** v2 (revised after deep review; see §12 Changelog)
+**Inputs:** [REQUIREMENTS.md](REQUIREMENTS.md) (v3)
+**Next:** Design phase (screen mockups, detailed schema, worked planner examples)
 
 ---
 
@@ -12,169 +12,262 @@
 ┌──────────────────────────── Phone (installed PWA, works offline) ────────────────────────────┐
 │                                                                                               │
 │  UI (React screens)                                                                           │
-│    Plan · Shopping · Inventory · Recipes · Cook · Settings                                    │
+│    Today · Plan · Shopping · Inventory · Recipes · Settings · Onboarding                      │
 │        │                                                                                      │
 │        ▼                                                                                      │
-│  Feature services ── Inventory · Recipes · Planner · Shopping · Pricing · Import              │
+│  Feature services ── Inventory · Recipes · Planner · Shopping · Pricing · Import · Backup     │
 │        │                         │                                                            │
 │        │                         ▼                                                            │
 │        │              Planner engine (Web Worker, pure TypeScript, no UI/DB dependencies)     │
 │        ▼                                                                                      │
-│  Core domain library (pure TS) ── units · nutrition · cost · package rounding · matching     │
+│  Core domain library (pure TS) ── units · money · nutrition · allergens · cost model ·        │
+│                                   package rounding · shelf life · ingredient matching         │
 │        │                                                                                      │
 │        ▼                                                                                      │
-│  On-device database (IndexedDB via Dexie) ── seeded with ingredient catalog + 60 recipes      │
+│  On-device database (IndexedDB via Dexie) ── seeded catalog + 60 recipes + estimated prices   │
 │                                                                                               │
 │  Device capabilities: Camera (barcodes, receipt photos) · OCR (Tesseract.js, on-device)       │
 └───────────────────────────────────────────────────────────────────────────────────────────────┘
          │ optional, only when online                    │ optional, only for URL import
          ▼                                               ▼
-  Open Food Facts (barcode → product)           Recipe fetch helper (tiny serverless function;
-  results cached on device                       returns only the recipe's JSON-LD)
+  Open Food Facts (barcode → product)           Recipe fetch helper (user's own free
+  results cached on device                       Cloudflare Worker; returns recipe JSON-LD only)
 ```
 
 **Principles**
 - **Local-first:** every core feature works offline. Network calls are optional extras, and their results are cached.
-- **Pure core:** cost, nutrition, units and the planner are plain TypeScript with no UI or database code, so they can be unit-tested directly.
+- **Pure core:** the cost model, nutrition, units, allergens and the planner are plain TypeScript with no UI or database code, so they can be unit-tested directly.
 - **Planner off the main thread:** it runs in a Web Worker so the UI stays responsive.
+- **Safety over cleverness:** allergen rules are derived from data, never only from hand-set flags. When the app can't verify an ingredient, it treats it as unsafe.
+- **Allergy scope (v1):** an allergy or diet entered in Settings applies to the **whole household**. School lunches are additionally always nut-free. Per-person allergies are a v2 candidate.
 
 ## 2. Technology Choices
 
 | Concern | Choice | Why |
 |---|---|---|
-| Language | TypeScript | Type safety for units, quantities and money |
+| Language | TypeScript (strict) | Type safety for units, quantities and money |
 | UI | React + Vite | Fast builds; large ecosystem |
 | Styling | Tailwind CSS | Quick mobile-first layouts |
 | Routing | React Router | Standard |
 | PWA / offline | vite-plugin-pwa (Workbox) | Installs to the home screen, caches the app for offline use |
-| Storage | Dexie (IndexedDB) | Reliable on-device storage, live queries that keep the UI updated |
+| Storage | Dexie (IndexedDB) | Reliable on-device storage, live queries, versioned schema migrations |
 | Barcode | Native `BarcodeDetector` where available, `zxing-wasm` fallback (iOS) | Works on Android and iPhone |
-| Receipt OCR | Tesseract.js (English data cached offline) | Runs entirely on the phone |
-| Recipe import helper | Cloudflare Worker (free tier), can be turned off | Gets around the browser's cross-site block for URL import only |
+| Receipt OCR | Tesseract.js (English data downloaded on first use, then cached) | Runs entirely on the phone |
+| Ingredient line parsing | Small in-house parser (quantity, unit, size, name, prep note) | Handles "2 (15 oz) cans black beans, drained" |
+| Recipe import helper | User's own Cloudflare Worker (free tier), can be turned off | Gets around the browser's cross-site block for URL import only |
+| Nutrition source | Bundled subset of **USDA FoodData Central** (public domain), built by a script | Works offline; no API key at runtime |
 | Money | Integer cents | Avoids floating-point rounding errors |
-| Testing | Vitest (unit), Playwright (end-to-end, mobile viewport) | Fast, standard |
+| Randomness | Seeded PRNG | Repeatable planner tests; "Regenerate" just uses a new seed |
+| Testing | Vitest, fast-check, Playwright (**Chromium + WebKit**, phone viewport) | WebKit stands in for iPhone Safari |
 
-## 3. Data Model (preliminary)
+## 3. Data Model
+
+### 3.1 Conventions
+- **Base units:** every ingredient has one **base unit**: grams (solids), millilitres (liquids) or count (eggs, tortillas). All quantities are stored in base units. Display units (cups, oz, "1 can") are converted using that ingredient's unit map.
+- **Inventory lots:** the same ingredient can have several lots with different expiry dates. They are used up **oldest-expiry-first**.
+- **Allergens** live on ingredients. Recipe and meal allergen sets are always **derived** from them.
+
+### 3.2 Tables
 
 | Table | Key fields | Notes |
 |---|---|---|
-| `ingredients` | id, name, aliases[], category/aisle, defaultUnit, gramsPerUnit map, densityGPerMl, nutritionPer100g, novaLevel, isStaple, trackMode (`quantity`/`status`) | Seeded catalog (~300 common items). Aliases grow as receipt and barcode matches are corrected |
-| `products` | barcode, ingredientId, brand, packageQty, packageUnit | Barcode → ingredient + package size |
-| `packageSizes` | ingredientId, storeId?, qty, unit | Used to round shopping quantities up to whole packages |
-| `inventory` | id, ingredientId, qty, unit, location, purchasedAt, expiresAt, status, sourceMealId? | `sourceMealId` marks a leftover |
-| `stores` | id, name, sortOrder, aisleOrder? | 2–3 stores |
-| `prices` | ingredientId, storeId, priceCents, packageQty, packageUnit, observedAt, source (`manual`/`receipt`) | Price history; the latest one per store is used |
-| `recipes` | id, title, mealTypes[], servings, prepMin, cookMin, steps[], tags[], cuisine, packable, nutFree, source (`starter`/`user`/`import`), nutritionOverride? | |
-| `recipeIngredients` | recipeId, ingredientId, qty, unit, optional, note | |
+| `ingredients` | id, name, aliases[], aisleCategory, baseUnit, unitMap {cup, tbsp, can, each…→ base}, nutritionPer100 (kcal, protein, carb, fat, fiber, sodium, sugarsAdded), novaLevel, allergens[], perishability (`perishable`/`semi`/`shelfStable`), shelfLifeDays {pantry, fridge, freezer}, trackMode (`quantity`/`status`), isProduce, catalogVersion | ~300 seeded items |
+| `products` | barcode, ingredientId, brand, packageQty (base), allergenTraces[] | Barcode → ingredient. Traces come from Open Food Facts |
+| `packageSizes` | ingredientId, storeId?, qty (base) | Used to round purchases up to whole packages |
+| `inventoryLots` | id, ingredientId, qty (base), location, addedAt, expiresAt, expiryEstimated (bool), status (`have`/`low`/`out` for status-tracked items), leftoverOfMealId?, frozen | Expiry is auto-filled from shelf life and can be edited |
+| `stores` | id, name, sortOrder, aisleOrder[aisleCategory] | 2–3 stores |
+| `prices` | ingredientId, storeId?, priceCents, packageQty (base), observedAt, source (`seed-estimate`/`manual`/`receipt`) | Latest price per store wins; seed estimates are flagged in the UI |
+| `recipes` | id, title, mealTypes[], servings, prepMin, cookMin, activeMin, steps[], tags[], cuisine, packable, freezable, leftoverShelfLifeDays (default 4), source (`starter`/`user`/`import`), starterId?, starterVersion?, sourceUrl?, nutritionOverride? | `nutFree` and other allergen facts are **computed**, never stored |
+| `recipeIngredients` | recipeId, ingredientId \| null, rawText, qty (base), optional, note | `ingredientId = null` means not yet matched to the catalog. While any line is unmatched the recipe is unverified for allergens |
 | `ratings` | recipeId, rating (`fav`/`neutral`/`dislike`), cookedCount, lastCookedAt | |
-| `mealPlans` | id, weekStart, status (`draft`/`active`/`done`), totals snapshot | |
-| `plannedMeals` | planId, day, slot (`breakfast`/`lunch`/`dinner`/`snack`), recipeId \| stapleSnack \| leftoverOf, servingsAdult, servingsKid, locked, cookedAt? | |
-| `shoppingItems` | planId, ingredientId, storeId, qty, unit, packages, estCents, checked, actualCents? | |
-| `settings` | household (adults, kids, kidPortion), lunchSchedule[day → home/packed/school], diet rules, excludedIngredients[], variety rules, healthWeight, expiringSoonDays, snackRecipesPerWeek, importHelperEnabled | One record |
+| `mealPlans` | id, startDate, shoppingDate, status (`draft`/`active`/`done`), seed, totals snapshot | |
+| `plannedMeals` | id, planId, date, slot (`breakfast`/`lunch`/`dinner`/`snack`), group (`all`/`adults`/`kids`), kind (`recipe`/`leftover`/`stapleSnack`), recipeId?, leftoverOfMealId?, scale, locked, outcome (`planned`/`cooked`/`skipped`/`ateOut`), outcomeAt? | `scale` > 1 means batch-cooking for leftovers |
+| `shoppingItems` | planId, ingredientId?, freeText?, storeId, qtyBase, packages, estCents, checked, actualCents?, isExtra | `isExtra` = manual non-plan item (e.g. paper towels); not counted in the plan's cost |
+| `settings` | household {adults, kids: [{ageYears}]}, groupSchedule[day][slot] → {group, mode: `home`/`packed`/`school`}, shoppingDay, allergies[], diets[], excludedIngredients[], variety rules, healthWeightPerDay (150¢), produceFloor, pantryCarryoverFactor (0.8), secondStoreMinSavingsCents (500), expiringSoonDays (3), snackRecipesPerWeek (2), weeknightMaxActiveMin?, importHelperUrl?, lastBackupAt | One record |
+| `meta` | schemaVersion, catalogVersion, starterLibraryVersion | Drives migrations and seed updates |
+
+### 3.3 Migrations and seed updates
+- Dexie version upgrades handle schema changes. Every upgrade has a migration test that uses a fixture database from the previous version.
+- When the app ships a new catalog or starter-recipe version, it updates **only records the user hasn't edited**. Editing a starter recipe turns it into a user copy, so updates never overwrite the user's changes.
 
 ## 4. Planner Engine
 
-### 4.1 What it optimizes
-The total cost of a week of meals cannot be found by adding up per-meal costs: two meals that share a bag of spinach cost less than the two priced separately. So the planner scores the **whole week**:
+### 4.1 Cost model: "true weekly cost", not just cash at the till
+If owned food counts as free, a cost minimizer simply empties the pantry. This week looks cheap, and next week pays for it. Instead the planner minimizes the **real cost of eating this week**:
 
 ```
-score(plan) =  purchaseCost(plan)                 ← dominant; dollars of new shopping after inventory and package rounding
-             − expiringValueUsed(plan)            ← credit for using food before it spoils
-             + healthWeight × healthPenalty(plan) ← converted to dollar-equivalents
-             + varietyPenalty(plan)
-             − preferenceBonus(plan)
-   (lower is better; hard constraints filter candidates first)
+trueCost = cashSpent                                  (shopping list total, whole packages)
+         + Σ pantryDrawdown                           (owned food used that would still have been usable
+                                                       after the plan ends; latest price × pantryCarryoverFactor)
+         − Σ carryoverCredit                          (purchased surplus still usable after the plan ends,
+                                                       e.g. rest of a rice bag; × pantryCarryoverFactor)
+         + Σ wasteCost                                (food that spoils unused during the plan,
+                                                       whether owned or bought: its value is lost)
 ```
 
-**Making "budget over health" a tunable number:** the health penalty is expressed in dollars. The default `healthWeight` means "I'll pay up to about **$1.50 per day** for a noticeably healthier plan, but no more." It is a single setting the user can adjust.
+What this produces:
+- **Food about to spoil is effectively free to use.** It is worth nothing once it spoils, so using it adds no drawdown cost and avoids a waste cost. Expiring food gets used first without a separate bonus.
+- **Food that would keep past this week is "cheap but not free"** (80% of its price by default). Rice, canned beans, frozen vegetables and long-lasting produce like carrots all fall here. Using them saves money, but the pantry isn't drained without reason.
+- One rule decides it: **is this food still usable after the plan ends?** If not, it's free to use and a waste cost if left unused. If yes, it carries 80% of its value either way.
+- **Package rounding is handled properly:** the rest of a rice bag carries over as credit, while the rest of a spinach bag that will spoil is counted as waste. That pushes the planner to use the whole bag of spinach across meals.
+- The plan screen still shows **cash at the till** as the headline number, with true cost beside it.
 
-### 4.2 Pipeline
-1. **Filter:** remove recipes that break allergies, dietary rules or excluded ingredients, or that are disliked. For packed slots keep only `packable`; for school slots keep only `packable && nutFree`.
-2. **Simulate inventory:** a working copy of the inventory that is used up day by day as meals are assigned; leftovers are added to it as they are produced.
-3. **Greedy build:** fill slots in date order (dinners first, since they drive leftovers), choosing the lowest *marginal* score given what has already been bought or planned. Meals using food close to expiring land earliest.
-4. **Leftovers:** when a dinner is chosen, consider cooking it at 1.5× or 2× and filling a later lunch (or dinner) with the leftovers, if that lowers the total and fits the lunch rules.
-5. **Local improvement:** repeatedly try replacing or swapping meals (skipping locked ones) and keep any change that lowers the total score. This catches shared-ingredient savings. Stops after a time limit (~2 s) or when nothing improves.
-6. **Snacks:** fill from staples in inventory first, then the cheapest staple purchases, plus N snack recipes per week.
-7. **Output:** the plan, the shopping list (assigned to stores and rounded to packages) and an explanation for each meal ("uses expiring spinach, $1.20/serving").
+### 4.2 Health score and the $1.50/day rule
+- Each day gets a **health score from 0 to 100** for each person group, made up of:
 
-### 4.3 Health scoring (per day, whole household)
-- Macro balance compared with standard ranges (carbs 45–65%, fat 20–35%, protein 10–35% of calories).
-- Sodium above ~2,300 mg per adult (scaled for kids).
-- Added sugar above 10% of calories.
-- Share of ultra-processed ingredients (NOVA level 4).
-- Vegetable/fruit servings below target.
+  | Component | Weight | Full marks when |
+  |---|---|---|
+  | Macro balance | 25 | Carbs 45–65%, fat 20–35%, protein 10–30% of calories (age-appropriate for kids) |
+  | Produce | 25 | ≥ 5 fruit/veg servings per adult, age-scaled for kids |
+  | Sodium | 20 | ≤ limit by age (adult 2,300 mg; 4–8 y 1,500; 9–13 y 1,800; 14–18 y 2,300) |
+  | Added sugar | 15 | ≤ 10% of calories |
+  | Processing | 15 | ≤ 20% of calories from NOVA-4 (ultra-processed) ingredients |
 
-### 4.4 Lunch groups
-On weekdays the household splits at lunch, so the planner fills **two lunch slots**:
-- **Kids (2 servings, Mon–Fri):** packed school lunch: `packable && nutFree`, no reheating.
-- **Adults (2 servings, Mon–Fri):** at home: any lunch recipe. This is the **main use for dinner leftovers** (cheapest option).
-- **Weekends:** one shared home lunch for all 4.
+- **Converted to dollars:** `healthPenalty = healthWeightPerDay × (100 − dailyScore) / 100`, averaged across people. With the default $1.50/day, the planner accepts up to **$1.50/day extra** to go from the worst to the best health score, and never more. That is the "budget first, health second" setting as a single number.
+- **Safety floors (hard rules, not traded against cost):**
+  - **Calorie adequacy:** each person's daily calories must fall within **85–115%** of an age-based reference (adults ~2,000–2,400; kids by age). This stops the cost minimizer from saving money by underfeeding. It is not a diet target; it just makes sure everyone gets fed.
+  - **Produce floor:** at least **2 fruit/veg servings per person per day** (setting; cheap options like frozen vegetables and bananas always exist).
 
-The schedule is set per person group and per day in Settings; the above is the default.
+### 4.3 Portions
+Servings are scaled by **calorie need** instead of a fixed 0.6 for kids. A recipe "serving" is normalized to its calories, and each person's portion is `personDailyKcal × slotShare ÷ recipeKcalPerServing`. Slot shares default to breakfast 25%, lunch 30%, dinner 35%, snacks 10%. Recipe quantities are scaled to the household total.
 
-### 4.5 Swap and regenerate
-- **Swap:** lists the top 5 alternatives for a slot, each showing how much it changes the week's cost and health.
-- **Lock + regenerate:** locked meals are fixed; the planner re-runs everything else.
+### 4.4 Objective
+
+```
+score(plan) = trueCost
+            + Σ healthPenalty(person, day)
+            + varietyPenalty            (repeats beyond the limits; soft, $-scaled)
+            + timePenalty               (weeknight dinners over weeknightMaxActiveMin, if set)
+            − preferenceBonus           (favorites; small, $-scaled)
+   subject to hard rules: allergies/diets/exclusions, school = packable & verified nut-free,
+   packed = packable, calorie band, produce floor, shelf life, locked meals, shopping timing
+   (lower is better)
+```
+Every soft term is in dollars, so the trade-offs can be explained in plain language ("this swap is $0.40 cheaper but 12 points less healthy").
+
+### 4.5 Shopping timing and shelf life
+- The plan starts on **shopping day** (setting). Meals before the shopping trip can only use current inventory.
+- Purchased items get `expiresAt = shoppingDate + shelfLife(location)`. Meals using perishables bought on the trip must fall before that date, so salad goes early in the week and frozen or pantry meals go late.
+- Cooked leftovers last `leftoverShelfLifeDays` (default 4) in the fridge. If the recipe is `freezable`, the planner can choose to freeze a portion for a later week, and it appears in inventory as a frozen leftover.
+
+### 4.6 Pipeline
+1. **Filter:** drop recipes that break allergies, diets or exclusions, disliked recipes, and anything unverified (unmatched ingredient lines) for slots that need allergen certainty. Packed slots keep only `packable`; school slots keep only `packable` with verified nut-free.
+2. **Simulate inventory:** a working copy of the inventory lots, used up oldest-expiry-first day by day. Purchases arrive on shopping day; leftovers are added as they are produced.
+3. **Greedy build:** dinners first (they drive leftovers), then lunches (leftovers first), breakfasts, snacks. Each slot takes the lowest *marginal* score.
+4. **Leftovers:** for each dinner, try `scale` 1×, 1.5× and 2×, filling the adults' home lunches (and packable kids' lunches) within the leftover shelf life.
+5. **Local improvement:** replace, swap and rescale moves on unlocked meals, accepting improvements, with a small random-restart budget. The PRNG is seeded and runs to a time limit (~2 s) or until nothing improves.
+6. **Snacks:** staples from inventory first, then the cheapest staple purchases, plus `snackRecipesPerWeek` snack recipes.
+7. **Validate:** re-check every hard rule on the final plan. If none can be satisfied (for example, no affordable nut-free packable lunch), report *which* rule blocks it instead of quietly breaking it.
+8. **Output:** the plan, the shopping list, and an explanation for each meal ("uses spinach expiring Tue · $1.20/serving · health 82").
+
+### 4.7 Lunch groups (default schedule)
+- **Mon–Fri:** kids get a **packed school lunch** (packable, verified nut-free, no reheating); adults eat lunch **at home** (any lunch recipe; the main use for leftovers).
+- **Sat–Sun:** one shared home lunch for all 4.
+- Editable per day and per group in Settings.
+
+### 4.8 Changing the plan
+- **Swap:** top 5 alternatives for a slot, each showing the change in cost, health and time.
+- **Lock + regenerate:** locked meals stay fixed; the rest are re-planned with a new seed.
+- **Replan from today:** after "ate out", "skipped" or an unplanned purchase, re-plan the remaining days using the current inventory, keeping meals already cooked.
+- **Fallback:** if the solver can't meet every hard rule, it shows the closest plan with the broken rule clearly flagged, and never quietly drops an allergy rule.
 
 ## 5. Key Flows
 
 | Flow | Steps |
 |---|---|
-| Weekly planning | Open Plan → "Generate week" → review → swap/lock → "Approve" → shopping list created |
-| Shopping | Open list (split by store, then aisle) → check items off → enter actual price (optional) → item goes into inventory |
-| Cooking | Today view → "Cooked" → confirm servings → ingredients deducted → leftovers added with an expiry date |
-| Receipt | Photo → OCR → match items (aliases + fuzzy matching) → **review screen** → inventory + prices updated |
-| Barcode | Scan → local product cache → Open Food Facts (if online) → confirm ingredient + package size → add |
-| URL import | Paste URL → helper fetches JSON-LD → ingredient lines parsed and matched → review → save |
+| **First run (onboarding)** | Household (adults, kids' ages) → allergies/diets → stores (name 2–3) → shopping day → **quick pantry checklist** (tap common staples you have) → optional fridge/freezer items → generate first plan. Prices start as seed estimates and are refined over time |
+| Weekly planning | Plan → "Generate week" → review (cash, true cost, health) → swap/lock → **Approve** → shopping list created |
+| Shopping | List split by store, then aisle → check off → enter actual price (optional) → lot added to inventory with estimated expiry. Extra non-plan items can be added. "Refresh list" re-checks it against the current inventory |
+| Cooking | Today → **Cooked** (or **Skipped** / **Ate out**) → confirm scale → ingredients deducted oldest-expiry-first → leftovers lot created |
+| Pantry check | Weekly prompt (or on demand): swipe through items expected to be low or expiring → keep / adjust / gone. Keeps the inventory accurate |
+| URL import | Paste URL → helper returns JSON-LD → lines parsed and matched → **review** (map unmatched lines) → save |
+| **Paste-text import** | Paste a recipe's text → same parser and review. Works offline, with no helper |
+| Barcode (post-MVP) | Scan → product cache → Open Food Facts (online) → confirm ingredient + package → add lot |
+| Receipt (post-MVP) | Photo → OCR → match lines (store aliases + fuzzy) → **review** → lots + prices updated |
+| Backup | Settings → Export (share sheet / download JSON). Reminded if more than 7 days since the last backup. Import restores after a confirm step |
 
 ## 6. Screens (to be designed next)
-1. **Today / Home:** today's meals, expiring-soon items, quick "Cooked" buttons
-2. **Week Plan:** 7-day grid (B/L/D/S) with costs, lock icons and tap-to-swap
-3. **Shopping List:** grouped by store, then aisle; checkboxes; running total
-4. **Inventory:** filter by location; expiry badges; add (manual / scan / receipt)
-5. **Recipes:** search and filter (meal type, cuisine, packable, favorites); detail and edit; import
-6. **Review screens:** receipt and URL import
-7. **Settings:** household, lunch schedule, stores, diet and exclusions, variety, health weight, backup/export
+1. **Onboarding wizard**
+2. **Today:** today's meals with Cooked / Skipped / Ate out; expiring-soon; leftovers to use
+3. **Week Plan:** 7-day grid (B / L-adults / L-kids / D / S), cash + true cost + health, lock and swap
+4. **Swap sheet:** alternatives showing changes in cost, health and time
+5. **Shopping List:** store tabs → aisle groups → checkboxes; running total; extras
+6. **Inventory:** by location; expiry badges; quick add; pantry check mode
+7. **Recipes:** search/filter (meal type, cuisine, packable, nut-free, favorites, time); detail; edit; import (URL / paste)
+8. **Import review**
+9. **Settings:** household, schedule, stores, shopping day, diet/allergies/exclusions, variety, health weight, carryover factor, time limit, import helper, backup
 
 ## 7. Milestones
 
 | # | Milestone | Delivers | Done when |
 |---|---|---|---|
-| **M0** | Project setup | Vite + React + TS + Tailwind + PWA shell, Dexie, Vitest, Playwright, lint, CI | App installs on a phone and opens offline; test suite runs |
-| **M1** | Core domain library | Units/conversions, money, nutrition calc, package rounding, ingredient matching | Unit tests pass for conversions, cost and nutrition |
-| **M2** | Data + seed | Ingredient catalog (~300), **60 starter recipes**, stores, price book | Seed loads; every recipe's ingredients resolve to the catalog with nutrition |
-| **M3** | Inventory | Manual add/edit with autocomplete, locations, expiry, staple status | CRUD works offline; expiring list correct |
-| **M4** | Recipes | Browse, filter, detail, create/edit, ratings | User recipe saved and its nutrition calculated |
-| **M5** | Planner v1 | Engine (filter, greedy, leftovers, local improvement), plan screen, swap/lock | Generates a week in under 5 s; its cost is lower than an inventory-ignoring baseline in tests |
-| **M6** | Shopping + cooking | Shopping list (missing only, packages, store split, aisle groups); check-off → inventory; cooked → deduct + leftovers | Full loop works: plan → shop → cook → inventory updated |
-| **M7** | Recipe URL import | Fetch helper + JSON-LD parser + ingredient-line parsing/matching + review screen | Imports from major recipe sites; unmatched ingredients can be mapped on the review screen |
-| — | **MVP checkpoint** | M0–M7 | Usable for a real week, with web recipes |
-| **M8** | Barcode scanning | Camera scan, product cache, Open Food Facts lookup | Scanning a common product adds the correct item |
-| **M9** | Receipt import | OCR, line matching, review screen, price updates | A sample receipt is ≥80% matched; corrections teach aliases |
-| **M10** | Polish | Preference learning, backup/restore, storage-persistence prompts, accessibility | End-to-end suite green on mobile viewport |
+| **M0** | Project setup | Vite + React + TS + Tailwind + PWA shell, Dexie (schema v1 + `meta`), `navigator.storage.persist()`, Vitest/fast-check/Playwright (Chromium + WebKit), lint, CI | Installs on a phone, opens offline, CI green |
+| **M1** | Core domain library | Units/base-unit conversion, money, ingredient-line parser, nutrition, allergen derivation, shelf-life estimates, package rounding, true-cost model, health score | Unit + property tests pass; cost-model worked examples (§4.1) pass |
+| **M2a** | Catalog data pipeline | Script builds ~300 ingredients from a USDA subset + curated fields (aisle, allergens, NOVA, shelf life, unit maps, package sizes, **estimated prices**) | Every ingredient has nutrition, allergens, shelf life, ≥1 package size and a price; validation script passes |
+| **M2b** | Starter library | **60 original recipes** across 4 cuisines × all meal types, with packable / freezable flags | All lines match the catalog; ≥ 10 packable nut-free kid lunches; ≥ 15 dinners that make good leftovers; nutrition per serving in plausible ranges |
+| **M3** | Inventory + onboarding + backup | Onboarding wizard, lots with auto expiry, manual add with autocomplete, status items, pantry check, **export/import backup** | New user reaches a usable inventory in under 5 min; backup round-trips |
+| **M4** | Recipes | Browse/filter/detail/edit/ratings; starter → user copy on edit | User recipe saved with computed nutrition and allergens |
+| **M5a** | Planner engine | §4 in full, in a Web Worker, seeded | Scenario suite (§8) passes; under 5 s for 500 recipes on a mid-range phone profile |
+| **M5b** | Plan UI | Week grid, explanations, swap, lock, regenerate | Plan → swap → regenerate works end to end |
+| **M6** | Shopping + cooking | List (missing only, packages, store split with threshold, aisles, extras, refresh); check-off → lots; Cooked / Skipped / Ate out → deduct + leftovers; **replan from today** | Full loop: plan → shop → cook → replan → inventory correct |
+| **M7** | Recipe import | Paste-text import (offline) + URL import via helper (with deploy guide) + review screen | Imports from 10 sample sites' JSON-LD fixtures; unmatched lines block nut-free until mapped |
+| — | **MVP checkpoint** | M0–M7 | Used for one real week with the family |
+| **M8** | Barcode scanning | Camera scan, product cache, Open Food Facts lookup, trace allergens | Common products scan to the correct ingredient and package size |
+| **M9** | Receipt import | OCR, line matching with store aliases, review, price updates | ≥ 80% of lines auto-matched on sample receipts; corrections teach aliases |
+| **M10** | Polish | Preference learning, accessibility, performance tuning, empty and error states | End-to-end suite green on Chromium + WebKit |
 
 ## 8. Testing Strategy
-- **Unit (Vitest):** units, money, nutrition, package rounding, matching, each planner scoring term.
-- **Planner scenario tests:** fixed inventories and price books with expected properties, for example "spinach expiring Tuesday gets used by Tuesday", "school lunches are always nut-free", "the plan never costs more than the no-inventory baseline", "locked meals are never changed".
-- **Property tests (fast-check):** the plan never breaks a hard constraint; shopping quantity + inventory ≥ planned need.
-- **End-to-end (Playwright, phone viewport):** generate → shop → cook loop; offline mode; backup/restore.
-- **Fixtures:** sample receipts (images + expected lines), sample recipe JSON-LD pages.
+- **Unit (Vitest):** units, money, parser, nutrition, allergen derivation, shelf life, package rounding, cost model, health score.
+- **Cost-model worked examples:** hand-calculated cases for drawdown, carryover, waste and package rounding (written during design).
+- **Planner scenario suite** (fixed seed and fixtures):
+  - Spinach expiring Tuesday is used by Tuesday.
+  - Kids' school lunches are always packable and **verified** nut-free, including after swaps and regenerations.
+  - A recipe containing peanut butter never appears in a kids' lunch.
+  - An imported recipe with an unmatched line never appears in a kids' lunch.
+  - Calorie band and produce floor hold every day for every person.
+  - Locked meals never change.
+  - Its true cost is ≤ a baseline that ignores inventory; its cash is ≤ that baseline's cash.
+  - A full pantry doesn't get drained: shelf-stable drawdown stays reasonable.
+  - Same seed → same plan; new seed → a different plan when alternatives exist.
+  - If no plan can meet the rules, the blocking rule is reported.
+- **Property tests (fast-check):** no hard rule is ever broken; inventory + purchases ≥ planned need; no meal uses an ingredient after its expiry.
+- **Performance:** benchmark test (500 recipes, ~30 slots) with a CI budget.
+- **Migration tests:** previous-version fixture database → upgrade → data intact.
+- **End-to-end (Playwright, Chromium + WebKit, phone viewport):** onboarding → plan → shop → cook; offline mode; backup/restore; paste import.
+- **Manual device checklist:** install to the home screen (iOS + Android), offline use in airplane mode, camera permissions (post-MVP), storage persistence.
 
 ## 9. Risks & Mitigations
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| iOS may clear website storage | Data loss | Install to the home screen (exempt), request `navigator.storage.persist()`, weekly backup reminders, one-tap export to file |
-| Receipt OCR is messy (abbreviations like "GV SHRD CHDR") | Bad matches | Required review step; alias learning from corrections; store-specific alias lists |
-| Starter recipe nutrition takes a lot of effort to author | Delays M2 | Calculate nutrition from the ingredient catalog (USDA-based values) instead of entering it per recipe |
-| Total cost is not a simple sum | Weaker savings | Whole-week scoring with a local-improvement pass (§4) |
-| Ingredient quantity units vary ("1 can", "a pinch") | Bad cost/nutrition | Per-ingredient unit maps; "to taste" items treated as staples |
-| Barcode lookup needs the network | Scanning fails offline | Local product cache; manual fallback; lookups queued until back online |
-| Tesseract language data is large (~10 MB) | Slow first use | Download on first receipt import, then cache |
+| iOS may clear website storage | Data loss | Install to the home screen, `storage.persist()`, backup in the **MVP** with reminders |
+| Allergen data wrong or incomplete | Safety | Derived (not hand-set) flags; unmatched = unverified; Open Food Facts trace warnings; in-app note that labels should still be checked |
+| Optimizer finds silly-but-cheap plans | Bad plans | Calorie band, produce floor, variety rules, true-cost model; scenario tests for each |
+| Seed prices differ from local prices | Wrong choices early on | Prices clearly marked as estimates; the first shopping trip asks for real prices (and receipts refine them later) |
+| Inventory drifts from reality | Plans call for food you don't have | Skipped/ate-out tracking, pantry check, refresh list, replan from today |
+| Catalog + 60-recipe content is a large effort | M2 delay | Script-built catalog from USDA; validation scripts; recipes written in a structured format and checked automatically |
+| Receipt OCR is messy | Bad matches | Required review; store-specific alias learning |
+| Imported ingredient lines vary | Bad cost/nutrition | Parser + review screen; unmatched lines flagged; "to taste" lines treated as status-tracked staples |
+| Recipe-site content rights | Legal | Imports are personal use only; starter recipes are original |
+| Helper misuse | Cost/abuse | Runs in the user's own account; GET only; returns only the extracted JSON-LD; size and time limits |
 
-## 10. Decisions (resolved)
-| Decision | Answer |
-|---|---|
-| Health weight default | **$1.50/day** extra allowed for a healthier plan (adjustable) |
-| MVP scope | M0–M7: manual entry **plus recipe URL import**. Barcode (M8) and receipt import (M9) come after the MVP |
-| Default lunch schedule | Mon–Fri: kids = packed school lunch (nut-free, no reheat), adults = at home. Weekends: everyone at home |
+## 10. Decisions
+
+| Decision | Answer | Status |
+|---|---|---|
+| Health weight | $1.50/day | Confirmed |
+| MVP scope | M0–M7 (manual entry + recipe import) | Confirmed |
+| Lunch schedule | Mon–Fri kids packed school / adults home; weekends shared | Confirmed |
+| Pantry carryover factor | **0.8**: using shelf-stable pantry food counts as 80% of its price | Proposed |
+| Calorie band / produce floor | 85–115% of age reference; ≥ 2 fruit/veg servings per person per day | Proposed |
+| Second store trip | Only if it saves ≥ **$5** | Proposed |
+| Weeknight cooking time | **To ask** (cap on active minutes?) | Open |
+| Kids' ages | **To ask** (needed for portions and sodium limits) | Open |
+| Shopping day | **To ask** | Open |
+
+## 11. Out of Scope (v1)
+Multiple accounts/sync, per-person allergies, live store prices, AI-generated recipes, personal calorie or diet goals, mid-week top-up shopping trips, ingredient substitution groups ("any frozen veg"). Substitution groups are the top candidate for v2, since they would make more use of the pantry.
+
+## 12. Changelog
+- **v2 (deep review):** true-cost model replaces "inventory is free" and the expiry bonus; defined 0–100 health score that maps to $/day; calorie and produce safety floors; calorie-based portions by age; allergens derived from ingredients, with unmatched = unverified; shopping-day and shelf-life timing; leftover shelf life and freezing; person-group lunches in the data model; inventory lots with FIFO; onboarding with seed price estimates; pantry check, skipped/ate-out and replan from today; backup moved into the MVP; paste-text import as an offline fallback; seeded planner; migrations and seed versioning; WebKit testing, benchmark and migration tests; M2 and M5 split; new open questions.
+- **v1:** initial plan.
