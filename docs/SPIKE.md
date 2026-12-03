@@ -4,7 +4,7 @@
 **Run it:** `npm run spike` · options `--seed N`, `--seeds N` (compare several), `--tight` (cash-tight week), `--budget MS`, `--json`
 
 ## What was tested
-The PLAN §4 planner on hand-written data: 46 ingredients, 21 recipes (5 breakfasts, 4 lunches, 9 dinners, 3 snacks), two stores, and a Saturday pantry with spinach (use by Tue) and ricotta (use by Wed) to use up. Household: two adults (one breastfeeding), a 2-year-old with packed nut-free daycare lunches Mon–Fri, and a baby who isn't planned for. Every recipe line is written in plain text and read by the M1 parser; all 120 lines resolved.
+The PLAN §4 planner on hand-written data: 47 ingredients, 21 recipes (5 breakfasts, 4 lunches, 9 dinners, 3 snacks), two stores, and a Saturday pantry with spinach (use by Tue) and ricotta (use by Wed) to use up. Household: two adults (one breastfeeding), a 2-year-old with packed nut-free daycare lunches Mon–Fri, and a baby who isn't planned for. Every recipe line is written in plain text and read by the M1 parser; all 106 lines resolved.
 
 ## Verdict: the model works; go ahead with M5a
 | Question | Answer |
