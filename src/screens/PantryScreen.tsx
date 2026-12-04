@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { EmptyState } from '../components/EmptyState';
-import { Banner, Button, Card, SegmentedControl, TextField } from '../components/ui';
+import { Banner, Button, Card, SectionTitle, SegmentedControl, TextField } from '../components/ui';
 import { db } from '../data/db';
 import { todayISO, useIngredients, useSettings } from '../data/hooks';
 import { LOCATION_LABEL, LOCATIONS, lotValueCents, pantryCheckRows, pantryRows, type PantryRow } from '../data/inventory';
@@ -88,7 +88,7 @@ export function PantryScreen() {
           )}
           {staples.length > 0 && (
             <>
-              <h2 className="m-0 mt-2 text-xs font-bold uppercase tracking-[0.06em] text-muted">Staples & spices</h2>
+              <SectionTitle className="mt-2">Staples & spices</SectionTitle>
               <Card className="divide-y divide-line-soft">
                 {staples.map((r) => (
                   <div key={r.lot.id} className="flex min-h-14 items-center justify-between gap-2 px-3.5 py-2">

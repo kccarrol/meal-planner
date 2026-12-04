@@ -2,21 +2,19 @@
 // the pantry at its estimated price; prices are corrected by tapping them, and only mentioned after "Done shopping".
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState';
 import { ScreenHeader } from '../components/ScreenHeader';
-import { Banner, BottomSheet, Button, Card, SectionTitle, Tag, TextField } from '../components/ui';
+import { Banner, BottomSheet, Button, Card, LinkButton, SectionTitle, StickyBar, Tag, TextField, useBusy } from '../components/ui';
 import { db } from '../data/db';
 import { todayISO, useIngredients, useSettings } from '../data/hooks';
-import type { Id, ISODate, ShoppingItem } from '../data/schema';
+import type { Id, ShoppingItem } from '../data/schema';
 import { addExtra, doneShopping, lastUses, removeItem, setPrice, storageFor, storeLists, toggleBought, type ListRow } from '../data/shopping';
 import { addDays, weekStart } from '../domain/dates';
 import { formatCents } from '../domain/money';
 import { planForWeek } from '../planner/plans';
 import { refreshList, replanFromToday } from '../planner/week';
+import { fmtDate } from './mealText';
 
-const dateFmt = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
-const fmtDate = (d: ISODate) => dateFmt.format(new Date(`${d}T00:00:00Z`));
 
 export function ShopScreen() {
   const settings = useSettings();
@@ -33,7 +31,7 @@ export function ShopScreen() {
   const [storeIdx, setStoreIdx] = useState(0);
   const [priceFor, setPriceFor] = useState<ShoppingItem | null>(null);
   const [extra, setExtra] = useState('');
-  const [busy, setBusy] = useState<string | null>(null);
+  const { busy, error, run } = useBusy();
 
   const lists = useMemo(() => {
     if (!data || !ings) return [];
@@ -59,16 +57,13 @@ export function ShopScreen() {
         <ScreenHeader title="Shopping" />
         <EmptyState title={r ? 'Your plan is waiting' : 'No list yet'}>
           <p className="m-0 mb-3">{r ? 'Check the week’s plan, then tap “Looks good · make my list”.' : 'Plan the week first. The list holds only what you don’t already have, in real package sizes.'}</p>
-          <Link to="/plan" className="flex h-[50px] items-center justify-center rounded-xl border border-green bg-green text-[15px] font-semibold text-white no-underline">
-            Go to the week plan
-          </Link>
+          <LinkButton to="/plan" variant="primary" block>Go to the week plan</LinkButton>
         </EmptyState>
       </>
     );
   }
 
   const list = lists[Math.min(storeIdx, Math.max(0, lists.length - 1))];
-  const run = async (what: string, f: () => Promise<unknown>) => { setBusy(what); try { await f(); } finally { setBusy(null); } };
   const done = !!r.plan.doneShoppingAt;
   const notBought = r.shopping.filter((i) => i.state === 'notBought' && !i.isExtra);
   const allStores = data.stores.length ? data.stores : [{ id: 'store', name: 'Store', sortOrder: 0 }];
@@ -87,6 +82,7 @@ export function ShopScreen() {
         </div>
       )}
 
+      {error && <div className="mb-3"><Banner tone="orange" title="That didn’t work">{error}</Banner></div>}
       {done && (
         <div className="mb-3 flex flex-col gap-2">
           <Banner tone="green" title={`Shopping done ${fmtDate(r.plan.doneShoppingAt!)}`}>
@@ -129,15 +125,14 @@ export function ShopScreen() {
       </form>
 
       {!done && (
-        <div className="sticky bottom-0 -mx-5 mt-5 flex flex-col gap-1.5 border-t border-line-soft bg-bg/95 px-5 pb-2 pt-2.5 backdrop-blur">
-          {busy && <p role="status" className="m-0 text-center text-[13px] text-muted">{busy}…</p>}
+        <StickyBar status={busy}>
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <Button className="!px-3" disabled={!!busy} onClick={() => void run('Checking the pantry', () => refreshList(db, r.plan.id, today))}>Refresh</Button>
             <Button variant="primary" disabled={!!busy} onClick={() => void run('Saving', () => doneShopping(db, r.plan.id, today))}>
               Done shopping
             </Button>
           </div>
-        </div>
+        </StickyBar>
       )}
 
       <PriceSheet item={priceFor} name={priceFor ? (priceFor.ingredientId ? ings.byId.get(priceFor.ingredientId)?.name : priceFor.freeText) ?? '' : ''}

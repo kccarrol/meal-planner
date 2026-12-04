@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState';
 import { ScreenHeader } from '../components/ScreenHeader';
-import { Banner, BottomSheet, Button, Card, SectionTitle, Switch, Tag } from '../components/ui';
+import { Banner, BottomSheet, Button, Card, LinkButton, SectionTitle, StickyBar, Switch, Tag, useBusy } from '../components/ui';
 import { db } from '../data/db';
 import { todayISO, useSettings } from '../data/hooks';
 import type { ISODate, PlannedMeal, Recipe, Settings } from '../data/schema';
@@ -41,16 +41,9 @@ export function PlanScreen() {
   const newStart = today === thisWeek ? today : nextWeek;
   const current = useLiveQuery(async () => (await planForWeek(db, thisWeek)) ?? (await planForWeek(db, nextWeek)) ?? null, [thisWeek, nextWeek]);
   const recipes = useLiveQuery(async () => new Map((await db.recipes.toArray()).map((r) => [r.id, r])));
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useBusy();
   const [openMeal, setOpenMeal] = useState<string | null>(null);   // meal id
   const [swapFor, setSwapFor] = useState<string | null>(null);     // meal id
-
-  const run = async (what: string, f: () => Promise<unknown>) => {
-    setBusy(what);
-    setError(null);
-    try { await f(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(null); }
-  };
 
   if (settings === undefined || current === undefined || !recipes) return null;
   if (settings === null) {
@@ -94,16 +87,13 @@ export function PlanScreen() {
       />
       {error && <div className="mt-3"><Banner tone="orange" title="That didn’t work">{error}</Banner></div>}
 
-      <div className="sticky bottom-0 -mx-5 mt-5 flex flex-col gap-1.5 border-t border-line-soft bg-bg/95 px-5 pb-2 pt-2.5 backdrop-blur">
-        {busy && <p role="status" className="m-0 text-center text-[13px] text-muted">{busy}…</p>}
+      <StickyBar status={busy}>
         <div className="grid grid-cols-[auto_1fr] gap-2">
         <Button className="whitespace-nowrap !px-3" disabled={!!busy} onClick={() => void run('Shuffling', () => going ? replanFromToday(db, current.plan.id, today, undefined, Math.floor(Math.random() * 2 ** 31)) : shuffleRest(db, current.plan.id))}>
           Shuffle the rest
         </Button>
         {current.plan.status === 'active' ? (
-          <Link to="/shop" className="flex min-h-11 whitespace-nowrap items-center justify-center rounded-xl border border-green bg-green text-[15px] font-semibold text-white no-underline">
-            Go to the shopping list
-          </Link>
+          <LinkButton to="/shop" variant="primary" className="whitespace-nowrap">Go to the shopping list</LinkButton>
         ) : (
           <Button variant="primary" className="whitespace-nowrap !px-3" disabled={!!busy}
             onClick={() => void run('Saving', async () => { await acceptPlan(db, current.plan.id); nav('/shop'); })}>
@@ -111,7 +101,7 @@ export function PlanScreen() {
           </Button>
         )}
         </div>
-      </div>
+      </StickyBar>
 
       <MealSheet
         meal={meal} recipe={meal?.recipeId ? recipes.get(meal.recipeId) : undefined} names={personNames(settings)}
@@ -308,10 +298,7 @@ function MealSheet({ meal, recipe, source, names, onClose, onSwap, onKeep }: {
           <Button variant={meal.locked ? 'primary' : 'secondary'} aria-pressed={meal.locked} disabled={isSettled(meal)} onClick={() => onKeep(!meal.locked)}>
             {meal.locked ? '✓ Kept' : 'Keep this'}
           </Button>
-          <Link to={`/recipes/${encodeURIComponent(meal.recipeId ?? '')}`} state={{ back: '/plan' }}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink no-underline">
-            Recipe
-          </Link>
+          <LinkButton to={`/recipes/${encodeURIComponent(meal.recipeId ?? '')}`} state={{ back: '/plan' }}>Recipe</LinkButton>
         </div>
       )}>
       {meal && (

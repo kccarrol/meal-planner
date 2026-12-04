@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { EmptyState } from '../components/EmptyState';
 import { SlidersIcon } from '../components/icons';
-import { Banner, BottomSheet, Button, Card, SectionTitle, SegmentedControl, Tag } from '../components/ui';
+import { Banner, BottomSheet, Button, Card, LinkButton, SectionTitle, SegmentedControl, Tag, useBusy } from '../components/ui';
 import { backupDue } from '../data/backup';
 import { db } from '../data/db';
 import { todayISO, useIngredients, useSettings } from '../data/hooks';
@@ -18,7 +18,6 @@ import { confirmWeek, isMade, OUTCOME_LABEL, outcomeOf, replanFromToday, setOutc
 import { fmtDate, mealOrder, OutcomeTag, slotLabel } from './mealText';
 
 const longDate = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
-const linkButton = 'flex h-[50px] items-center justify-center rounded-xl border text-[15px] font-semibold no-underline';
 
 export function TodayScreen() {
   const settings = useSettings();
@@ -36,7 +35,7 @@ export function TodayScreen() {
   const [more, setMore] = useState<PlannedMeal | null>(null);
   const [checking, setChecking] = useState(false);
   const [missed, setMissed] = useState<PlannedMeal | null>(null);   // a meal just skipped: offer a replan
-  const [busy, setBusy] = useState<string | null>(null);
+  const { busy, error, run } = useBusy();
 
   const soon = settings?.expiringSoonDays ?? 3;
   const useSoon = useMemo(() => (data && ings
@@ -48,7 +47,6 @@ export function TodayScreen() {
   const active = [r, data.next].find((x) => x && x.plan.status !== 'draft') ?? undefined;
   const meals = active ? active.meals.filter((m) => m.date === today).sort((a, b) => mealOrder(a) - mealOrder(b)) : [];
   const title = (m: PlannedMeal) => (m.recipeId ? recipes.get(m.recipeId)?.title : undefined) ?? 'A meal';
-  const run = async (what: string, f: () => Promise<unknown>) => { setBusy(what); try { await f(); } finally { setBusy(null); } };
   const mark = (m: PlannedMeal, o: Outcome | 'planned') => run('Saving', async () => {
     await setOutcome(db, m.id, o, today);
     setMissed(o === 'skipped' || o === 'ateOut' ? m : null);
@@ -83,11 +81,11 @@ export function TodayScreen() {
               <li className="flex items-center gap-2"><Step n={1} done={planned} /> Check the plan</li>
               <li className="flex items-center gap-2"><Step n={2} done={false} /> Shop</li>
             </ol>
-            <Link to={planned ? '/shop' : '/plan'} className={`${linkButton} border-green bg-green text-white`}>
-              {planned ? 'Go to the shopping list' : 'Check the plan'}
-            </Link>
+            <LinkButton to={planned ? '/shop' : '/plan'} variant="primary" block>{planned ? 'Go to the shopping list' : 'Check the plan'}</LinkButton>
           </Card>
         )}
+
+        {error && <Banner tone="orange" title="That didn’t work">{error}</Banner>}
 
         {missed && active && (
           <Banner tone="orange" title={`${slotLabel(missed)} ${missed.outcome === 'ateOut' ? 'out' : 'skipped'}`}
@@ -114,7 +112,7 @@ export function TodayScreen() {
         ) : !shoppingDay && (
           <EmptyState title="No plan for this week">
             <p className="m-0 mb-3">Plan the week: meals for everyone, using what you have, and a list of only what’s missing.</p>
-            <Link to="/plan" className={`${linkButton} border-green bg-green text-white`}>Go to the week plan</Link>
+            <LinkButton to="/plan" variant="primary" block>Go to the week plan</LinkButton>
           </EmptyState>
         )}
 
@@ -151,9 +149,9 @@ export function TodayScreen() {
               <Button block variant="quiet" onClick={() => { const m = more; setMore(null); void mark(m, 'planned'); }}>Undo · not yet</Button>
             )}
             {more.recipeId && (
-              <Link to={`/recipes/${more.recipeId}`} state={{ back: '/' }} className={`${linkButton} border-line bg-surface text-ink`}>Recipe</Link>
+              <LinkButton to={`/recipes/${more.recipeId}`} state={{ back: '/' }} block>Recipe</LinkButton>
             )}
-            <Link to="/plan" className={`${linkButton} border-line bg-surface text-ink`}>Swap it on the week plan</Link>
+            <LinkButton to="/plan" block>Swap it on the week plan</LinkButton>
           </div>
         )}
       </BottomSheet>
