@@ -49,7 +49,7 @@ export function MealSheet({ meal, recipe, source, names, onClose, onSwap, onKeep
             </ul>
           </div>
           {meal.prepNotes?.length ? (
-            <Banner tone="blue" title="For the little one">{meal.prepNotes.join(' ')}</Banner>
+            <Banner tone="info" title="For the little one">{meal.prepNotes.join(' ')}</Banner>
           ) : null}
           {meal.locked && <p className="m-0 text-[13px] text-muted">Kept: Shuffle the rest won’t change it.</p>}
         </div>
@@ -95,7 +95,7 @@ export function SwapSheet({ planId, meal, recipes, today, onClose, onPick }: {
 
 /** How a swap changes the week's shopping bill. */
 function PriceTag({ cents }: { cents: number }) {
-  if (cents <= -1) return <Tag tone="green">Saves {formatCents(-cents)}</Tag>;
+  if (cents <= -1) return <Tag tone="brand">Saves {formatCents(-cents)}</Tag>;
   if (cents >= 1) return <Tag tone="orange">Costs {formatCents(cents)} more</Tag>;
   return <Tag>Same price</Tag>;
 }

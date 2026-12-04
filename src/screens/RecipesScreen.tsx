@@ -156,7 +156,7 @@ function RecipeRow({ card: { recipe: r, facts, costCents, rating }, back }: { ca
         <span className="text-[13px] text-muted">{meta}</span>
         {(rating || !facts.verified || r.source !== 'starter') && (
           <span className="mt-0.5 flex flex-wrap gap-1.5">
-            {rating === 'fav' && <Tag tone="green">★ Favorite</Tag>}
+            {rating === 'fav' && <Tag tone="brand">★ Favorite</Tag>}
             {rating === 'dislike' && <Tag>Not planned</Tag>}
             {!facts.verified && <Tag tone="orange">Not checked for nuts</Tag>}
             {r.source !== 'starter' && <Tag>{r.starterId ? 'Your version' : 'Yours'}</Tag>}

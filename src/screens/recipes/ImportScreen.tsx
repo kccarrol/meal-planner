@@ -65,8 +65,8 @@ export function ImportScreen() {
             <p className="m-0 text-[13px] text-muted">Your helper fetches the page and sends back only its recipe. Recipes you import are for your own use.</p>
           </>
         ) : (
-          <Banner tone="blue" title="Set up your import helper first"
-            action={<Link to="/settings#import" className="font-semibold text-blue-ink">Set up</Link>}>
+          <Banner tone="info" title="Set up your import helper first"
+            action={<Link to="/settings#import" className="font-semibold text-info-ink">Set up</Link>}>
             Phones can’t read other websites directly, so this uses a tiny free helper you run yourself. It takes about 10 minutes, once. Pasting the recipe’s text works without it.
           </Banner>
         )}

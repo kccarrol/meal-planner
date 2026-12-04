@@ -62,13 +62,13 @@ export function TodayScreen() {
       <Header />
       <div className="flex flex-col gap-3">
         {due && (
-          <Banner tone="blue" title="Time for a backup" action={<Link to="/settings" className="font-semibold text-blue-ink">Back up</Link>}>
+          <Banner tone="info" title="Time for a backup" action={<Link to="/settings" className="font-semibold text-info-ink">Back up</Link>}>
             It’s been over a week. A backup keeps your pantry and recipes safe.
           </Banner>
         )}
 
         {check && (
-          <Banner tone="green" title="How did last week go?"
+          <Banner tone="brand" title="How did last week go?"
             action={<Button variant="secondary" onClick={() => setChecking(true)}>Check</Button>}>
             {`${fmtDate(check.plan.startDate)} – ${fmtDate(addDays(check.plan.startDate, 6))}: we counted every meal as made. Fix any that weren’t.`}
           </Banner>
@@ -168,7 +168,7 @@ function Header() {
       eyebrow={longDate.format(new Date(`${todayISO()}T00:00:00Z`))}
       title="Today"
       action={
-        <Link to="/settings" aria-label="Settings" className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface text-ink">
+        <Link to="/settings" aria-label="Settings" className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-card">
           <SlidersIcon />
         </Link>
       }
@@ -178,7 +178,7 @@ function Header() {
 
 function Step({ n, done }: { n: number; done: boolean }) {
   return (
-    <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${done ? 'bg-green text-white' : 'border-2 border-control text-muted'}`}>
+    <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${done ? 'bg-brand text-on-brand' : 'border-2 border-control text-muted'}`}>
       {done ? '✓' : n}
     </span>
   );
@@ -191,18 +191,18 @@ function MealRow({ meal, title, busy, onToggle, onMore }: { meal: PlannedMeal; t
     <div className="flex min-h-16 items-center gap-2 px-2 py-2" data-testid={`today-${meal.slotKey}`}>
       <button type="button" role="checkbox" aria-checked={made} aria-label={`Mark ${title} as made`} disabled={busy || notMade} onClick={onToggle}
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent">
-        <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[15px] font-bold ${made ? 'border-green bg-green text-white' : 'border-control text-transparent'}`}>✓</span>
+        <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[15px] font-bold ${made ? 'border-brand-edge bg-brand text-on-brand' : 'border-control text-transparent'}`}>✓</span>
       </button>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-[13px] font-semibold text-muted">{slotLabel(meal)}</span>
         <span className={`text-[15px] font-semibold ${made || notMade ? 'text-muted' : ''} ${notMade ? 'line-through' : ''}`}>{title}</span>
         <span className="flex flex-wrap gap-1.5">
-          {meal.kind === 'leftover' && <Tag tone="blue">Leftovers</Tag>}
+          {meal.kind === 'leftover' && <Tag tone="info">Leftovers</Tag>}
           <OutcomeTag meal={meal} />
         </span>
       </span>
       <button type="button" aria-label={`More options for ${title}`} onClick={onMore} disabled={busy}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-transparent text-xl font-bold text-muted">⋯</button>
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent text-xl font-bold text-muted">⋯</button>
     </div>
   );
 }
@@ -228,7 +228,7 @@ function WeekCheck({ open, meals, title, today, planId, onClose }: {
               <div key={m.id} className="flex flex-col gap-1.5">
                 <span className="text-[15px]"><span className="text-muted">{slotLabel(m)} · </span><span className="font-semibold">{title(m)}</span></span>
                 <SegmentedControl size="sm" label={`${slotLabel(m)}, ${fmtDate(d)}`} value={changes[m.id] ?? outcomeOf(m) ?? 'made'}
-                  options={[{ value: 'made', label: 'Made' }, { value: 'half', label: 'Half' }, { value: 'skipped', label: 'Didn’t' }, { value: 'ateOut', label: 'Ate out' }]}
+                  options={[{ value: 'made', label: 'Made' }, { value: 'half', label: 'Half' }, { value: 'skipped', label: 'Didn’t', warn: true }, { value: 'ateOut', label: 'Ate out' }]}
                   onChange={(v) => setChanges((c) => ({ ...c, [m.id]: v }))} />
               </div>
             ))}

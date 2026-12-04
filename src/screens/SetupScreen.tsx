@@ -33,7 +33,7 @@ export function SetupScreen() {
         <span className="text-[13px] font-medium text-muted">Set up · step {step + 1} of {STEPS.length}</span>
         <h1 className="m-0 font-display text-[28px] font-bold leading-tight">{STEPS[step]}</h1>
         <div className="mt-2 grid grid-cols-4 gap-1.5" aria-hidden>
-          {STEPS.map((s, i) => <span key={s} className={`h-1.5 rounded-full ${i <= step ? 'bg-green' : 'bg-line'}`} />)}
+          {STEPS.map((s, i) => <span key={s} className={`h-1.5 rounded-full ${i <= step ? 'bg-brand' : 'bg-line'}`} />)}
         </div>
       </header>
 
@@ -87,7 +87,7 @@ function WhoStep({ a, set }: StepProps) {
                   Child {i + 1}, age
                   <select value={k.ageYears} aria-label={`Child ${i + 1} age`}
                     onChange={(e) => set({ kids: a.kids.map((x, j) => (j === i ? { ageYears: Number(e.target.value), includeInPlans: Number(e.target.value) >= 1 } : x)) })}
-                    className="min-h-11 rounded-xl border border-control bg-surface px-2 text-[16px] text-ink">
+                    className="min-h-11 rounded-2xl border border-control bg-surface px-2 text-[16px] text-ink">
                     {AGES.map((n) => <option key={n} value={n}>{n === 0 ? 'under 1' : n}</option>)}
                   </select>
                 </label>
