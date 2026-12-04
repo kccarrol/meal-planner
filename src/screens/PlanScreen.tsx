@@ -16,25 +16,12 @@ import type { SwapOption } from '../planner/engine';
 import {
   acceptPlan, generatePlan, planForWeek, setKept, setTightWeek, shuffleRest, swapChoices, swapMeal, type PlanRecords
 } from '../planner/plans';
+import { changeLunches, isSettled, replanFromToday, setTightWeekFrom, swapChoicesFrom, swapMealFrom, underWay } from '../planner/week';
+import type { LunchOverride } from '../planner/engine';
+import { fmtDate, mealOrder as order, OutcomeTag, sentence, slotLabel } from './mealText';
 import { dayList, sundayPrep } from '../planner/prep';
 
-const dateFmt = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
-const fmtDate = (d: ISODate) => dateFmt.format(new Date(`${d}T00:00:00Z`));
 const DAY_NAME = { sat: 'Saturday', sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday' } as const;
-
-const RANK = { breakfast: 0, lunch: 2, dinner: 3, snack: 4 } as const;
-const order = (m: PlannedMeal) => RANK[m.slot] + (m.smoothie ? 1 : 0) + (m.group === 'kids' ? 0.5 : 0);
-
-export function slotLabel(m: PlannedMeal): string {
-  if (m.smoothie) return 'Smoothie';
-  if (m.slot === 'lunch') {
-    if (m.daycare) return 'Daycare lunch';
-    if (m.group === 'adults') return m.packed ? 'Packed lunch · adults' : 'Lunch · adults';
-    if (m.group === 'kids') return m.packed ? 'Packed lunch · kids' : 'Lunch · kids';
-    return m.packed ? 'Packed lunch' : 'Lunch';
-  }
-  return m.slot[0]!.toUpperCase() + m.slot.slice(1);
-}
 
 function personNames(s: Settings | null | undefined): Map<string, string> {
   return new Map([
@@ -42,9 +29,6 @@ function personNames(s: Settings | null | undefined): Map<string, string> {
     ...(s?.kids ?? []).map((k): [string, string] => [k.id, k.name || `the ${k.ageYears}-year-old`])
   ]);
 }
-
-/** Explanations are built from phrases ("makes 1 more lunch · 20 min"): start them with a capital. */
-const sentence = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 const servingsText = (n: number) => `${Math.round(n * 10) / 10} ${Math.abs(n - 1) < 0.05 ? 'serving' : 'servings'}`;
 
@@ -97,20 +81,23 @@ export function PlanScreen() {
 
   const meal = openMeal ? current.meals.find((m) => m.id === openMeal) : undefined;
   const swapMealRow = swapFor ? current.meals.find((m) => m.id === swapFor) : undefined;
+  const going = underWay(current, today);   // the week has started: changes keep what's been made
   return (
     <>
       <ScreenHeader eyebrow={`${fmtDate(current.plan.startDate)} – ${fmtDate(addDays(current.plan.startDate, 6))}`} title="Week plan" />
       <PlanView
         r={current} recipes={recipes} settings={settings} busy={busy}
         onOpen={setOpenMeal}
-        onTight={(v) => void run('Re-planning for a tight week', () => setTightWeek(db, current.plan.id, v))}
+        onTight={(v) => void run('Re-planning for a tight week', () => going ? setTightWeekFrom(db, current.plan.id, v, today) : setTightWeek(db, current.plan.id, v))}
+        today={today}
+        onLunches={(date, l) => void run('Re-planning that day’s lunches', () => changeLunches(db, current.plan.id, date, l, today))}
       />
       {error && <div className="mt-3"><Banner tone="orange" title="That didn’t work">{error}</Banner></div>}
 
       <div className="sticky bottom-0 -mx-5 mt-5 flex flex-col gap-1.5 border-t border-line-soft bg-bg/95 px-5 pb-2 pt-2.5 backdrop-blur">
         {busy && <p role="status" className="m-0 text-center text-[13px] text-muted">{busy}…</p>}
         <div className="grid grid-cols-[auto_1fr] gap-2">
-        <Button className="whitespace-nowrap !px-3" disabled={!!busy} onClick={() => void run('Shuffling', () => shuffleRest(db, current.plan.id))}>
+        <Button className="whitespace-nowrap !px-3" disabled={!!busy} onClick={() => void run('Shuffling', () => going ? replanFromToday(db, current.plan.id, today, undefined, Math.floor(Math.random() * 2 ** 31)) : shuffleRest(db, current.plan.id))}>
           Shuffle the rest
         </Button>
         {current.plan.status === 'active' ? (
@@ -134,12 +121,12 @@ export function PlanScreen() {
         onKeep={(v) => meal && void setKept(db, meal.id, v)}
       />
       <SwapSheet
-        planId={current.plan.id} meal={swapMealRow} recipes={recipes}
+        planId={current.plan.id} meal={swapMealRow} recipes={recipes} going={going} today={today}
         onClose={() => setSwapFor(null)}
         onPick={(o) => {
           const m = swapMealRow!;
           setSwapFor(null);
-          void run('Swapping', () => swapMeal(db, current.plan.id, m.slotKey, o.option));
+          void run('Swapping', () => going ? swapMealFrom(db, current.plan.id, m.slotKey, o.option, today) : swapMeal(db, current.plan.id, m.slotKey, o.option));
         }}
       />
     </>
@@ -155,9 +142,10 @@ function Making() {
   );
 }
 
-function PlanView({ r, recipes, settings, busy, onOpen, onTight }: {
+function PlanView({ r, recipes, settings, busy, onOpen, onTight, today, onLunches }: {
   r: PlanRecords; recipes: Map<string, Recipe>; settings: Settings; busy: string | null;
   onOpen: (mealId: string) => void; onTight: (v: boolean) => void;
+  today: ISODate; onLunches: (date: ISODate, l: LunchOverride | null) => void;
 }) {
   const t = r.plan.totals;
   const days = useMemo(() => {
@@ -206,7 +194,12 @@ function PlanView({ r, recipes, settings, busy, onOpen, onTight }: {
 
       <SectionTitle>The week</SectionTitle>
       <div className="flex flex-col gap-2.5">
-        {days.map(([date, meals], i) => <DayCard key={date} date={date} meals={meals} title={title} onOpen={onOpen} defaultOpen={i === 0} />)}
+        {days.map(([date, meals]) => (
+          <DayCard key={date} date={date} meals={meals} title={title} onOpen={onOpen}
+            defaultOpen={date === (today > r.plan.startDate ? today : r.plan.startDate)} past={date < today}
+            override={r.plan.overrides[date]} usual={settings.lunchSchedule[weekdayOf(date)]}
+            onLunches={date >= today && !busy ? (l) => onLunches(date, l) : undefined} />
+        ))}
       </div>
 
       {prep.items.length > 0 && (
@@ -234,10 +227,15 @@ function PlanView({ r, recipes, settings, busy, onOpen, onTight }: {
   );
 }
 
-function DayCard({ date, meals, title, onOpen, defaultOpen }: {
+function DayCard({ date, meals, title, onOpen, defaultOpen, past, override, usual, onLunches }: {
   date: ISODate; meals: PlannedMeal[]; title: (m: PlannedMeal) => string; onOpen: (id: string) => void; defaultOpen: boolean;
+  past: boolean; override?: LunchOverride; usual?: Settings['lunchSchedule'][keyof Settings['lunchSchedule']];
+  onLunches?: (l: LunchOverride | null) => void;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const [lunchSheet, setLunchSheet] = useState(false);
+  const hasDaycare = (usual ?? []).some((g) => g.mode === 'daycare');
+  const closed = !!override?.length && override.every((g) => g.group === 'all' && g.mode === 'home');
   const dinner = meals.find((m) => m.slot === 'dinner');
   const others = meals.filter((m) => m !== dinner);
   const id = `day-${date}`;
@@ -246,7 +244,7 @@ function DayCard({ date, meals, title, onOpen, defaultOpen }: {
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
         className="flex min-h-16 w-full items-center justify-between gap-3 rounded-[14px] bg-transparent px-4 py-3 text-left text-ink">
         <span className="flex min-w-0 flex-col">
-          <span className="text-[13px] font-semibold text-muted">{DAY_NAME[weekdayOf(date)]} · {fmtDate(date).split(', ')[1]}</span>
+          <span className="text-[13px] font-semibold text-muted">{DAY_NAME[weekdayOf(date)]} · {fmtDate(date).split(', ')[1]}{past ? ' · done' : ''}{closed ? ' · daycare closed' : ''}</span>
           <span className="text-[16px] font-semibold leading-snug">{dinner ? title(dinner) : 'No dinner planned'}</span>
           {!open && <span className="truncate text-[13px] text-muted">{others.map(title).join(' · ')}</span>}
         </span>
@@ -261,7 +259,8 @@ function DayCard({ date, meals, title, onOpen, defaultOpen }: {
                 <span className="flex w-full items-center justify-between gap-2">
                   <span className="text-[12px] font-bold uppercase tracking-[0.05em] text-muted">{slotLabel(m)}</span>
                   <span className="flex gap-1.5">
-                    {m.locked && <Tag tone="green">Kept</Tag>}
+                    <OutcomeTag meal={m} />
+                    {m.locked && !isSettled(m) && <Tag tone="green">Kept</Tag>}
                     {m.kind === 'leftover' && <Tag tone="blue">Leftovers</Tag>}
                   </span>
                 </span>
@@ -270,8 +269,29 @@ function DayCard({ date, meals, title, onOpen, defaultOpen }: {
               </button>
             </li>
           ))}
+          {onLunches && hasDaycare && (
+            <li className="border-t border-line-soft px-4 py-2">
+              <Button variant="quiet" className="!px-0" onClick={() => setLunchSheet(true)}>Change lunches</Button>
+            </li>
+          )}
         </ul>
       )}
+      <BottomSheet open={lunchSheet} onClose={() => setLunchSheet(false)} title={`${DAY_NAME[weekdayOf(date)]}’s lunches`}>
+        <div role="radiogroup" aria-label="Lunches" className="flex flex-col gap-2 pb-2">
+          {[
+            { label: 'As usual', hint: 'Packed daycare lunch for the kids; the adults eat at home', value: null as LunchOverride | null, on: !closed },
+            { label: 'Daycare closed', hint: 'Everyone has lunch at home together', value: [{ group: 'all', mode: 'home' }] as LunchOverride, on: closed }
+          ].map((o) => (
+            <button key={o.label} type="button" role="radio" aria-checked={o.on}
+              onClick={() => { setLunchSheet(false); if (!o.on) onLunches?.(o.value); }}
+              className={`flex flex-col items-start gap-0.5 rounded-[14px] border px-4 py-3 text-left text-ink ${o.on ? 'border-2 border-green bg-green-wash' : 'border-line bg-surface'}`}>
+              <span className="text-[15px] font-semibold">{o.label}</span>
+              <span className="text-[13px] text-muted">{o.hint}</span>
+            </button>
+          ))}
+          <p className="m-0 text-[13px] text-muted">Only this day’s lunches (and leftovers made from them) are planned again.</p>
+        </div>
+      </BottomSheet>
     </Card>
   );
 }
@@ -284,8 +304,8 @@ function MealSheet({ meal, recipe, source, names, onClose, onSwap, onKeep }: {
     <BottomSheet open={!!meal} onClose={onClose} title={recipe?.title ?? 'Meal'}
       footer={meal && (
         <div className="grid grid-cols-3 gap-2">
-          <Button onClick={onSwap}>Swap</Button>
-          <Button variant={meal.locked ? 'primary' : 'secondary'} aria-pressed={meal.locked} onClick={() => onKeep(!meal.locked)}>
+          <Button onClick={onSwap} disabled={isSettled(meal)}>Swap</Button>
+          <Button variant={meal.locked ? 'primary' : 'secondary'} aria-pressed={meal.locked} disabled={isSettled(meal)} onClick={() => onKeep(!meal.locked)}>
             {meal.locked ? '✓ Kept' : 'Keep this'}
           </Button>
           <Link to={`/recipes/${encodeURIComponent(meal.recipeId ?? '')}`} state={{ back: '/plan' }}
@@ -316,8 +336,8 @@ function MealSheet({ meal, recipe, source, names, onClose, onSwap, onKeep }: {
   );
 }
 
-function SwapSheet({ planId, meal, recipes, onClose, onPick }: {
-  planId: string; meal?: PlannedMeal; recipes: Map<string, Recipe>; onClose: () => void; onPick: (o: SwapOption) => void;
+function SwapSheet({ planId, meal, recipes, going, today, onClose, onPick }: {
+  planId: string; meal?: PlannedMeal; recipes: Map<string, Recipe>; going: boolean; today: ISODate; onClose: () => void; onPick: (o: SwapOption) => void;
 }) {
   const [choices, setChoices] = useState<SwapOption[] | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -327,9 +347,10 @@ function SwapSheet({ planId, meal, recipes, onClose, onPick }: {
     if (!meal) return;
     let live = true;
     // let the sheet open before the work starts
-    const t = setTimeout(() => { void swapChoices(db, planId, meal.slotKey).then((c) => { if (live) setChoices(c); }); }, 30);
+    const find = going ? swapChoicesFrom(db, planId, meal.slotKey, today) : swapChoices(db, planId, meal.slotKey);
+    const t = setTimeout(() => { void find.then((c) => { if (live) setChoices(c); }); }, 30);
     return () => { live = false; clearTimeout(t); };
-  }, [planId, meal?.slotKey, meal]);
+  }, [planId, meal?.slotKey, meal, going, today]);
   const choice = picked !== null ? choices?.[picked] : undefined;
   return (
     <BottomSheet open={!!meal} onClose={onClose} title={`Swap ${meal ? slotLabel(meal).toLowerCase() : 'meal'}`}

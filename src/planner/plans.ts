@@ -84,17 +84,20 @@ export function lockedOptions(meals: PlannedMeal[]): Record<string, Option> {
 export interface PlanRecords { plan: MealPlan; meals: PlannedMeal[]; shopping: ShoppingItem[] }
 
 /** Turns the planner's result into database rows. Pure, so it is tested without a database. */
-export function toRecords(input: PlannerInput, result: PlanResult, planId: Id = newId(), extra: Partial<MealPlan> = {}): PlanRecords {
+export function toRecords(
+  input: PlannerInput, result: PlanResult, planId: Id = newId(), extra: Partial<MealPlan> = {}, kept?: Set<string>
+): PlanRecords {
   const e = result.evaluation;
   const idOf = new Map(result.meals.map((m) => [m.slot.key, newId()]));
-  const lockedKeys = new Set(Object.keys(input.locked ?? {}));
+  const lockedKeys = kept ?? new Set(Object.keys(input.locked ?? {}));
   const meals: PlannedMeal[] = result.meals.map((m) => ({
     id: idOf.get(m.slot.key)!, planId, slotKey: m.slot.key,
     date: m.slot.date, slot: m.slot.mealType, group: m.slot.group,
     ...(m.slot.smoothie ? { smoothie: true } : {}), ...(m.slot.daycare ? { daycare: true } : {}), ...(m.slot.packed ? { packed: true } : {}),
-    kind: m.option.type,
+    kind: m.option.type === 'recipe' ? 'recipe' : 'leftover',
     recipeId: m.recipeId,
     ...(m.option.type === 'leftover' ? { leftoverOfMealId: idOf.get(m.option.fromSlot) } : {}),
+    ...(m.option.type === 'cooked' && m.option.mealId ? { leftoverOfMealId: m.option.mealId } : {}),
     servings: m.servings,
     portions: m.portions,
     ...(m.side ? { side: { ingredientId: m.side.ingredientId, qtyBase: m.side.qtyBase } } : {}),
@@ -175,7 +178,7 @@ export async function planForWeek(db: MealPlannerDB, startDate: ISODate): Promis
   return { plan: p, meals, shopping };
 }
 
-async function loadPlan(db: MealPlannerDB, planId: Id): Promise<PlanRecords> {
+export async function loadPlan(db: MealPlannerDB, planId: Id): Promise<PlanRecords> {
   const p = await db.mealPlans.get(planId);
   if (!p) throw new Error('That plan is gone. Make a new one.');
   const [meals, shopping] = await Promise.all([

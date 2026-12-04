@@ -191,7 +191,7 @@ export function RecipeScreen() {
 export function BackLink({ to, label }: { to?: string; label?: string }) {
   const state = useLocation().state as { back?: string } | null;
   const back = to ?? state?.back ?? '/recipes';
-  label ??= back.startsWith('/plan') ? '‹ Plan' : '‹ Recipes';
+  label ??= back.startsWith('/plan') ? '‹ Plan' : back === '/' ? '‹ Today' : '‹ Recipes';
   return <Link to={back} className="mb-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-green-text no-underline">{label}</Link>;
 }
 

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useSettings } from './data/hooks';
+import { todayISO, useSettings } from './data/hooks';
+import { db } from './data/db';
+import { autoComplete } from './planner/week';
 import { SetupScreen } from './screens/SetupScreen';
 import { BottomNav } from './components/BottomNav';
 import { TodayScreen } from './screens/TodayScreen';
@@ -18,6 +20,9 @@ export function App() {
   const main = useRef<HTMLElement>(null);
   // <main> is the scroller, so a new page has to be put back at its top.
   useEffect(() => { main.current?.scrollTo(0, 0); }, [pathname]);
+  // Meals from days gone by count as made (INV-5): the pantry follows along without any taps.
+  const ready = !!settings;
+  useEffect(() => { if (ready) void autoComplete(db, todayISO()); }, [ready]);
   if (settings === undefined) return <div className="h-dvh bg-bg" aria-busy="true" />;
   // First run: setup until settings exist.
   if (settings === null) {

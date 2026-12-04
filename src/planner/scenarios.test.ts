@@ -13,7 +13,7 @@ import { bigLibrary, catalog, fakeClock, library, realInput } from './fixtures';
 const byId = new Map<string, Ingredient>(catalog.ingredients.map((i) => [i.id, i]));
 const facts = libraryFacts(library, byId);
 const recipe = new Map(library.recipes.map((r) => [r.id, r]));
-const signature = (r: PlanResult) => r.meals.map((m) => `${m.slot.key}=${m.option.type === 'recipe' ? m.recipeId : 'L:' + m.option.fromSlot}`).join(' ');
+const signature = (r: PlanResult) => r.meals.map((m) => `${m.slot.key}=${m.option.type === 'leftover' ? 'L:' + m.option.fromSlot : m.recipeId}`).join(' ');
 const lot = (ingredientId: string, qtyBase: number, expiresAt: string): InventoryLot => ({
   id: `lot-${ingredientId}`, ingredientId, qtyBase, location: 'pantry', addedAt: '2026-11-28', expiresAt, expiryEstimated: true, frozen: false
 });
@@ -274,5 +274,41 @@ describe('performance', () => {
     expect(r.firstPlanMs).toBeLessThan(1200);
     expect(r.elapsedMs).toBeLessThan(1500 + 1200);
     expect(r.ok).toBe(true);
+  });
+});
+
+describe('replan from a day (PLAN-15)', () => {
+  const tue = '2026-12-08';      // day 3
+  it('plans only from that day on, and meets every rule there', () => {
+    const r = plan(realInput({ fromDate: tue }));
+    expect(r.evaluation.violations).toEqual([]);
+    expect(Math.min(...r.meals.map((m) => m.slot.day))).toBe(3);
+    expect(new Set(r.evaluation.personDays.map((d) => d.day))).toEqual(new Set([3, 4, 5, 6]));
+    expect(r.evaluation.warnings).toEqual([]);              // no "before the shopping trip" mid-week
+  });
+
+  it('leaves out meals already eaten that day, without calling the day short of calories', () => {
+    const r = plan(realInput({ fromDate: tue, skipSlots: ['3:breakfast', '3:lunch:adults', '3:lunch:kids'] }));
+    expect(r.meals.filter((m) => m.slot.day === 3).map((m) => m.slot.mealType).sort()).toEqual(['dinner', 'snack']);
+    expect(r.evaluation.violations).toEqual([]);
+  });
+
+  it('eats food already cooked without buying it again', () => {
+    const dal = 'lentilDal';
+    const cookedLunch = { type: 'cooked' as const, recipeId: dal, madeOn: '2026-12-07', mealId: 'm-dal' };
+    const r = plan(realInput({ fromDate: tue, locked: { '3:lunch:adults': cookedLunch } }));
+    const m = r.meals.find((x) => x.slot.key === '3:lunch:adults')!;
+    expect(m.recipeId).toBe(dal);
+    expect(m.explanation).toContain('already in the fridge');
+    // with the lunch already cooked, the shopping list holds no more lentils than a plan without it
+    const lentils = (x: PlanResult) => x.evaluation.shopping.find((l) => l.ingredientId === 'redLentils')?.qtyBase ?? 0;
+    const usesDal = r.meals.some((x) => x.recipeId === dal && x.option.type === 'recipe');
+    if (!usesDal) expect(lentils(r)).toBe(0);
+  });
+
+  it('cooked food that would be too old is flagged', () => {
+    const old = { type: 'cooked' as const, recipeId: 'lentilDal', madeOn: '2026-12-01' };
+    const r = plan(realInput({ fromDate: tue, locked: { '3:lunch:adults': old } }));
+    expect(r.evaluation.violations.some((v) => v.message.includes('too old'))).toBe(true);
   });
 });

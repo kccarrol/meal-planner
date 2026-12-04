@@ -124,6 +124,7 @@ export function pantryRows(lots: InventoryLot[], byId: Map<Id, Ingredient>, toda
     if (!ingredient) continue;
     const daysLeft = daysBetween(today, lot.expiresAt);
     const status = ingredient.trackMode === 'status';
+    if (!status && lot.qtyBase <= 1e-6) continue;      // used up (kept in the database so a meal can be undone)
     const badge: Badge = status ? null
       : daysLeft < 0 ? { kind: 'expired', text: 'Expired' }
       : daysLeft <= soonDays ? { kind: 'soon', text: useByText(lot.expiresAt, today) } : null;

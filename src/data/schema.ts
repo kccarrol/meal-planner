@@ -186,6 +186,8 @@ export interface MealPlan {
   /** Rules the plan breaks, in plain words (PLAN-16). Empty when every hard rule holds. */
   blockingRules?: string[];
   createdAt?: string;                      // ISO date-time
+  doneShoppingAt?: ISODate;
+  replannedAt?: ISODate;
 }
 
 export interface PlanTotals {
@@ -208,8 +210,12 @@ export interface PlannedMeal {
   vegSideGrams?: number;                   // frozen-veg side (house rule: a vegetable with every dinner)
   prepNotes?: string[];                    // for young children
   locked: boolean;
+  /** planned → cooked (ticked or confirmed), skipped ("Didn't make it"), ateOut, or unknown (its day passed: assumed made). */
   outcome: 'planned' | 'cooked' | 'skipped' | 'ateOut' | 'unknown';
   outcomeAt?: ISODate;
+  madeFraction?: number;                   // "Made half": 0.5 (cooked or unknown only)
+  /** What making it took from the pantry, so a changed outcome can put it back. */
+  deducted?: { lotId: Id; qtyBase: number }[];
   explanation: string;                     // "uses spinach expiring Tue · 20 min · with bananas on the side"
 }
 
@@ -223,6 +229,7 @@ export interface ShoppingItem {
   state: 'open' | 'bought' | 'notBought';
   boughtStoreId?: Id; actualCents?: Cents;
   isExtra: boolean;
+  lotId?: Id;                              // the pantry item a check-off added, so unchecking takes it out again
 }
 
 export interface Meta { schemaVersion: number; catalogVersion: number; starterLibraryVersion: number; }

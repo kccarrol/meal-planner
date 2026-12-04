@@ -31,11 +31,19 @@ export interface PlannerInput {
   locked?: Record<string, Option>;    // slot key → kept meal ("Keep this")
   lunchOverrides?: Record<ISODate, LunchOverride>;
   lastWeekDinners?: string[];         // recipe ids
+  /** Replan from this date (PLAN-15): earlier days are already eaten and aren't planned again. */
+  fromDate?: ISODate;
+  /** Slots already eaten or decided on the replan day, left out of the new plan. */
+  skipSlots?: string[];
   timeBudgetMs?: number;              // default 2000
   now?: () => number;                 // injectable clock for tests
 }
 
-export type Option = { type: 'recipe'; recipeId: string } | { type: 'leftover'; fromSlot: string };
+export type Option =
+  | { type: 'recipe'; recipeId: string }
+  | { type: 'leftover'; fromSlot: string }
+  /** Food already cooked before a replan (PLAN-15): eaten from the fridge, nothing to buy. */
+  | { type: 'cooked'; recipeId: string; madeOn: ISODate; mealId?: string };
 
 export interface SlotDef {
   key: string;            // e.g. "3:dinner", "4:lunch:kids"
@@ -196,6 +204,8 @@ interface Ctx {
   bought: Map<string, { expires: ISODate; daysLeft: number }>; // purchase on shopping day: use-by and life after the plan
   lotDaysLeft: Map<string, number>;
   easyNightPossible: boolean;
+  fromDay: number;                                 // first day planned (0 unless replanning)
+  partialDays: Set<number>;                        // days with some meals already eaten (no full-day checks)
 }
 
 function preferredShelf(ing: Ingredient): number {
@@ -322,7 +332,10 @@ function prepare(input: PlannerInput): Ctx {
   }
 
   const planEnd = addDays(input.startDate, DAYS - 1);
-  const slots = buildSlots(s, people, input.startDate, input.lunchOverrides ?? {});
+  const skip = new Set(input.skipSlots ?? []);
+  const fromDay = input.fromDate ? Math.max(0, daysBetween(input.startDate, input.fromDate)) : 0;
+  const slots = buildSlots(s, people, input.startDate, input.lunchOverrides ?? {}).filter((x) => x.day >= fromDay && !skip.has(x.key));
+  const partialDays = new Set(input.skipSlots?.map((k) => Number(k.split(':')[0])).filter((d) => d >= fromDay) ?? []);
   const rules = s.houseRules ?? defaultHouseRules();
   const ctx: Ctx = {
     input, s, v: { ...defaultVariety(), ...s.variety }, people, personLabel, ingredients, recipes, lines, facts, slots,
@@ -336,14 +349,15 @@ function prepare(input: PlannerInput): Ctx {
     sideChoices: new Map(),
     dates: Array.from({ length: DAYS }, (_, d) => addDays(input.startDate, d)),
     bought: new Map(input.ingredients.map((i) => {
-      const expires = addDays(input.startDate, preferredShelf(i));
+      const expires = addDays(addDays(input.startDate, fromDay), preferredShelf(i));   // bought on the (re)plan's first day
       return [i.id, { expires, daysLeft: daysBetween(planEnd, expires) }];
     })),
     lotDaysLeft: new Map(input.inventory.map((l) => [l.id, daysBetween(planEnd, l.expiresAt)])),
     milkId: input.ingredients.find((i) => i.name === 'whole milk')?.id,
     vegSideId: input.ingredients.find((i) => i.name === 'frozen mixed vegetables')?.id,
     capsByRecipe: new Map(),
-    easyNightPossible: false
+    easyNightPossible: false,
+    fromDay, partialDays
   };
   const capped = new Set(rules.ingredientWeeklyCaps.map((c) => c.ingredientId));
   for (const r of input.recipes) {
@@ -421,7 +435,7 @@ function rootSlot(a: Assignment, key: string): string | undefined {
   for (let i = 0; i < DAYS * 4; i++) {          // sources are always earlier, so chains end
     const o = a.get(k);
     if (!o) return undefined;
-    if (o.type === 'recipe') return k;
+    if (o.type !== 'leftover') return k;
     k = o.fromSlot;
   }
   return undefined;
@@ -430,7 +444,7 @@ function rootSlot(a: Assignment, key: string): string | undefined {
 function recipeOf(a: Assignment, key: string): string | undefined {
   const root = rootSlot(a, key);
   const o = root ? a.get(root) : undefined;
-  return o?.type === 'recipe' ? o.recipeId : undefined;
+  return o && o.type !== 'leftover' ? o.recipeId : undefined;
 }
 
 interface Demand { ingredientId: string; qty: number; order: number; date: ISODate; slotKey: string; day: number; mealType: MealType }
@@ -476,7 +490,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   // toddler milk (a daily staple, counted in intake and cost)
   const milk = ctx.milkId ? ctx.ingredients.get(ctx.milkId) : undefined;
   const toddlers = ctx.people.filter(isYoung);
-  if (milk) for (let d = 0; d < DAYS; d++) for (const t of toddlers) addFood(d, t.id, milk, TODDLER_MILK_ML);
+  if (milk) for (let d = ctx.fromDay; d < DAYS; d++) for (const t of toddlers) addFood(d, t.id, milk, TODDLER_MILK_ML);
 
   const cooked = new Map<string, number>(); // recipe slot → servings cooked
   const portions = new Map<string, Map<string, number>>();
@@ -505,10 +519,11 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     const total = [...per.values()].reduce((x, y) => x + y, 0);
     const cookKey = rootSlot(a, slot.key)!;
     cooked.set(cookKey, (cooked.get(cookKey) ?? 0) + total);
-    if (opt.type === 'leftover') {
-      const src = ctx.slotByKey.get(cookKey)!;
+    const root = a.get(cookKey)!;
+    if (opt.type !== 'recipe') {
+      const madeDay = root.type === 'cooked' ? daysBetween(ctx.input.startDate, root.madeOn) : ctx.slotByKey.get(cookKey)!.day;
       const r = ctx.recipes.get(rid)!;
-      if (slot.day - src.day > r.leftoverShelfLifeDays) violations.push({ rule: 'leftover', message: `${slotName(slot)}: leftovers of ${r.title} would be too old`, slotKey: slot.key });
+      if (slot.day - madeDay > r.leftoverShelfLifeDays) violations.push({ rule: 'leftover', message: `${slotName(slot)}: leftovers of ${r.title} would be too old`, slotKey: slot.key });
       if (!eligible(ctx, r, slot, true)) violations.push({ rule: 'leftover', message: `${slotName(slot)}: ${r.title} isn’t allowed there`, slotKey: slot.key });
     }
   }
@@ -572,7 +587,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       const have = intake.get(intakeKey(slot.day, p.id))?.kcal ?? 0;
       const normal = servingsFor(p, 'snack', kcalPer(rid));
       // a person whose day is already full skips the snack (the toddler, after daycare lunch and milk)
-      const sv = !complete ? normal
+      const sv = !complete || ctx.partialDays.has(slot.day) ? normal
         : have >= p.kcalRef * SNACK_SKIP_ABOVE ? 0
         : Math.min(3 * normal, Math.max(minFactor * normal, (p.kcalRef - have) / kcalPer(rid)));
       per.set(p.id, sv);
@@ -589,6 +604,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     demands.push({ ingredientId, qty, order: slot.order, date: slot.date, slotKey: key, day: slot.day, mealType: slot.mealType });
   };
   for (const [key, servings] of cooked) {
+    if (a.get(key)?.type === 'cooked') continue;     // already in the fridge: nothing to buy
     const rid = recipeOf(a, key)!;
     const r = ctx.recipes.get(rid)!;
     for (const l of ctx.lines.get(rid) ?? []) {
@@ -599,7 +615,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   for (const x of sideDemand) push(x.key, x.ing.id, x.qty);
   for (const [key, grams] of vegSides) push(key, vegSide!.id, grams);
   if (milk && toddlers.length) {
-    for (let d = 0; d < DAYS; d++) {
+    for (let d = ctx.fromDay; d < DAYS; d++) {
       demands.push({ ingredientId: milk.id, qty: TODDLER_MILK_ML * toddlers.length, order: d * 10, date: ctx.dates[d]!, slotKey: `${d}:milk`, day: d, mealType: 'breakfast' });
     }
   }
@@ -640,7 +656,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       }
     }
     if (need > 1e-9) {
-      if (dm.day === 0 && dm.mealType === 'breakfast' && ctx.s.shoppingTime === 'morning') {
+      if (dm.day === 0 && ctx.fromDay === 0 && dm.mealType === 'breakfast' && ctx.s.shoppingTime === 'morning') {
         if (!preShop.includes(ing.name)) preShop.push(ing.name);
         topUp += PRE_SHOP_TOPUP;
       }
@@ -740,7 +756,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       const produce = produceServingsFor(it, age);
       ppl.push({ kcalRef: p.kcalRef, score });
       personDays.push({ day: d, personId: p.id, kcal: it.kcal, kcalRef: p.kcalRef, sodiumMg: it.sodiumMg, produceServings: produce, score });
-      if (complete) {
+      if (complete && !ctx.partialDays.has(d)) {
         const who = ctx.personLabel.get(p.id) ?? p.id;
         if (!withinCalorieBand(it.kcal, p.kcalRef, s.calorieBand)) {
           violations.push({ rule: 'calories', message: `On ${dayName(d)}, ${who} would get ${Math.round(it.kcal)} calories (aim: about ${p.kcalRef})` });
@@ -985,7 +1001,9 @@ function describe(ctx: Ctx, a: Assignment, e: Evaluation): PlannedSlot[] {
     const rid = recipeOf(a, slot.key);
     if (!raw || !rid) continue;
     // a leftover names the meal where it was cooked, even when it is a leftover of a batch lunch
-    const o: Option = raw.type === 'leftover' ? { type: 'leftover', fromSlot: rootSlot(a, slot.key)! } : raw;
+    const root = rootSlot(a, slot.key)!;
+    const rootOpt = a.get(root)!;
+    const o: Option = raw.type !== 'leftover' ? raw : rootOpt.type === 'cooked' ? rootOpt : { type: 'leftover', fromSlot: root };
     const r = ctx.recipes.get(rid)!;
     const f = ctx.facts.get(rid)!;
     const eaten = e.portions.get(slot.key);
@@ -993,15 +1011,13 @@ function describe(ctx: Ctx, a: Assignment, e: Evaluation): PlannedSlot[] {
       .filter((x) => x.servings > 0);       // someone whose day is already full skips the snack
     const own = portions.reduce((x, y) => x + y.servings, 0);
     const parts: string[] = [];
-    if (o.type === 'leftover') {
-      const src = ctx.slotByKey.get(o.fromSlot)!;
-      parts.push(`made ${DAY_NAME[weekdayOf(src.date)]}`);
-    }
+    if (o.type === 'leftover') parts.push(`made ${DAY_NAME[weekdayOf(ctx.slotByKey.get(o.fromSlot)!.date)]}`);
+    if (o.type === 'cooked') parts.push(`made ${DAY_NAME[weekdayOf(o.madeOn)]}, already in the fridge`);
     const exp = e.usedExpiring.get(slot.key);
     if (exp?.length) parts.push(`uses ${exp.join(', ')} before it goes off`);
     const takers = leftoverTakers.get(slot.key);
     if (takers?.length) parts.push(`makes ${takers.length} more lunch${takers.length > 1 ? 'es' : ''}`);
-    parts.push(o.type === 'leftover' ? (slot.packed ? 'pack it' : 'reheat') : `${r.activeMin} min`);
+    parts.push(o.type !== 'recipe' ? (slot.packed ? 'pack it' : 'reheat') : `${r.activeMin} min`);
     const side = e.sides.get(slot.key);
     if (side) parts.push(`with ${sideText(side, ctx.ingredients.get(side.ingredientId)!)}`);
     if (e.vegSides.has(slot.key)) parts.push('with a frozen-veg side');
