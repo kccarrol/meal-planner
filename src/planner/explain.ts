@@ -2,8 +2,9 @@
 import type { Ingredient } from '../data/schema';
 import { weekdayOf } from '../domain/dates';
 import { hazardsForAge } from '../domain/nutrition';
+import { isYoung } from '../domain/portions';
 import type { Evaluation, Option, PlanResult, PlannedSlot, PlannerInput, Side } from './types';
-import { type Assignment, type Ctx, DAY_NAME, isYoung, prepare, recipeOf, rootSlot, slotServings } from './context';
+import { type Assignment, type Ctx, DAY_NAME, prepare, recipeOf, rootSlot, slotServings } from './context';
 import { evaluate } from './evaluate';
 const sideText = (x: Side, ing: Ingredient) =>
   ing.baseUnit === 'count' ? `${x.name} on the side` : ing.baseUnit === 'ml' ? `a glass of ${x.name}` : `${x.name} on the side`;

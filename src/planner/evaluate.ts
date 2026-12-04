@@ -6,12 +6,12 @@ import { daysBetween, weekdayOf } from '../domain/dates';
 import { healthPenaltyCents, householdDayScore, personDayScore, produceServingsFor, type PersonDayIntake } from '../domain/health';
 import { scaleNutrition } from '../domain/nutrition';
 import { cheapestMix, type PackageMix } from '../domain/packages';
-import { servingsFor, withinCalorieBand } from '../domain/portions';
+import { isYoung, servingsFor, TODDLER_MILK_ML, withinCalorieBand } from '../domain/portions';
 import type { Evaluation, PersonDay, ShoppingLine, Side, Violation } from './types';
 import { varietyAndRules } from './variety';
 import {
-  DAYS, DAY_NAME, HARD, PRE_SHOP_TOPUP, SIDES, SIDE_MIN_GAP_KCAL, SNACK_MIN_FACTOR, SNACK_SKIP_ABOVE, TODDLER_MILK_ML, VEG_SIDE_BELOW, VEG_SIDE_G,
-  eligible, isYoung, recipeOf, rootSlot, slotName, slotServings, wantedServings, type Assignment, type Ctx
+  DAYS, DAY_NAME, HARD, PRE_SHOP_TOPUP, SIDES, SIDE_MIN_GAP_KCAL, SNACK_MIN_FACTOR, SNACK_SKIP_ABOVE, VEG_SIDE_BELOW, VEG_SIDE_G,
+  eligible, recipeOf, rootSlot, slotName, slotServings, wantedServings, type Assignment, type Ctx
 } from './context';
 
 interface Demand { ingredientId: string; qty: number; order: number; date: ISODate; slotKey: string; day: number; mealType: MealType }

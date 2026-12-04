@@ -7,9 +7,10 @@ import type { Id, PlannedMeal } from '../data/schema';
 import { addDays } from '../domain/dates';
 import { defaultSettings } from './defaults';
 import { catalog, library } from './fixtures';
-import { acceptPlan, generatePlan, loadPlan } from './plans';
+import { acceptPlan, swapChoices, swapMeal, underWay } from './edits';
+import { generatePlan, loadPlan } from './plans';
 import {
-  autoComplete, changeLunches, confirmWeek, refreshList, replanFromToday, setOutcome, swapChoicesFrom, swapMealFrom, underWay, weekToCheck
+  autoComplete, changeLunches, confirmWeek, refreshList, replanFromToday, setOutcome, weekToCheck
 } from './week';
 
 let n = 0;
@@ -212,8 +213,8 @@ describe('changing a week that’s under way', () => {
     for (const m of r0.meals.filter((x) => x.date === day(0))) await setOutcome(d, m.id, 'made', day(0));
     const made = (await loadPlan(d, planId)).meals.filter((m) => m.date === day(0));
     expect(underWay(await loadPlan(d, planId), day(1))).toBe(true);
-    const [pick] = await swapChoicesFrom(d, planId, '2:dinner', day(1));
-    await swapMealFrom(d, planId, '2:dinner', pick!.option, day(1));
+    const [pick] = await swapChoices(d, planId, '2:dinner', day(1));
+    await swapMeal(d, planId, '2:dinner', pick!.option, day(1));
     await replanFromToday(d, planId, day(1), 200, 77);
     const r = await loadPlan(d, planId);
     expect(r.meals.find((m) => m.slotKey === '2:dinner')).toMatchObject({ recipeId: pick!.recipeId, locked: true });

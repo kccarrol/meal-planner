@@ -14,6 +14,15 @@ export function childKcalRef(ageYears: number): number {
 
 export interface Person { id: string; kind: 'adult' | 'child'; ageYears?: number; kcalRef: number }
 
+/** Under-4s: smaller portions, no choking hazards, and a daily cup or two of milk. */
+export function isYoung(p: Pick<Person, 'kind' | 'ageYears'>): boolean { return p.kind === 'child' && (p.ageYears ?? 99) < 4; }
+
+/** About 2 cups of whole milk a day for ages 1–3 (PLAN §4.2), planned and taken from the pantry with breakfast. */
+export const TODDLER_MILK_ML = 473;
+
+/** Catalog staples the planner adds on its own: the toddler's milk and the frozen-veg side with light dinners. */
+export const STAPLE = { milk: 'whole milk', vegSide: 'frozen mixed vegetables' } as const;
+
 /** Everyone the planner feeds, with their daily calorie reference. Excluded children are left out. */
 export function plannedPeople(s: Pick<Settings, 'adults' | 'kids'>): Person[] {
   const adults = s.adults.map((a: Adult): Person => ({

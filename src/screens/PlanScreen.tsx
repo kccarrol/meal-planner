@@ -13,10 +13,9 @@ import { addDays, weekStart, weekdayOf } from '../domain/dates';
 import { healthWord } from '../domain/health';
 import { formatCents } from '../domain/money';
 import type { SwapOption } from '../planner/engine';
-import {
-  acceptPlan, generatePlan, planForWeek, setKept, setTightWeek, shuffleRest, swapChoices, swapMeal, type PlanRecords
-} from '../planner/plans';
-import { changeLunches, isSettled, replanFromToday, setTightWeekFrom, swapChoicesFrom, swapMealFrom, underWay } from '../planner/week';
+import { acceptPlan, setKept, setTightWeek, shuffleRest, swapChoices, swapMeal } from '../planner/edits';
+import { generatePlan, planForWeek, type PlanRecords } from '../planner/plans';
+import { changeLunches, isSettled } from '../planner/week';
 import type { LunchOverride } from '../planner/engine';
 import { fmtDate, mealOrder as order, OutcomeTag, sentence, slotLabel } from './mealText';
 import { dayList, sundayPrep } from '../planner/prep';
@@ -74,14 +73,13 @@ export function PlanScreen() {
 
   const meal = openMeal ? current.meals.find((m) => m.id === openMeal) : undefined;
   const swapMealRow = swapFor ? current.meals.find((m) => m.id === swapFor) : undefined;
-  const going = underWay(current, today);   // the week has started: changes keep what's been made
   return (
     <>
       <ScreenHeader eyebrow={`${fmtDate(current.plan.startDate)} – ${fmtDate(addDays(current.plan.startDate, 6))}`} title="Week plan" />
       <PlanView
         r={current} recipes={recipes} settings={settings} busy={busy}
         onOpen={setOpenMeal}
-        onTight={(v) => void run('Re-planning for a tight week', () => going ? setTightWeekFrom(db, current.plan.id, v, today) : setTightWeek(db, current.plan.id, v))}
+        onTight={(v) => void run('Re-planning for a tight week', () => setTightWeek(db, current.plan.id, v, today))}
         today={today}
         onLunches={(date, l) => void run('Re-planning that day’s lunches', () => changeLunches(db, current.plan.id, date, l, today))}
       />
@@ -89,7 +87,7 @@ export function PlanScreen() {
 
       <StickyBar status={busy}>
         <div className="grid grid-cols-[auto_1fr] gap-2">
-        <Button className="whitespace-nowrap !px-3" disabled={!!busy} onClick={() => void run('Shuffling', () => going ? replanFromToday(db, current.plan.id, today, undefined, Math.floor(Math.random() * 2 ** 31)) : shuffleRest(db, current.plan.id))}>
+        <Button className="whitespace-nowrap !px-3" disabled={!!busy} onClick={() => void run('Shuffling', () => shuffleRest(db, current.plan.id, today))}>
           Shuffle the rest
         </Button>
         {current.plan.status === 'active' ? (
@@ -111,12 +109,12 @@ export function PlanScreen() {
         onKeep={(v) => meal && void setKept(db, meal.id, v)}
       />
       <SwapSheet
-        planId={current.plan.id} meal={swapMealRow} recipes={recipes} going={going} today={today}
+        planId={current.plan.id} meal={swapMealRow} recipes={recipes} today={today}
         onClose={() => setSwapFor(null)}
         onPick={(o) => {
           const m = swapMealRow!;
           setSwapFor(null);
-          void run('Swapping', () => going ? swapMealFrom(db, current.plan.id, m.slotKey, o.option, today) : swapMeal(db, current.plan.id, m.slotKey, o.option));
+          void run('Swapping', () => swapMeal(db, current.plan.id, m.slotKey, o.option, today));
         }}
       />
     </>
@@ -323,8 +321,8 @@ function MealSheet({ meal, recipe, source, names, onClose, onSwap, onKeep }: {
   );
 }
 
-function SwapSheet({ planId, meal, recipes, going, today, onClose, onPick }: {
-  planId: string; meal?: PlannedMeal; recipes: Map<string, Recipe>; going: boolean; today: ISODate; onClose: () => void; onPick: (o: SwapOption) => void;
+function SwapSheet({ planId, meal, recipes, today, onClose, onPick }: {
+  planId: string; meal?: PlannedMeal; recipes: Map<string, Recipe>; today: ISODate; onClose: () => void; onPick: (o: SwapOption) => void;
 }) {
   const [choices, setChoices] = useState<SwapOption[] | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -334,10 +332,10 @@ function SwapSheet({ planId, meal, recipes, going, today, onClose, onPick }: {
     if (!meal) return;
     let live = true;
     // let the sheet open before the work starts
-    const find = going ? swapChoicesFrom(db, planId, meal.slotKey, today) : swapChoices(db, planId, meal.slotKey);
+    const find = swapChoices(db, planId, meal.slotKey, today);
     const t = setTimeout(() => { void find.then((c) => { if (live) setChoices(c); }); }, 30);
     return () => { live = false; clearTimeout(t); };
-  }, [planId, meal?.slotKey, meal, going, today]);
+  }, [planId, meal?.slotKey, meal, today]);
   const choice = picked !== null ? choices?.[picked] : undefined;
   return (
     <BottomSheet open={!!meal} onClose={onClose} title={`Swap ${meal ? slotLabel(meal).toLowerCase() : 'meal'}`}

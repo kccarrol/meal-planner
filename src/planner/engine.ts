@@ -7,7 +7,7 @@
 //   search.ts    finding the best plan
 //   explain.ts   meals in words, fixed plans and swap choices
 export type * from './types';
-export { isYoung } from './context';
+export { isYoung } from '../domain/portions';
 export { evaluate } from './evaluate';
 export { plan, rng } from './search';
 export { planFixed, swapOptions, type HealthWord, type SwapOption } from './explain';

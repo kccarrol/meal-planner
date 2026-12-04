@@ -3,14 +3,13 @@
 import type { MealPlannerDB } from '../data/db';
 import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem } from '../data/schema';
 import { addDays } from '../domain/dates';
+import { isYoung, plannedPeople, STAPLE, TODDLER_MILK_ML } from '../domain/portions';
 import type { LunchOverride, Option, PlannerInput, PlanResult } from './engine';
-import { planFixed, swapOptions, type SwapOption } from './engine';
+import { planFixed } from './engine';
 import { assignmentOf, buildPlannerInput, loadPlan, runPlanner, toRecords, type PlanRecords } from './plans';
 
 export type Outcome = 'made' | 'half' | 'skipped' | 'ateOut';
 export const OUTCOME_LABEL: Record<Outcome, string> = { made: 'Made', half: 'Made half', skipped: 'Didn’t make it', ateOut: 'We ate out' };
-
-const TODDLER_MILK_ML = 473;
 
 /** Has this meal been made (ticked, or assumed because its day passed)? */
 export const isMade = (m: PlannedMeal) => m.outcome === 'cooked' || m.outcome === 'unknown';
@@ -46,14 +45,14 @@ async function mealNeeds(db: MealPlannerDB, meal: PlannedMeal, all: PlannedMeal[
   }
   if (meal.side) add(meal.side.ingredientId, meal.side.qtyBase);
   if (meal.vegSideGrams) {
-    const veg = await db.ingredients.where('name').equals('frozen mixed vegetables').first();
+    const veg = await db.ingredients.where('name').equals(STAPLE.vegSide).first();
     if (veg) add(veg.id, meal.vegSideGrams);
   }
   // the toddler's daily milk goes with breakfast
   if (meal.slot === 'breakfast') {
     const settings = (await db.settings.get('settings'))?.value;
-    const toddlers = (settings?.kids ?? []).filter((k) => k.includeInPlans && k.ageYears >= 1 && k.ageYears < 4).length;
-    const milk = toddlers ? await db.ingredients.where('name').equals('whole milk').first() : undefined;
+    const toddlers = settings ? plannedPeople(settings).filter(isYoung).length : 0;
+    const milk = toddlers ? await db.ingredients.where('name').equals(STAPLE.milk).first() : undefined;
     if (milk) need.set(milk.id, (need.get(milk.id) ?? 0) + TODDLER_MILK_ML * toddlers);
   }
   return need;
@@ -196,7 +195,7 @@ export async function remainingInput(
 }
 
 /** Saves a partly re-planned week: settled meals stay as they are; open meals and the open shopping list are replaced. */
-async function saveRemaining(db: MealPlannerDB, r: PlanRecords, input: PlannerInput, result: PlanResult, kept: Set<string>, open: PlannedMeal[], today: ISODate, replanned = true) {
+export async function saveRemaining(db: MealPlannerDB, r: PlanRecords, input: PlannerInput, result: PlanResult, kept: Set<string>, open: PlannedMeal[], today: ISODate, replanned = true) {
   const fresh = toRecords(input, result, r.plan.id, {}, kept);
   const t = fresh.plan.totals!;
   await db.transaction('rw', [db.mealPlans, db.plannedMeals, db.shoppingItems], async () => {
@@ -263,30 +262,3 @@ export async function refreshList(db: MealPlannerDB, planId: Id, today: ISODate)
     await db.shoppingItems.bulkAdd(fresh.shopping);
   });
 }
-
-/** Swap choices for a meal in a week that's under way: priced against the rest of the week from today. */
-export async function swapChoicesFrom(db: MealPlannerDB, planId: Id, slotKey: string, today: ISODate, limit = 4): Promise<SwapOption[]> {
-  const r = await loadPlan(db, planId);
-  const { input, current } = await remainingInput(db, r, today);
-  return swapOptions(input, current, slotKey, limit);
-}
-
-/** Swap in a week that's under way: meals already made or settled stay exactly as they are. */
-export async function swapMealFrom(db: MealPlannerDB, planId: Id, slotKey: string, option: Option, today: ISODate): Promise<void> {
-  const r = await loadPlan(db, planId);
-  const { input, current, kept, open } = await remainingInput(db, r, today);
-  input.locked = { ...input.locked, [slotKey]: option };
-  kept.add(slotKey);
-  const result = planFixed(input, { ...current, [slotKey]: option });
-  await saveRemaining(db, r, input, result, kept, open, today, false);
-}
-
-/** "Tight week" in a week that's under way: the rest of the week is re-planned for the least cash. */
-export async function setTightWeekFrom(db: MealPlannerDB, planId: Id, tight: boolean, today: ISODate): Promise<void> {
-  await db.mealPlans.update(planId, { tightWeek: tight || undefined });
-  await replanFromToday(db, planId, today);
-}
-
-/** Has the week started for this plan: anything settled, or its first day passed? Then changes keep what's done. */
-export const underWay = (r: PlanRecords, today: ISODate) => r.meals.some(isSettled) || today > r.plan.startDate;
-

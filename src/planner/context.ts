@@ -7,14 +7,13 @@ import type { CostSettings } from '../domain/cost';
 import { addDays, daysBetween, weekdayOf } from '../domain/dates';
 import { hazardsForAge, recipeFacts } from '../domain/nutrition';
 import type { PackageMix } from '../domain/packages';
-import { plannedPeople, servingsFor, type Person } from '../domain/portions';
+import { isYoung, plannedPeople, servingsFor, STAPLE, type Person } from '../domain/portions';
 import type { LunchOverride, Option, PlannerInput, SlotDef } from './types';
 
 export const HARD = 10_000;                 // cents per broken hard rule during search
 export const PRE_SHOP_TOPUP = 300;          // soft: Saturday breakfast needs something before the morning trip
 export const DAYS = 7;
 const SLOT_RANK: Record<MealType, number> = { breakfast: 0, lunch: 1, dinner: 2, snack: 3 };
-export const TODDLER_MILK_ML = 473;         // ~2 cups a day for ages 1–3 (PLAN §4.2)
 export const VEG_SIDE_G = { adult: 80, young: 40 };  // one fruit/veg serving (PLAN §4.2)
 export const VEG_SIDE_BELOW = 1;            // a dinner with under 1 produce serving per serving gets a side
 export const EASY_NIGHT_MAX_MIN = 20;       // "easy night": a weeknight dinner with this little hands-on time
@@ -44,7 +43,6 @@ export const DAY_NAME: Record<Weekday, string> = {
   sat: 'Saturday', sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday'
 };
 
-export function isYoung(p: Pick<Person, 'kind' | 'ageYears'>): boolean { return p.kind === 'child' && (p.ageYears ?? 99) < 4; }
 
 /** Servings a person would need from this recipe to reach their share of the day. */
 export function wantedServings(p: Person, slot: SlotDef, kcalPerServing: number): number {
@@ -239,8 +237,8 @@ export function prepare(input: PlannerInput): Ctx {
       return [i.id, { expires, daysLeft: daysBetween(planEnd, expires) }];
     })),
     lotDaysLeft: new Map(input.inventory.map((l) => [l.id, daysBetween(planEnd, l.expiresAt)])),
-    milkId: input.ingredients.find((i) => i.name === 'whole milk')?.id,
-    vegSideId: input.ingredients.find((i) => i.name === 'frozen mixed vegetables')?.id,
+    milkId: input.ingredients.find((i) => i.name === STAPLE.milk)?.id,
+    vegSideId: input.ingredients.find((i) => i.name === STAPLE.vegSide)?.id,
     capsByRecipe: new Map(),
     easyNightPossible: false,
     fromDay, partialDays
