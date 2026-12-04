@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { completeSetup } from './helpers';
 
+// The offline service worker would answer the faked helper's requests before a route could (WebKit).
+test.use({ serviceWorkers: 'block' });
+
 const sheet = (page: Page) => page.getByRole('dialog');
 const SHOTS = process.env.SHOTS;   // a folder: save screenshots there for a look
 const shot = async (page: Page, name: string) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }); };
