@@ -1,13 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { defaultSettings } from '../planner/defaults';
-import { MealPlannerDB } from './db';
 import type { Settings } from './schema';
 import { updateHouseRules, updateSettings, withIngredientCap } from './settings';
-
-let n = 0;
-const opened: MealPlannerDB[] = [];
-const fresh = () => { const d = new MealPlannerDB(`settings-${Date.now()}-${n++}`); opened.push(d); return d; };
-afterEach(async () => { for (const d of opened.splice(0)) await d.delete(); });
+import { freshDb as fresh } from './testDb';
 
 describe('settings updates', () => {
   it('does nothing before setup', async () => {

@@ -1,30 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import type { Catalog } from '../catalog/build';
-import catalogJson from '../catalog/catalog.json';
-import type { Library } from '../catalog/library';
-import libraryJson from '../catalog/starter-library.json';
+import { describe, expect, it } from 'vitest';
 import { recipeFacts } from '../domain/nutrition';
-import { MealPlannerDB } from './db';
 import {
   checkLines, deleteRecipe, draftErrors, draftFrom, EMPTY_DRAFT, filterRecipes, formatMinutes, pantryMarks, recipeCards,
   restoreStarter, saveRecipe, servingCostCents, setRating, unitPrices, type RecipeDraft
 } from './recipes';
-import type { Ingredient, InventoryLot } from './schema';
+import type { InventoryLot } from './schema';
 import { seedDatabase } from './seed';
-
-const catalog = catalogJson as unknown as Catalog;
-const library = libraryJson as unknown as Library;
-const byId = new Map<string, Ingredient>(catalog.ingredients.map((i) => [i.id, i]));
-
-let n = 0;
-const opened: MealPlannerDB[] = [];
-afterEach(async () => { for (const d of opened.splice(0)) await d.delete(); });
-const seeded = async () => {
-  const d = new MealPlannerDB(`m4-${Date.now()}-${n++}`);
-  opened.push(d);
-  await seedDatabase(d, async () => ({ catalog, library }), { catalog: 1, library: 1 });
-  return d;
-};
+import { byId, catalog, library, seededDb as seeded } from './testDb';
 const cards = () => recipeCards(library.recipes, library.recipeIngredients, byId, catalog.prices, []);
 
 const pbToast: RecipeDraft = {

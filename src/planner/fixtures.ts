@@ -1,14 +1,10 @@
 // Shared fixtures for planner tests: the real catalog and starter library, and a 500-recipe library for the benchmark.
-import type { Catalog } from '../catalog/build';
-import catalogJson from '../catalog/catalog.json';
-import type { Library } from '../catalog/library';
-import libraryJson from '../catalog/starter-library.json';
 import type { Recipe, RecipeIngredient, Settings } from '../data/schema';
+import { catalog, library } from '../data/testDb';
 import { defaultSettings } from './defaults';
 import { rng, type PlannerInput } from './engine';
 
-export const catalog = catalogJson as unknown as Catalog;
-export const library = libraryJson as unknown as Library;
+export { catalog, library };
 
 /** A fake clock: each reading advances 1 ms, so a run's length (and result) doesn't depend on the machine. */
 export function fakeClock(step = 1) {

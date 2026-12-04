@@ -1,28 +1,22 @@
 // The week's loop through the database (M6): plan → shop → cook → replan, with the pantry following along.
-import { afterEach, describe, expect, it } from 'vitest';
-import { MealPlannerDB } from '../data/db';
-import { seedDatabase } from '../data/seed';
+import { describe, expect, it } from 'vitest';
 import { addExtra, doneShopping, setPrice, storageFor, storeLists, toggleBought } from '../data/shopping';
 import type { Id, PlannedMeal } from '../data/schema';
+import type { MealPlannerDB } from '../data/db';
+import { byId, catalog, library, seededDb } from '../data/testDb';
 import { addDays } from '../domain/dates';
 import { defaultSettings } from './defaults';
-import { catalog, library } from './fixtures';
 import { acceptPlan, swapChoices, swapMeal, underWay } from './edits';
 import { generatePlan, loadPlan } from './plans';
 import {
   autoComplete, changeLunches, confirmWeek, refreshList, replanFromToday, setOutcome, weekToCheck
 } from './week';
 
-let n = 0;
-const opened: MealPlannerDB[] = [];
-afterEach(async () => { for (const d of opened.splice(0)) await d.delete(); });
 const week = '2026-12-05';
 const day = (i: number) => addDays(week, i);
 
 async function planned() {
-  const d = new MealPlannerDB(`week-${Date.now()}-${n++}`);
-  opened.push(d);
-  await seedDatabase(d, async () => ({ catalog, library }), { catalog: 1, library: 1 });
+  const d = await seededDb();
   await d.settings.put({ key: 'settings', value: { ...defaultSettings(), setupCompletedAt: '2026-12-01' } });
   await d.stores.put({ id: 'store', name: 'Aldi', sortOrder: 0 });
   const { records } = await generatePlan(d, { startDate: week, seed: 1, timeBudgetMs: 200 });
@@ -43,7 +37,7 @@ describe('shopping', () => {
   it('lists by aisle, puts bought food in the pantry at its price, and takes it out again when unchecked', async () => {
     const { d, planId } = await planned();
     const items = await d.shoppingItems.where('planId').equals(planId).toArray();
-    const byId = new Map(catalog.ingredients.map((i) => [i.id, i]));
+
     const [list] = storeLists(items, byId, await d.stores.toArray());
     expect(list!.aisles.map((a) => a.label)[0]).toBe('Produce');
     expect(list!.totalCents).toBe(items.reduce((t, i) => t + i.estCents, 0));

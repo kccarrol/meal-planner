@@ -1,19 +1,13 @@
 // Making and saving a plan through the database (M5a). Runs the planner in place: tests have no Web Worker.
-import { afterEach, describe, expect, it } from 'vitest';
-import { MealPlannerDB } from '../data/db';
-import { seedDatabase } from '../data/seed';
+import { describe, expect, it } from 'vitest';
+import { freshDb, seededDb } from '../data/testDb';
 import { defaultSettings } from './defaults';
-import { catalog, fakeClock, library } from './fixtures';
+import { fakeClock } from './fixtures';
 import { acceptPlan, setKept, setTightWeek, shuffleRest, swapChoices, swapMeal } from './edits';
 import { buildPlannerInput, generatePlan, lockedOptions, planForWeek } from './plans';
 
-let n = 0;
-const opened: MealPlannerDB[] = [];
-afterEach(async () => { for (const d of opened.splice(0)) await d.delete(); });
 async function ready() {
-  const d = new MealPlannerDB(`plans-${Date.now()}-${n++}`);
-  opened.push(d);
-  await seedDatabase(d, async () => ({ catalog, library }), { catalog: 1, library: 1 });
+  const d = await seededDb();
   await d.settings.put({ key: 'settings', value: { ...defaultSettings(), setupCompletedAt: '2026-12-01' } });
   return d;
 }
@@ -21,8 +15,7 @@ const week = '2026-12-05';
 
 describe('plans in the database', () => {
   it('refuses to plan before setup', async () => {
-    const d = new MealPlannerDB(`plans-empty-${n++}`);
-    opened.push(d);
+    const d = freshDb();
     await expect(buildPlannerInput(d, { startDate: week })).rejects.toThrow('Finish setup');
   });
 
