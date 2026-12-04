@@ -1,4 +1,4 @@
-// Small pieces shared by the Plan and Today screens: slot names, outcome tags, dates and sentences.
+// Small pieces shared by the Plan, Today and Shop screens: slot names, outcome tags, dates, servings and sentences.
 import { Tag } from '../components/ui';
 import type { ISODate, PlannedMeal } from '../data/schema';
 
@@ -8,6 +8,9 @@ export const fmtDate = (d: ISODate) => dateFmt.format(new Date(`${d}T00:00:00Z`)
 
 /** Explanations are built from phrases ("makes 1 more lunch · 20 min"): start them with a capital. */
 export const sentence = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** "1 serving", "1.5 servings". */
+export const servingsText = (n: number) => `${Math.round(n * 10) / 10} ${Math.abs(n - 1) < 0.05 ? 'serving' : 'servings'}`;
 
 export function slotLabel(m: PlannedMeal): string {
   if (m.smoothie) return 'Smoothie';

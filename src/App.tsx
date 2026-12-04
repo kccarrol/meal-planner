@@ -6,7 +6,7 @@ import { autoComplete } from './planner/week';
 import { SetupScreen } from './screens/SetupScreen';
 import { BottomNav } from './components/BottomNav';
 import { TodayScreen } from './screens/TodayScreen';
-import { PlanScreen } from './screens/PlanScreen';
+import { PlanScreen } from './screens/plan/PlanScreen';
 import { ShopScreen } from './screens/ShopScreen';
 import { PantryScreen } from './screens/PantryScreen';
 import { RecipesScreen } from './screens/RecipesScreen';

@@ -63,6 +63,17 @@ export function Chip({ selected, onToggle, children }: { selected: boolean; onTo
 }
 
 /** On/off setting: 48 × 28 track, role="switch". */
+/** One choice in a radiogroup of cards (a sheet's options): a bold label, then whatever describes it. */
+export function ChoiceCard({ checked, onClick, label, children }: { checked: boolean; onClick: () => void; label: ReactNode; children?: ReactNode }) {
+  return (
+    <button type="button" role="radio" aria-checked={checked} onClick={onClick}
+      className={`flex flex-col items-start gap-1 rounded-[14px] border px-4 py-3 text-left text-ink ${checked ? 'border-2 border-green bg-green-wash' : 'border-line bg-surface'}`}>
+      <span className="text-[15px] font-semibold">{label}</span>
+      {children}
+    </button>
+  );
+}
+
 export function Switch({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
     <div className="flex min-h-11 items-center justify-between gap-3">

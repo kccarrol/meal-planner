@@ -1,10 +1,10 @@
 // The prepared week: constants, who eats which meal, eligible recipes for each slot, and lookups the scoring uses.
 import type {
-  Allergen, Group, HouseRules, ISODate, Ingredient, MealType, Price, Recipe, RecipeFacts, RecipeIngredient, Settings, Weekday
+  Allergen, Group, HouseRules, ISODate, Ingredient, MealType, Price, Recipe, RecipeFacts, RecipeIngredient, Settings
 } from '../data/schema';
 import { defaultHouseRules, defaultVariety } from './defaults';
 import type { CostSettings } from '../domain/cost';
-import { addDays, daysBetween, weekdayOf } from '../domain/dates';
+import { addDays, dayName, daysBetween, weekdayOf } from '../domain/dates';
 import { hazardsForAge, recipeFacts } from '../domain/nutrition';
 import type { PackageMix } from '../domain/packages';
 import { isYoung, plannedPeople, servingsFor, STAPLE, type Person } from '../domain/portions';
@@ -39,9 +39,6 @@ export const GREEDY_TOP = 24;               // greedy build scores only the most
 export const GREEDY_RANDOM = 6;
 export const GREEDY_PRUNE_ABOVE = 40;
 
-export const DAY_NAME: Record<Weekday, string> = {
-  sat: 'Saturday', sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday'
-};
 
 
 /** Servings a person would need from this recipe to reach their share of the day. */
@@ -149,7 +146,7 @@ export function eligible(ctx: Ctx, r: Recipe, slot: SlotDef, asLeftover: boolean
 }
 
 export function slotName(slot: SlotDef): string {
-  const day = DAY_NAME[weekdayOf(slot.date)];
+  const day = dayName(slot.date);
   if (slot.smoothie) return `${day}’s smoothie`;
   if (slot.daycare) return `${day}’s daycare lunch`;
   const who = slot.group === 'kids' ? ' for the kids' : slot.group === 'adults' ? ' for the adults' : '';

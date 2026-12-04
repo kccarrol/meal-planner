@@ -1,7 +1,7 @@
 // Sunday prep (DESIGN §4a): what can be made ahead on Sunday for the weekdays. It's a view of the plan.
 // Each item must still be good on the day it's eaten (the recipe's leftover shelf life, counted from Sunday).
 import type { ISODate, PlannedMeal, Recipe } from '../data/schema';
-import { addDays, daysBetween, weekdayOf } from '../domain/dates';
+import { addDays, daysBetween, shortDay, weekdayOf } from '../domain/dates';
 
 export interface PrepItem {
   recipeId: string;
@@ -36,9 +36,6 @@ export function sundayPrep(meals: PlannedMeal[], recipes: Map<string, Recipe>, s
   }
   return { sunday, items: [...items.values()].sort((a, b) => a.dates[0]!.localeCompare(b.dates[0]!) || a.title.localeCompare(b.title)) };
 }
-
-const SHORT: Record<string, string> = { sat: 'Sat', sun: 'Sun', mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri' };
-export const shortDay = (d: ISODate) => SHORT[weekdayOf(d)]!;
 
 /** "Mon", "Mon and Tue", "Mon, Wed and Fri". */
 export function dayList(dates: ISODate[]): string {
