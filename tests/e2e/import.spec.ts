@@ -51,9 +51,11 @@ Instructions
 });
 
 test('import from a website through the helper', async ({ page }) => {
-  page.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error') console.log(`[browser ${m.type()}] ${m.text()}`); });
   await completeSetup(page);
-  await page.route('https://helper.test/**', (route) => route.fulfill({
+  // The helper is faked on the app's own address: WebKit looks a host up before a route can answer for it.
+  await page.goto('/');
+  const helper = `${new URL(page.url()).origin}/test-helper`;
+  await page.route('**/test-helper?**', (route) => route.fulfill({
     contentType: 'application/json',
     headers: { 'access-control-allow-origin': '*' },
     body: JSON.stringify({ jsonld: [{ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage' }, {
@@ -68,7 +70,7 @@ test('import from a website through the helper', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Recipe import' })).toBeVisible();
   await expect(page.getByLabel('Helper address')).toBeInViewport();
   await shot(page, 'import-settings');
-  await page.getByLabel('Helper address').fill('https://helper.test');
+  await page.getByLabel('Helper address').fill(helper);
 
   await page.getByRole('link', { name: 'Recipes' }).click();
   await page.getByRole('button', { name: 'Import' }).click();
