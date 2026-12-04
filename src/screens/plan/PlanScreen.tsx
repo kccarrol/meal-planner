@@ -170,9 +170,9 @@ function WeekCost({ totals: t, healthWeightCentsPerDay }: { totals: PlanTotals; 
   const usedPantry = t.pantryUsedCents >= 50;
   return (
     <>
-      <section aria-label="This week" className="relative overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to px-5 py-5 text-white shadow-hero">
-        <span aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/10" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-32 w-32 rounded-full bg-white/[0.06]" />
+      <section aria-label="This week" className="relative overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to px-5 py-5 text-on-brand shadow-hero">
+        <span aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/25" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-32 w-32 rounded-full bg-white/15" />
         <p className="relative m-0 text-[13px] font-semibold uppercase tracking-[0.06em] text-on-brand-muted">This week</p>
         <p className="relative m-0 mt-1 font-display text-[30px] font-bold leading-tight" data-testid="plan-cash">{formatCents(t.cashCents)} groceries</p>
         <p className="relative m-0 mt-1 text-[15px] text-on-brand-muted">

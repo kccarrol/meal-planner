@@ -27,22 +27,24 @@
 ## 2. Visual system
 
 ### 2.1 Color tokens (all text pairs measured ≥ 4.5:1)
-v1.3 (Dec 2026) moved the brand from green to **blue**, taking ideas from four reference UIs: a light smart-home app (pale blue page, white cards with soft shadows, a blue gradient summary card, a floating nav with a filled pill for the current tab), a dark dashboard (donut progress, big numbers), a dark travel app (pill buttons) and a to-do list (each item its own rounded row). Blue used to mean "information", so information moved to **violet**.
+v1.3 (Dec 2026) moved the brand from green to a light **baby blue**, taking ideas from four reference UIs: a light smart-home app (pale blue page, white cards with soft shadows, a blue gradient summary card, a floating nav with a filled pill for the current tab), a dark dashboard (donut progress, big numbers), a dark travel app (pill buttons) and a to-do list (each item its own rounded row). Blue used to mean "information", so information moved to **violet**.
 
 | Token | Hex | Use | Contrast |
 |---|---|---|---|
-| `ink` | #161B22 | Primary text | 16.0:1 on `bg` |
-| `muted` | #5A6472 | Secondary text, labels | 6.0:1 on white, 5.5:1 on `bg` |
-| `bg` | #F3F6FA | App background (cool, pale blue-grey) | |
+| `ink` | #13202E | Primary text | 15.5:1 on `bg` |
+| `muted` | #5A6472 | Secondary text, labels | 6.0:1 on white, 5.4:1 on `bg` |
+| `bg` | #EAF4FD | App background (pale baby blue) | |
 | `surface` | #FFFFFF | Cards, sheets, nav | |
-| `line` / `line-soft` | #E3E9F0 / #EDF1F6 | Card borders, dividers (decorative only) | |
-| `control` | #7C8798 | Outlines of things you tap: empty check circles, switch tracks when off, inputs | 3.6:1 on white, 3.4:1 on `bg` (non-text ≥ 3:1) |
-| `brand` | #1A66CC | Brand, primary buttons, selected chips and segments, current tab, switch on, checked circles | White on brand 5.5:1 |
-| `brand-text` | #1A66CC | Blue words, links | 5.5:1 on white |
-| `hero-from` → `hero-to` | #1A66CC → #0F4FA8 | The summary card's gradient (same in both themes) | |
-| `on-brand-muted` | #DCEBFC | Secondary text on the summary card | 4.5:1 on `hero-from`, 6.4:1 on `hero-to` |
-| `brand-wash` | #F0F6FE | Background of a selected option card (with a 2 px `brand` border), a ticked shopping row | |
-| `brand-ink` / `brand-tint` | #124C9C / #E3EEFB | "Made", "Kept", "In pantry", "Saves $x", success banners | 7.0:1 |
+| `line` / `line-soft` | #D5E7F8 / #E4F0FB | Card borders, dividers (decorative only) | |
+| `control` | #7C8798 | Outlines of things you tap: empty check circles, switch tracks when off, inputs | 3.6:1 on white, 3.3:1 on `bg` (non-text ≥ 3:1) |
+| `brand` | #62B3F4 | Baby-blue fills: primary buttons, selected chips and segments, current tab, switch on, checked circles | Too light for white text, so text on it is `on-brand` |
+| `on-brand` | #082440 | Navy text and ticks on `brand` fills and the summary card | 6.9:1 on `brand` |
+| `brand-edge` | #3389D8 | Outline of `brand` fills (switch track, ticked circles, selected option card) and the progress ring | 3.7:1 on white, 3.3:1 on `bg` |
+| `brand-text` | #1769C0 | Blue words, links, focus ring | 5.5:1 on white, 4.9:1 on `bg` |
+| `hero-from` → `hero-to` | #A8D8FB → #5AAEF2 | The summary card's gradient (same in both themes) | `on-brand` 10.4:1 → 6.6:1 |
+| `on-brand-muted` | #123D68 | Secondary text on the summary card | 7.3:1 on `hero-from`, 4.6:1 on `hero-to` |
+| `brand-wash` | #EEF7FF | Background of a selected option card (with a 2 px `brand-edge` border), a ticked shopping row | |
+| `brand-ink` / `brand-tint` | #0E4C8C / #D6ECFD | "Made", "Kept", "In pantry", "Saves $x", success banners | 7.0:1 |
 | `orange-ink` / `orange-tint` | #8A3D0A / #FCEBDD | Needs attention: use soon, costs more, not bought, didn't make it | 6.6:1 |
 | `orange` | #A3480B | Solid warning state (e.g. "Low") | White on orange 6.0:1 |
 | `info-ink` / `info-tint` | #5B3FA6 / #EFEAFB | Information and tips: toddler notes, leftovers, "Nut-free", "Freeze some", "Before you shop", backup reminder | 6.6:1 |
@@ -51,7 +53,7 @@ Status colors always pair with a text label (never color alone). Orange stays th
 
 **One meaning per color.** Blue = yours, saved, done, or the main action. Orange = needs attention soon. Violet = good to know, no action needed. Grey chips = plain facts (time, allergens, spice level). A tip must never be orange, or real warnings stop standing out.
 
-**Elevation.** Light theme: cards, chips and secondary buttons sit on the page with a soft blue-grey shadow (`shadow-card`) and a faint `line` border; primary buttons and the summary card cast a blue shadow (`shadow-hero`); the nav floats (`shadow-nav`). The shadows are CSS variables, so the dark theme turns them off.
+**Elevation.** Light theme: cards, chips and secondary buttons sit on the page with a soft blue-grey shadow (`shadow-card`) and a faint `line` border; primary buttons and the summary card cast a soft baby-blue shadow (`shadow-hero`); the nav floats (`shadow-nav`). The shadows are CSS variables, so the dark theme turns them off.
 
 ### 2.1a Dark theme (follows the phone's setting)
 Same roles, values tuned for a dark screen. Text pairs ≥ 4.5:1; control outlines ≥ 3:1.
@@ -61,14 +63,14 @@ Same roles, values tuned for a dark screen. Text pairs ≥ 4.5:1; control outlin
 | `bg` / `surface` / `line` / `line-soft` | #11161D / #1A212B / #2C3541 / #232B36 | |
 | `ink` / `muted` | #E8EDF3 / #A3AEBD | 13.8:1 / 7.2:1 on `surface` |
 | `control` | #6B7684 | 3.5:1 on `surface` |
-| `brand` (fills, buttons) | #2770D6 | White on it 4.8:1; 3.4:1 against `surface` |
-| `brand-text` (blue words, links) / `brand-tint` | #8DBDF5 / #14263D | 8.3:1 on `surface`, 7.8:1 on tint |
+| `brand` / `brand-edge` (fills, buttons) | #6CB8F5 | `on-brand` navy on it 7.3:1; 7.6:1 against `surface` |
+| `brand-text` (blue words, links) / `brand-ink` / `brand-tint` | #8CC8F8 / #9CCFF9 / #15304A | 9.1:1 on `surface` |
 | `orange-ink` / `orange-tint` | #F4B183 / #3A2414 | 8.0:1 |
 | `info-ink` / `info-tint` | #C5B5F2 / #241D3A | 8.6:1 |
 
 In code, blue words use the `brand-text` token and blue fills use `brand`, so one class works in both themes.
 
-Dark theme rules: no pure black (it smears on OLED when scrolling); cards are lighter than the background instead of using shadows; the blue summary card keeps its gradient.
+Dark theme rules: no pure black (it smears on OLED when scrolling); cards are lighter than the background instead of using shadows; the baby-blue summary card keeps its gradient, and text on baby-blue fills stays navy.
 
 ### 2.2 Type
 - **Headings:** Space Grotesk 600–700: screen title 30 px, section 18 px, numbers 20–24 px.
@@ -76,10 +78,10 @@ Dark theme rules: no pure black (it smears on OLED when scrolling); cards are li
 - Both from Google Fonts; bundled into the app for offline use (no runtime font fetch).
 
 ### 2.3 Shape and spacing
-Radii: cards 20 (`rounded-card`), summary card 24 (`rounded-hero`), inputs 16, buttons, chips and segmented controls 999 (pills), sheets 28 (top). Spacing on a 4 px grid; screen padding 20; gap between cards 8–16. The bottom nav is a floating rounded bar (26 radius, 60 px tabs) inset 12 px from the sides and 8 px plus the phone's bottom safe area (`env(safe-area-inset-bottom)`) from the bottom; the current tab is a filled blue tile. Primary buttons 48–52 px tall. One large blue block per screen at most (the summary card or the main button), so the eye knows where to go.
+Radii: cards 20 (`rounded-card`), summary card 24 (`rounded-hero`), inputs 16, buttons, chips and segmented controls 999 (pills), sheets 28 (top). Spacing on a 4 px grid; screen padding 20; gap between cards 8–16. The bottom nav is a floating rounded bar (26 radius, 60 px tabs) inset 12 px from the sides and 8 px plus the phone's bottom safe area (`env(safe-area-inset-bottom)`) from the bottom; the current tab is a filled baby-blue tile with navy text. Primary buttons 48–52 px tall. One large blue block per screen at most (the summary card or the main button), so the eye knows where to go.
 
 ### 2.4 Components (built once in M0/M3)
-`ScreenHeader` · `SummaryCard` (cash · pantry used · health) · `MealCard` (slot, title, meta, tag, toddler note, outcome buttons) · `PlanSlotRow` (lock + swap) · `DayTabs` · `Chip` / `StatusChip` · `SegmentedControl` (have/low/out, batch size, stores; a pill track whose selected option is a filled `brand` pill with white text) · `ProgressRing` (donut beside the shopping total; decorative, the text says the same) · `Switch` (48 × 28 track, `role="switch"`, used for every on/off setting instead of a checkbox) · `ChecklistRow` · `BottomSheet` · `BottomNav` · `Banner` (pantry check, backup reminder) · `EmptyState`.
+`ScreenHeader` · `SummaryCard` (cash · pantry used · health) · `MealCard` (slot, title, meta, tag, toddler note, outcome buttons) · `PlanSlotRow` (lock + swap) · `DayTabs` · `Chip` / `StatusChip` · `SegmentedControl` (have/low/out, batch size, stores; a pill track whose selected option is a filled `brand` pill with navy `on-brand` text) · `ProgressRing` (donut beside the shopping total; decorative, the text says the same) · `Switch` (48 × 28 track, `role="switch"`, used for every on/off setting instead of a checkbox) · `ChecklistRow` · `BottomSheet` · `BottomNav` · `Banner` (pantry check, backup reminder) · `EmptyState`.
 
 ## 3. Information architecture
 ```
@@ -186,7 +188,7 @@ The full schema is in [`src/data/schema.ts`](../src/data/schema.ts) (passes `tsc
 - Real `<button>`, `<a>`, `<input>` + `<label>`. Day tabs use `role="tab"`; have/low/out and batch size use `role="radio"`; the swap sheet uses `role="dialog"`.
 - Icon-only buttons have `aria-label` (Mark as made / More options / Settings / Add item).
 - Touch targets ≥ 44 px. Text ≥ 11 px, and only for labels.
-- Outlines of controls use `control` (≥ 3:1). Keyboard focus shows a 3 px `brand` ring with a 2 px gap (`brand-ink` in dark theme).
+- Outlines of controls use `control` (≥ 3:1). Keyboard focus shows a 3 px `brand-text` ring with a 2 px gap (`brand-ink` in dark theme).
 - Respect "reduce motion": no slide-in animations when it is on.
 - Copy: plain words, dollar amounts with cents, days as "Wed" rather than dates where possible; no jargon such as "drawdown" in the UI ("pantry used" instead).
 - Disclaimer in Settings and the first-run summary: general guidance, not medical advice; check product labels.
@@ -199,7 +201,7 @@ The full schema is in [`src/data/schema.ts`](../src/data/schema.ts) (passes `tsc
 | Final cost model with no double count (§5) | **Fix applied**; PLAN updated to v2.4 |
 | Bulk buys | **Save long-term by default** (carryover 0.8); a **Cash-tight week** switch on the Plan screen sets carryover to 0 for that plan only |
 | Color review (v1.2): one meaning per color, `control` token, switches, dark theme | **Applied** to tokens, mockups and `src/styles.css` |
-| Blue theme (v1.3): brand green → blue, information blue → violet, soft-shadow cards, pill controls, floating nav, gradient summary card, shopping progress ring and row cards | **Applied** to `src/styles.css` and components; the canvas mockups still show the green theme |
+| Blue theme (v1.3): brand green → baby blue (navy text on blue fills, as white text on baby blue would be unreadable), information blue → violet, soft-shadow cards, pill controls, floating nav, gradient summary card, shopping progress ring and row cards | **Applied** to `src/styles.css` and components; the canvas mockups still show the green theme |
 | Remaining screens (§4 list) | Drawn just before their milestone |
 | Meal-prep additions (§4a) | House rules, Never plan, Freezer, Daily smoothie and Sunday prep (as a Week Plan section) **built**; monthly bulk trip **v2** |
 | Week Plan (M5b) | **Built**: Shuffle the rest and Looks good sit side by side in a bar above the tabs; Swap cards show the price change, a health word and the meal's one-line reason; generating and can't-plan states as drawn |

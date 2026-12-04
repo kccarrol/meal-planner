@@ -8,22 +8,25 @@
 
 /* Design tokens: docs/DESIGN.md §2 */
 @theme {
-  --color-ink: #161B22;
+  --color-ink: #13202E;
   --color-muted: #5A6472;
-  --color-bg: #F3F6FA;
+  --color-bg: #EAF4FD;
   --color-surface: #FFFFFF;
-  --color-line: #E3E9F0;
-  --color-line-soft: #EDF1F6;
+  --color-line: #D5E7F8;
+  --color-line-soft: #E4F0FB;
   --color-control: #7C8798;
-  --color-brand: #1A66CC;
-  --color-brand-ink: #124C9C;
-  --color-brand-tint: #E3EEFB;
-  --color-brand-wash: #F0F6FE;
-  --color-brand-text: #1A66CC; /* blue words, links, active tab */
-  --color-on-brand-muted: #DCEBFC;
+  /* Baby blue. It is too light for white text, so text on it is navy (on-brand). */
+  --color-brand: #62B3F4;          /* fills: primary buttons, selected chips, current tab */
+  --color-on-brand: #082440;       /* text and ticks on brand fills */
+  --color-brand-edge: #3389D8;     /* outline of a brand fill and ticked circles: ≥ 3:1 against the page */
+  --color-brand-ink: #0E4C8C;
+  --color-brand-tint: #D6ECFD;
+  --color-brand-wash: #EEF7FF;
+  --color-brand-text: #1769C0;     /* blue words and links */
+  --color-on-brand-muted: #123D68;
   /* The summary card's gradient keeps these values in both themes. */
-  --color-hero-from: #1A66CC;
-  --color-hero-to: #0F4FA8;
+  --color-hero-from: #A8D8FB;
+  --color-hero-to: #5AAEF2;
   --color-orange: #A3480B;
   --color-orange-ink: #8A3D0A;
   --color-orange-tint: #FCEBDD;
@@ -38,9 +41,9 @@
 /* Soft shadows (reference: light cards floating on a pale blue page). Plain variables, so the dark theme can drop them:
    there, cards are lighter than the page instead. */
 :root {
-  --elev-card: 0 1px 2px rgb(20 45 90 / 0.04), 0 4px 16px rgb(20 45 90 / 0.06);
-  --elev-nav: 0 8px 28px rgb(20 45 90 / 0.14);
-  --elev-hero: 0 10px 24px rgb(26 102 204 / 0.28);
+  --elev-card: 0 1px 2px rgb(40 110 180 / 0.05), 0 4px 16px rgb(40 110 180 / 0.08);
+  --elev-nav: 0 8px 28px rgb(40 110 180 / 0.18);
+  --elev-hero: 0 10px 24px rgb(98 179 244 / 0.40);
 }
 @utility shadow-card { box-shadow: var(--elev-card); }
 @utility shadow-nav { box-shadow: var(--elev-nav); }
@@ -56,11 +59,12 @@
     --color-line: #2C3541;
     --color-line-soft: #232B36;
     --color-control: #6B7684;
-    --color-brand: #2770D6;
-    --color-brand-ink: #8DBDF5;
-    --color-brand-tint: #14263D;
-    --color-brand-wash: #152234;
-    --color-brand-text: #8DBDF5;
+    --color-brand: #6CB8F5;
+    --color-brand-edge: #6CB8F5;
+    --color-brand-ink: #9CCFF9;
+    --color-brand-tint: #15304A;
+    --color-brand-wash: #142536;
+    --color-brand-text: #8CC8F8;
     --color-orange-ink: #F4B183;
     --color-orange-tint: #3A2414;
     --color-info-ink: #C5B5F2;
@@ -79,4 +83,4 @@
 
 html, body, #root { height: 100%; }
 body { margin: 0; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-:focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--color-brand-text); outline-offset: 2px; }

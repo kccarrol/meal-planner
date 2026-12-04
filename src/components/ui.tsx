@@ -4,7 +4,7 @@ import { Link, type LinkProps } from 'react-router-dom';
 
 type Variant = 'primary' | 'secondary' | 'quiet' | 'danger';
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-brand text-white border-brand shadow-hero',
+  primary: 'bg-brand text-on-brand border-brand shadow-hero',
   secondary: 'bg-surface text-ink border-line shadow-card',
   quiet: 'bg-transparent text-brand-text border-transparent',
   danger: 'bg-surface text-orange-ink border-line'
@@ -54,7 +54,7 @@ export function Chip({ selected, onToggle, children }: { selected: boolean; onTo
       type="button"
       aria-pressed={selected}
       onClick={onToggle}
-      className={`min-h-11 rounded-full border px-3.5 text-sm font-medium ${selected ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink shadow-card'}`}
+      className={`min-h-11 rounded-full border px-3.5 text-sm font-medium ${selected ? 'border-brand-edge bg-brand text-on-brand' : 'border-line bg-surface text-ink shadow-card'}`}
     >
       {selected && <span aria-hidden className="mr-1">✓</span>}
       {children}
@@ -67,7 +67,7 @@ export function Chip({ selected, onToggle, children }: { selected: boolean; onTo
 export function ChoiceCard({ checked, onClick, label, children }: { checked: boolean; onClick: () => void; label: ReactNode; children?: ReactNode }) {
   return (
     <button type="button" role="radio" aria-checked={checked} onClick={onClick}
-      className={`flex flex-col items-start gap-1 rounded-card border px-4 py-3 text-left text-ink ${checked ? 'border-2 border-brand bg-brand-wash' : 'border-line bg-surface shadow-card'}`}>
+      className={`flex flex-col items-start gap-1 rounded-card border px-4 py-3 text-left text-ink ${checked ? 'border-2 border-brand-edge bg-brand-wash' : 'border-line bg-surface shadow-card'}`}>
       <span className="text-[15px] font-semibold">{label}</span>
       {children}
     </button>
@@ -87,7 +87,7 @@ export function Switch({ checked, onChange, label, hint }: { checked: boolean; o
         aria-checked={checked}
         aria-label={label}
         onClick={() => onChange(!checked)}
-        className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${checked ? 'border-brand bg-brand' : 'border-control bg-line'}`}
+        className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${checked ? 'border-brand-edge bg-brand' : 'border-control bg-line'}`}
       >
         <span className={`absolute top-0.5 h-[22px] w-[22px] rounded-full bg-white shadow transition-[left] ${checked ? 'left-[22px]' : 'left-0.5'}`} />
       </button>
@@ -107,7 +107,7 @@ export function SegmentedControl<T extends string>({ value, options, onChange, l
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`${size === 'sm' ? 'min-h-9 px-2.5 text-[13px]' : 'min-h-10 px-3 text-sm'} rounded-full font-semibold transition-colors ${value === o.value ? 'bg-brand text-white' : 'text-muted'}`}
+          className={`${size === 'sm' ? 'min-h-9 px-2.5 text-[13px]' : 'min-h-10 px-3 text-sm'} rounded-full font-semibold transition-colors ${value === o.value ? 'bg-brand text-on-brand' : 'text-muted'}`}
         >
           {o.label}
         </button>
@@ -215,7 +215,7 @@ export function ProgressRing({ value, size = 64 }: { value: number; size?: numbe
     <span aria-hidden className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox="0 0 64 64" className="-rotate-90">
         <circle cx="32" cy="32" r={r} fill="none" strokeWidth="7" className="stroke-brand-tint" />
-        <circle cx="32" cy="32" r={r} fill="none" strokeWidth="7" strokeLinecap="round" className="stroke-brand transition-[stroke-dashoffset]"
+        <circle cx="32" cy="32" r={r} fill="none" strokeWidth="7" strokeLinecap="round" className="stroke-brand-edge transition-[stroke-dashoffset]"
           strokeDasharray={c} strokeDashoffset={c * (1 - v)} style={{ opacity: v > 0 ? 1 : 0 }} />
       </svg>
       <span className="absolute font-display text-[15px] font-bold tabular-nums">{Math.round(v * 100)}%</span>

@@ -19,7 +19,7 @@ export function BottomNav() {
             to={to}
             end={end}
             className={({ isActive }) =>
-              `flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] no-underline ${isActive ? 'bg-brand font-bold text-white' : 'font-medium text-muted'}`
+              `flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] no-underline ${isActive ? 'bg-brand font-bold text-on-brand' : 'font-medium text-muted'}`
             }
           >
             <Icon size={22} />

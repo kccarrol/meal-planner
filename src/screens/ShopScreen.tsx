@@ -80,7 +80,7 @@ export function ShopScreen() {
         <div role="tablist" aria-label="Stores" className="mb-3 flex gap-2">
           {lists.map((l, i) => (
             <button key={l.store.id} type="button" role="tab" aria-selected={list === l} onClick={() => setStoreIdx(i)}
-              className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${list === l ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink shadow-card'}`}>
+              className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${list === l ? 'border-brand-edge bg-brand text-on-brand' : 'border-line bg-surface text-ink shadow-card'}`}>
               {l.store.name} · {formatCents(l.totalCents)}
             </button>
           ))}
@@ -159,7 +159,7 @@ function Row({ row, freeze, onToggle, onPrice }: { row: ListRow; freeze: boolean
     <div className={`flex min-h-14 items-center gap-3 rounded-card border px-3 py-2 transition-colors ${got ? 'border-transparent bg-brand-wash' : 'border-line bg-surface shadow-card'}`}>
       <button type="button" role="checkbox" aria-checked={got} aria-label={`Got ${row.name}`} onClick={onToggle}
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent`}>
-        <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[15px] font-bold ${got ? 'border-brand bg-brand text-white' : 'border-control text-transparent'}`}>✓</span>
+        <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[15px] font-bold ${got ? 'border-brand-edge bg-brand text-on-brand' : 'border-control text-transparent'}`}>✓</span>
       </button>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={`text-[15px] font-semibold ${got ? 'text-muted line-through' : ''}`}>{row.name}</span>

@@ -178,7 +178,7 @@ function Header() {
 
 function Step({ n, done }: { n: number; done: boolean }) {
   return (
-    <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${done ? 'bg-brand text-white' : 'border-2 border-control text-muted'}`}>
+    <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${done ? 'bg-brand text-on-brand' : 'border-2 border-control text-muted'}`}>
       {done ? '✓' : n}
     </span>
   );
@@ -191,7 +191,7 @@ function MealRow({ meal, title, busy, onToggle, onMore }: { meal: PlannedMeal; t
     <div className="flex min-h-16 items-center gap-2 px-2 py-2" data-testid={`today-${meal.slotKey}`}>
       <button type="button" role="checkbox" aria-checked={made} aria-label={`Mark ${title} as made`} disabled={busy || notMade} onClick={onToggle}
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent">
-        <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[15px] font-bold ${made ? 'border-brand bg-brand text-white' : 'border-control text-transparent'}`}>✓</span>
+        <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[15px] font-bold ${made ? 'border-brand-edge bg-brand text-on-brand' : 'border-control text-transparent'}`}>✓</span>
       </button>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-[13px] font-semibold text-muted">{slotLabel(meal)}</span>
