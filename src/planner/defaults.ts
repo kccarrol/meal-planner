@@ -18,7 +18,20 @@ export function withSettingsDefaults(s: Settings): Settings {
     ...s,
     houseRules: { ...d.houseRules, ...(s.houseRules ?? {}) },
     freezeCookedMeals: s.freezeCookedMeals ?? d.freezeCookedMeals,
-    dailySmoothie: s.dailySmoothie ?? d.dailySmoothie
+    dailySmoothie: s.dailySmoothie ?? d.dailySmoothie,
+    variety: { ...d.variety, ...(s.variety ?? {}) }
+  };
+}
+
+export function defaultVariety(): Settings['variety'] {
+  return {
+    dinnerMaxPerWeek: 2, breakfastMaxPerWeek: 5, daycareLunchMaxPerWeek: 3,
+    extraRepeatPenaltyCents: { dinner: 200, breakfast: 25, daycareLunch: 75 },
+    consecutiveProteinPenaltyCents: 50, lastWeekDinnerPenaltyCents: 50,
+    favoriteBonusCents: 50, favoriteMaxUsesPerWeek: 2,
+    snackMaxPerWeek: 4, snackRepeatPenaltyCents: 25,
+    sameDayRepeatPenaltyCents: 100, backToBackDinnerPenaltyCents: 100,
+    recipeAppearancesFree: 4, recipeAppearancePenaltyCents: 50
   };
 }
 
@@ -45,14 +58,7 @@ export function defaultSettings(): Settings {
     produceFloorPerPerson: 2,
     secondStoreMinSavingsCents: 500,
     caps: { weeknightDinnerMin: 45, weekdayBreakfastMin: 15, daycareLunchMin: 15 },
-    variety: {
-      dinnerMaxPerWeek: 2, breakfastMaxPerWeek: 5, daycareLunchMaxPerWeek: 3,
-      extraRepeatPenaltyCents: { dinner: 200, breakfast: 25, daycareLunch: 75 },
-      consecutiveProteinPenaltyCents: 50, lastWeekDinnerPenaltyCents: 50,
-      favoriteBonusCents: 50, favoriteMaxUsesPerWeek: 2,
-      snackMaxPerWeek: 4, snackRepeatPenaltyCents: 25,
-      sameDayRepeatPenaltyCents: 100, backToBackDinnerPenaltyCents: 100
-    },
+    variety: defaultVariety(),
     expiringSoonDays: 3,
     snackRecipesPerWeek: 2,
     houseRules: defaultHouseRules(),

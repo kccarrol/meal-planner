@@ -156,6 +156,8 @@ export interface Settings {
     favoriteBonusCents: Cents; favoriteMaxUsesPerWeek: number;                              // 50 / 2
     snackMaxPerWeek: number; snackRepeatPenaltyCents: Cents;                                 // 4 / 25
     sameDayRepeatPenaltyCents: Cents; backToBackDinnerPenaltyCents: Cents;                   // 100 / 100
+    /** A dish may appear this many times a week (any meal, leftovers included) before each extra time costs more. */
+    recipeAppearancesFree: number; recipeAppearancePenaltyCents: Cents;                      // 4 / 50
   };
   expiringSoonDays: number;                // 3
   snackRecipesPerWeek: number;             // 2
@@ -175,33 +177,46 @@ export interface MealPlan {
   startDate: ISODate; shoppingDate: ISODate;
   status: 'draft' | 'active' | 'done';
   seed: number;
-  overrides: Record<ISODate, { slot: MealType; group: Group; mode: LunchMode | 'none' }[]>;
+  /** One-off lunch changes for this week (PLAN-22), e.g. daycare closed on a date. */
+  overrides: Record<ISODate, { group: Group; mode: LunchMode | 'none' }[]>;
   totals?: PlanTotals;
+  warnings?: string[];
+  /** Rules the plan breaks, in plain words (PLAN-16). Empty when every hard rule holds. */
+  blockingRules?: string[];
+  createdAt?: string;                      // ISO date-time
 }
 
 export interface PlanTotals {
-  cashCents: Cents; trueCostCents: Cents; pantryUsedCents: Cents; // pantryUsed = full value of owned food used (shown to the user)
-  wastePenaltyCents: Cents; healthAvg: number; score: number;
+  cashCents: Cents; trueCostCents: Cents;
+  pantryUsedCents: Cents;                  // full value of owned food used (shown to the user)
+  creditCents: Cents; wastePenaltyCents: Cents; healthPenaltyCents: Cents;
+  healthAvg: number; score: number;
 }
 
 export interface PlannedMeal {
   id: Id; planId: Id;
+  slotKey: string;                         // the planner's slot, e.g. "3:dinner", "4:lunch:kids", "2:smoothie"
   date: ISODate; slot: MealType; group: Group;
+  smoothie?: boolean; daycare?: boolean; packed?: boolean;
   kind: 'recipe' | 'leftover' | 'stapleSnack';
   recipeId?: Id; leftoverOfMealId?: Id; stapleIngredientId?: Id;
-  scale: number;                           // 1, 1.5, 2
+  servings: number;                        // servings eaten at this meal (all portions)
   portions: { personId: Id; servings: number }[];
+  side?: { ingredientId: Id; qtyBase: number };
+  vegSideGrams?: number;                   // frozen-veg side (house rule: a vegetable with every dinner)
+  prepNotes?: string[];                    // for young children
   locked: boolean;
   outcome: 'planned' | 'cooked' | 'skipped' | 'ateOut' | 'unknown';
   outcomeAt?: ISODate;
-  explanation: string;                     // "uses spinach expiring Tue · $1.18/serving · health 81"
+  explanation: string;                     // "uses spinach expiring Tue · 20 min · with bananas on the side"
 }
 
 export interface ShoppingItem {
   id: Id; planId: Id;
   ingredientId?: Id; freeText?: string;
   storeId: Id;
-  qtyBase: number; packages: { packageSizeId: Id; count: number }[];
+  qtyBase: number;                         // what the plan needs
+  packages: { priceId: Id; qtyBase: number; count: number; priceCents: Cents }[];
   estCents: Cents;
   state: 'open' | 'bought' | 'notBought';
   boughtStoreId?: Id; actualCents?: Cents;
@@ -227,18 +242,3 @@ export const DEXIE_SCHEMA_V1 = {
   settings: 'key',
   meta: 'key'
 } as const;
-
-// ---------- Planner worker API ----------
-export interface PlanRequest {
-  startDate: ISODate; seed: number;
-  settings: Settings;
-  inventory: InventoryLot[]; recipes: Recipe[]; recipeIngredients: RecipeIngredient[];
-  ingredients: Ingredient[]; prices: Price[]; packageSizes: PackageSize[]; stores: Store[];
-  ratings: Rating[]; locked: PlannedMeal[]; cooked: PlannedMeal[];
-  overrides: MealPlan['overrides'];
-  timeBudgetMs: number;                    // ~2000
-}
-
-export type PlanResponse =
-  | { ok: true; meals: PlannedMeal[]; shopping: ShoppingItem[]; totals: PlanTotals; warnings: string[] }
-  | { ok: false; blockingRule: string; closest?: { meals: PlannedMeal[]; violations: string[] } };

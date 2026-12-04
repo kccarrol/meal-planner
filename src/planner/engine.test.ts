@@ -66,11 +66,12 @@ describe('planner', () => {
     }
   });
 
-  it('leftovers come from an earlier dinner within 4 days', () => {
+  it('leftovers come from an earlier dinner, or a batch-cooked packed lunch, within 4 days', () => {
     for (const m of meals) {
       if (m.option.type !== 'leftover') continue;
       const src = meals.find((x) => x.slot.key === (m.option as { fromSlot: string }).fromSlot)!;
-      expect(src.slot.mealType).toBe('dinner');
+      expect(src.option.type).toBe('recipe');
+      if (src.slot.mealType !== 'dinner') expect([src.slot.mealType, m.slot.packed]).toEqual(['lunch', true]);
       expect(m.slot.day - src.slot.day).toBeGreaterThan(0);
       expect(m.slot.day - src.slot.day).toBeLessThanOrEqual(4);
     }

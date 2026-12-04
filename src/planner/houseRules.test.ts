@@ -50,7 +50,7 @@ describe('house rules', () => {
       '3:lunch:kids': { type: 'recipe' as const, recipeId: 'tunaCrackers' }
     };
     const rk = run({ locked });
-    expect(rk.evaluation.violations.filter((v) => v.includes('tuna'))).toEqual([]);
+    expect(rk.evaluation.violations.filter((v) => v.message.includes('tuna'))).toEqual([]);
   });
 
   it('uses at most 2 different lunch and dinner recipes per protein', () => {
@@ -84,6 +84,12 @@ describe('house rules', () => {
     const easy = r.meals.some((m) => m.slot.mealType === 'dinner' && m.slot.capMin !== undefined
       && m.option.type === 'recipe' && recipe(m.recipeId).activeMin <= 20);
     expect(easy).toBe(true);
+  });
+
+  it('doesn’t block the plan when no dinner is quick enough for an easy night', () => {
+    const slow = library.recipes.map((x) => x.mealTypes.includes('dinner') && x.activeMin <= 20 ? { ...x, activeMin: 21 } : x);
+    const r2 = run({ recipes: slow });
+    expect(r2.evaluation.violations.filter((v) => v.message.includes('easy night'))).toEqual([]);
   });
 });
 
