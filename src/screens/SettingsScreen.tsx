@@ -156,8 +156,9 @@ function ImportSection() {
   }, [ready]);
   if (!settings) return null;
   const value = url ?? settings.importHelperUrl ?? '';
-  const save = () => {
-    const v = value.trim();
+  const save = (text: string) => {
+    setUrl(text);
+    const v = text.trim();
     void updateSettings(db, (s) => { const { importHelperUrl: _, ...rest } = s; return v ? { ...rest, importHelperUrl: v } : rest; });
   };
   async function copy() {
@@ -180,7 +181,7 @@ function ImportSection() {
         </ol>
         <Button onClick={() => void copy()}>{copied ? '✓ Copied' : 'Copy the helper’s code'}</Button>
         <TextField label="Helper address" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="https://recipe-helper.you.workers.dev"
-          value={value} onChange={(e) => setUrl(e.target.value)} onBlur={save} />
+          value={value} onChange={(e) => save(e.target.value)} />
       </div>
     </section>
   );

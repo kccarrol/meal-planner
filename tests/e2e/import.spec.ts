@@ -68,9 +68,9 @@ test('import from a website through the helper', async ({ page }) => {
   await expect(page.getByLabel('Helper address')).toBeInViewport();
   await shot(page, 'import-settings');
   await page.getByLabel('Helper address').fill('https://helper.test');
-  await page.getByLabel('Helper address').blur();
 
-  await page.goto('/recipes/import');
+  await page.getByRole('link', { name: 'Recipes' }).click();
+  await page.getByRole('button', { name: 'Import' }).click();
   await page.getByRole('radio', { name: 'From a website' }).click();
   await page.getByLabel('Recipe’s web address').fill('tacos.example/black-bean');
   await page.getByRole('button', { name: 'Get recipe' }).click();
