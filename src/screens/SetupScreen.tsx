@@ -1,7 +1,7 @@
 // First-run setup: 4 steps (DESIGN §1a rule 8).
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Chip, SectionTitle, SegmentedControl, Switch, TextField } from '../components/ui';
+import { Banner, Button, Card, Chip, SectionTitle, SegmentedControl, Switch, TextField, useBusy } from '../components/ui';
 import { db } from '../data/db';
 import { searchIngredients, todayISO, useIngredients } from '../data/hooks';
 import type { Allergen, Weekday } from '../data/schema';
@@ -17,16 +17,15 @@ const AGES = Array.from({ length: 18 }, (_, i) => i);
 export function SetupScreen() {
   const [step, setStep] = useState(0);
   const [a, setA] = useState<SetupAnswers>(DEFAULT_ANSWERS);
-  const [saving, setSaving] = useState(false);
+  const { busy: saving, error, run } = useBusy();
   const nav = useNavigate();
   const set = (p: Partial<SetupAnswers>) => setA((x) => ({ ...x, ...p }));
   const last = step === STEPS.length - 1;
 
-  async function finish() {
-    setSaving(true);
+  const finish = () => run('Saving', async () => {
     await completeSetup(db, a, todayISO());
     nav('/pantry', { replace: true });
-  }
+  });
 
   return (
     <div className="flex min-h-full flex-col">
@@ -45,9 +44,10 @@ export function SetupScreen() {
         {step === 3 && <HaveStep a={a} set={set} />}
       </div>
 
+      {error && <div className="mt-4"><Banner tone="orange" title="Setup couldn’t be saved">{error}</Banner></div>}
       <div className="sticky bottom-0 mt-6 flex gap-3 bg-bg pb-2 pt-3">
         {step > 0 && <Button onClick={() => setStep(step - 1)} className="h-[50px] px-5">Back</Button>}
-        <Button variant="primary" block disabled={saving} onClick={() => (last ? void finish() : setStep(step + 1))}>
+        <Button variant="primary" block disabled={!!saving} onClick={() => (last ? void finish() : setStep(step + 1))}>
           {last ? (saving ? 'Saving…' : 'Finish setup') : 'Next'}
         </Button>
       </div>

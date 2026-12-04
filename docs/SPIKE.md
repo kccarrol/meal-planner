@@ -25,7 +25,15 @@ Sample week (seed 2): [spike-sample-week.txt](design/spike-sample-week.txt).
 5. **Speed.** Date arithmetic and package choices are now precomputed or cached, which doubled throughput.
 6. **Plan quality varied by seed** (up to $6 true cost). The search now restarts until the budget runs out, with random picks among the top 3 options on later restarts, and ends each restart with a full improvement sweep. The remaining spread is about $1–3 a week.
 
-## Open issues for M5a (the real planner)
+## Status after M5a (PLAN v2.14)
+- **Portions:** fixed with a per-recipe cap and staple sides (PLAN §4.3).
+- **Samey plans:** a dish's appearances are now counted across every meal, leftovers included. On the real library from an empty pantry, a week went from 8 different recipes to 10, and the scenario suite requires at least 9. Fried rice still covers a dinner plus several lunches, because leftovers are the cheapest food there is; the free allowance (4) and the cost per extra time (50¢, rising) are settings.
+- **Batch packed lunches:** done: a packed lunch can be leftovers of an earlier lunch.
+- **One-off overrides:** done (daycare closed).
+- **Search speed:** still a full re-simulation. A first plan from 500 recipes takes about 0.35 s on CI, well inside the target, so incremental evaluation waits.
+- **Still open:** status items running "low", freezing part of a dinner for a later week, and replan from today (M6).
+
+## Open issues for M5a (the real planner), as found by the spike
 - **Portions by calories alone feel odd for light recipes.** Peanut-butter toast at 25% of 2,800 kcal is about 5 slices, which is how the spike ends up buying 6 loaves. Fix: a per-recipe maximum serving per person, with staples (fruit, milk, yogurt) closing the gap, as PLAN §4.3 already intends for snacks.
 - **Snacks are too samey** with only 3 snack recipes. The starter library (M2a) needs about 8, plus staple snacks (fruit, cheese, yogurt) chosen per day.
 - **Packed lunches are cooked fresh each day.** Pasta salad on Tue, Thu and Fri should be one batch. Add a "batch for the week" option for packable lunches.

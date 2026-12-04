@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// BASE_PATH is set when building for GitHub Pages (served from /Meal-planner/); local builds use /.
+// BASE_PATH is set when building for GitHub Pages (served from /<repo name>/); local builds use /.
 const base = process.env.BASE_PATH ?? '/';
 
 export default defineConfig({
@@ -39,7 +39,7 @@ export default defineConfig({
   ],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'helper/**/*.test.ts'],
     setupFiles: ['src/test-setup.ts']
   }
 });

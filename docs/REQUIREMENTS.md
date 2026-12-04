@@ -44,7 +44,7 @@ The data model will be built so multi-user support can be added later.
 - **INV-11** Meals can be marked **Skipped** or **Ate out**, so nothing is deducted for them.
 
 ### 3.2 Recipes
-- **REC-1** **Built-in starter library** of **about 60** budget-friendly family recipes (breakfast, lunch, dinner and snacks), covering American comfort food, Mexican/Tex-Mex, Asian-inspired and Italian/Mediterranean dishes.
+- **REC-1** **Built-in starter library** of **about 60** (currently 63, including 3 daily smoothies) budget-friendly family recipes (breakfast, lunch, dinner and snacks), covering American comfort food, Mexican/Tex-Mex, Asian-inspired and Italian/Mediterranean dishes.
 - **REC-2** Users can add and edit their **own recipes**.
 - **REC-3** **Import from a URL**, reading the schema.org Recipe data most recipe sites publish. The user reviews and fixes the result. This is the only feature that needs a network helper, because browsers can't read other sites directly; it is optional and can be turned off. **Paste-text import** works offline with no helper.
 - **REC-4** Each recipe has its ingredients (with quantities), servings, meal type(s), prep/cook time, tags and nutrition. Nutrition is calculated from the ingredients when it isn't supplied.
@@ -102,6 +102,9 @@ The data model will be built so multi-user support can be added later.
 - **PREF-4** Variety rules and how far ahead to treat items as "expiring soon".
 - **PREF-5** Health weight ($/day), safety floors, pantry carryover factor (default 0.8), and active-time caps (weeknight dinner 45, weekday breakfast 15, daycare lunch 15).
 - **PREF-6** **Onboarding in 4 steps:** who's eating (incl. "anyone breastfeeding?"), allergies & foods to avoid, shopping (one store to start + day), and a tap-to-select pantry checklist; a new user gets to a first plan in about 3 minutes.
+- **PREF-8** **House rules:** weekly caps on single ingredients (default: canned tuna in at most 1 meal), at most 2 different lunch/dinner recipes per protein, a vegetable with every dinner (a frozen-veg side is added when a dinner is light on vegetables), and one easy weeknight dinner. Each can be turned off. Meals the user keeps don't count against them. "Never plan" lists the recipes rated "Don't plan this".
+- **PREF-9** **Freezing cooked meals** is off by default: cooked food stays in the fridge and is eaten that week. Raw food can still be frozen.
+- **PREF-10** **Daily smoothie** (optional, off by default): one smoothie each morning after breakfast for everyone planned, from nut-free smoothie recipes whose fruit is bagged into freezer packs on prep day.
 - **PREF-7** **Plain language:** the UI shows one money figure per screen, health as a word, and everyday terms (see DESIGN §1a).
 
 ## 4. Non-Functional Requirements

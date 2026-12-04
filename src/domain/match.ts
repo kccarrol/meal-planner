@@ -75,12 +75,12 @@ export interface ResolvedLine {
 }
 
 /**
- * Parse + match + convert. Status-tracked items (spices, oil) and "to taste" lines need no amount.
+ * Parse + match + convert. `picked` is an ingredient the person chose for this line on the review screen. Status-tracked items (spices, oil) and "to taste" lines need no amount.
  * "2 (15 oz) cans beans" uses the ingredient's "can" size if it has one, else 2 × 15 oz.
  */
-export function resolveLine(raw: string, index: IngredientIndex): ResolvedLine {
+export function resolveLine(raw: string, index: IngredientIndex, picked?: Ingredient): ResolvedLine {
   const parsed = parseIngredientLine(raw);
-  const ingredient = matchIngredient(parsed.name, index);
+  const ingredient = picked ?? matchIngredient(parsed.name, index);
   if (!ingredient) return { parsed, qtyBase: 0, issue: 'unmatched' };
   const qty = plannedQty(parsed);
   if (qty === undefined) {
@@ -97,8 +97,8 @@ export function resolveLine(raw: string, index: IngredientIndex): ResolvedLine {
 }
 
 /** Build the stored RecipeIngredient row for a line. */
-export function toRecipeIngredient(raw: string, index: IngredientIndex, recipeId: string, id: string): RecipeIngredient {
-  const r = resolveLine(raw, index);
+export function toRecipeIngredient(raw: string, index: IngredientIndex, recipeId: string, id: string, picked?: Ingredient): RecipeIngredient {
+  const r = resolveLine(raw, index, picked);
   const row: RecipeIngredient = {
     id, recipeId,
     ingredientId: r.issue === 'unmatched' ? null : r.ingredient!.id,

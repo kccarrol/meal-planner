@@ -29,6 +29,15 @@ export function weekdayOf(d: ISODate): Weekday {
   return WEEKDAYS[new Date(toUtc(d)).getUTCDay()]!;
 }
 
+const DAY_NAME: Record<Weekday, string> = {
+  sat: 'Saturday', sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday'
+};
+
+/** "Saturday". */
+export const dayName = (d: ISODate) => DAY_NAME[weekdayOf(d)];
+/** "Sat". */
+export const shortDay = (d: ISODate) => DAY_NAME[weekdayOf(d)].slice(0, 3);
+
 /** Local calendar date of a JS Date (for "today"). */
 export function toISODate(date: Date): ISODate {
   const y = date.getFullYear(), m = date.getMonth() + 1, day = date.getDate();

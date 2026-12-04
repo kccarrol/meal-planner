@@ -1,7 +1,7 @@
 // Load the built catalog and starter library into the on-device database (PLAN M3).
 // Runs on every start; does work only when the bundled version is newer than what's stored.
 // Rows the user has edited are kept: ingredients with userEdited, prices that aren't seed estimates,
-// recipes that aren't starter recipes (an edited starter recipe becomes a user copy in M4), and deleted recipes.
+// and recipes that aren't starter recipes (an edited starter recipe becomes a user copy in M4).
 import type { Catalog } from '../catalog/build';
 import type { Library } from '../catalog/library';
 import { ensureMeta, type MealPlannerDB } from './db';
@@ -37,7 +37,7 @@ export async function seedDatabase(
     }
     if (needLibrary) {
       const ids = library.recipes.map((r) => r.id);
-      const userOwned = new Set((await db.recipes.bulkGet(ids)).filter((r) => r && (r.source !== 'starter' || r.deletedAt)).map((r) => r!.id));
+      const userOwned = new Set((await db.recipes.bulkGet(ids)).filter((r) => r && r.source !== 'starter').map((r) => r!.id));
       const fresh = library.recipes.filter((r) => !userOwned.has(r.id));
       const freshIds = new Set(fresh.map((r) => r.id));
       await db.recipeIngredients.where('recipeId').anyOf([...freshIds]).delete();

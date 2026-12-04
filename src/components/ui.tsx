@@ -1,5 +1,6 @@
 // Shared controls (DESIGN §2.4). Colors come from the theme tokens, so dark mode needs no variants.
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import { Link, type LinkProps } from 'react-router-dom';
 
 type Variant = 'primary' | 'secondary' | 'quiet' | 'danger';
 const VARIANT: Record<Variant, string> = {
@@ -9,14 +10,41 @@ const VARIANT: Record<Variant, string> = {
   danger: 'bg-surface text-orange-ink border-line'
 };
 
+const buttonClass = (variant: Variant, block?: boolean) =>
+  `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-[15px] font-semibold no-underline disabled:opacity-50 ${VARIANT[variant]} ${block ? 'h-[50px] w-full' : ''}`;
+
 export function Button({ variant = 'secondary', block, className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; block?: boolean }) {
+  return <button type="button" {...p} className={`${buttonClass(variant, block)} ${className}`} />;
+}
+
+/** A link that looks like a button: for moving to another screen ("Go to the shopping list"). */
+export function LinkButton({ variant = 'secondary', block, className = '', ...p }: LinkProps & { variant?: Variant; block?: boolean }) {
+  return <Link {...p} className={`${buttonClass(variant, block)} ${className}`} />;
+}
+
+/** The action bar pinned above the tabs, with a line saying what's happening while something runs. */
+export function StickyBar({ status, children }: { status?: string | null; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      {...p}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-[15px] font-semibold disabled:opacity-50 ${VARIANT[variant]} ${block ? 'h-[50px] w-full' : ''} ${className}`}
-    />
+    <div className="sticky bottom-0 -mx-5 mt-5 flex flex-col gap-1.5 border-t border-line-soft bg-bg/95 px-5 pb-2 pt-2.5 backdrop-blur">
+      {status && <p role="status" className="m-0 text-center text-[13px] text-muted">{status}…</p>}
+      {children}
+    </div>
   );
+}
+
+/**
+ * Runs one action at a time: `busy` says what's running ("Saving"), and a failure becomes `error` in plain words
+ * instead of an unhandled rejection.
+ */
+export function useBusy() {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const run = useCallback(async (what: string, f: () => Promise<unknown>) => {
+    setBusy(what);
+    setError(null);
+    try { await f(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(null); }
+  }, []);
+  return { busy, error, run };
 }
 
 /** Tap-to-select chip (aria-pressed). */
@@ -35,6 +63,17 @@ export function Chip({ selected, onToggle, children }: { selected: boolean; onTo
 }
 
 /** On/off setting: 48 × 28 track, role="switch". */
+/** One choice in a radiogroup of cards (a sheet's options): a bold label, then whatever describes it. */
+export function ChoiceCard({ checked, onClick, label, children }: { checked: boolean; onClick: () => void; label: ReactNode; children?: ReactNode }) {
+  return (
+    <button type="button" role="radio" aria-checked={checked} onClick={onClick}
+      className={`flex flex-col items-start gap-1 rounded-[14px] border px-4 py-3 text-left text-ink ${checked ? 'border-2 border-green bg-green-wash' : 'border-line bg-surface'}`}>
+      <span className="text-[15px] font-semibold">{label}</span>
+      {children}
+    </button>
+  );
+}
+
 export function Switch({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
     <div className="flex min-h-11 items-center justify-between gap-3">
@@ -139,6 +178,30 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   return <div className={`rounded-[14px] border border-line bg-surface ${className}`}>{children}</div>;
 }
 
-export function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="m-0 mb-2 mt-5 text-xs font-bold uppercase tracking-[0.06em] text-muted">{children}</h2>;
+export function SectionTitle({ children, className = 'mb-2 mt-5' }: { children: ReactNode; className?: string }) {
+  return <h2 className={`m-0 text-xs font-bold uppercase tracking-[0.06em] text-muted ${className}`}>{children}</h2>;
+}
+
+export function TextArea({ label, hint, rows = 5, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; hint?: string }) {
+  const id = useId();
+  const hintId = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-[13px] font-semibold text-muted">{label}</label>
+      {hint && <span id={hintId} className="text-[12px] text-muted">{hint}</span>}
+      <textarea id={id} rows={rows} aria-describedby={hint ? hintId : undefined} {...p}
+        className="rounded-xl border border-control bg-surface px-3 py-2.5 text-[16px] leading-relaxed text-ink placeholder:text-muted" />
+    </div>
+  );
+}
+
+/** Small read-only label. green = yours/good, orange = needs attention, blue = information, plain = neutral fact. */
+export function Tag({ tone = 'plain', children }: { tone?: 'plain' | 'green' | 'orange' | 'blue'; children: ReactNode }) {
+  const tones = {
+    plain: 'border border-line bg-surface text-muted',
+    green: 'bg-green-tint text-green-ink',
+    orange: 'bg-orange-tint text-orange-ink',
+    blue: 'bg-blue-tint text-blue-ink'
+  };
+  return <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${tones[tone]}`}>{children}</span>;
 }

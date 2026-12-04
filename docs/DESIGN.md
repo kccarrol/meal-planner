@@ -102,12 +102,26 @@ Drawn on the canvas (all clickable; nav and buttons work):
 | **Settings** | Household toggles; **Cheaper ↔ Healthier** slider (word + "$x extra a day"); routine; backup; disclaimer | Toggles, slider, Export | Edit sheets |
 
 **Screens specified but not yet drawn** (to draw before or during the milestone that builds them):
-- **Recipes list** (M4): search; filters for meal type, cuisine, packable, nut-free, ≤ 15/45 min, favorites; rating chips.
+- **Recipes list** (M4, built): search; meal-type control; a scrolling row of filter chips (favorites, 15/45 min, packable, nut-free, cuisine) with the active ones repeated under the count; rows show meal · hands-on time · calories, cost per serving on the right, and tags for Favorite / Not planned / Not checked for nuts / Yours.
 - **Import review** (M7): parsed lines, each with a matched ingredient or **"Unmatched: tap to map"**. While any line is unmatched, a banner says "Not checked for nuts: can't be used for daycare lunch".
 - **Pantry check mode** (M3): one item per card; Keep / Adjust / Gone; progress "4 of 6".
 - **Shopping-day card** on Today (M6): "It's shopping day: 1. Check the plan 2. Shop".
 - **Setup steps 1–3** (M3): who's eating, allergies & foods to avoid, shopping.
 - **Add item sheet** (M3): ingredient autocomplete → amount + unit → location → expiry (prefilled, marked "estimated").
+
+## 4a. Design review: meal-prep additions (Dec 2026)
+
+The canvas gained screens and settings taken from the household's existing meal-prep habits (tuna once a week, no egg salad, a vegetable with every dinner, a Sunday prep session, smoothies, a monthly warehouse-club trip). Each was checked against the goals in REQUIREMENTS §1 (hard rules → cost → health → variety) and the v1 scope.
+
+| Addition | Fits the goals? | Decision |
+|---|---|---|
+| **House rules** (Settings) | Yes: hard rules and variety preferences the household already follows | **Built.** `Settings.houseRules`: weekly cap per ingredient (canned tuna 1), at most 2 different lunch/dinner recipes per protein, a frozen-veg side for dinners with under 1 produce serving per serving, and a soft $1 nudge toward one weeknight dinner with ≤ 20 hands-on minutes. Meals the user keeps don't count ("unless you pick it yourself"). Caps and the protein limit are hard rules, like the weekly dinner cap |
+| "Reuse ingredients before buying new ones" switch | No: this *is* the true-cost model (priority 2); switching it off would mean ignoring cost | **Dropped** from the design |
+| "Never plan" list | Duplicates the existing "Don't plan this" rating (PLAN-8) | **Built as a view of disliked recipes** with "Allow again", not a second list |
+| **Freeze cooked meals** (off) | Yes, with a change: PLAN §4.5 let the planner freeze leftovers (already deferred to v1.1). The household doesn't freeze cooked food | **Built** as `Settings.freezeCookedMeals` (default off). The v1.1 leftover-freezing move only runs when it is on. Raw food in the freezer is unaffected. Canvas screens no longer freeze the chili |
+| **Sunday prep** screen | Yes: PLAN-18 already encourages weekend batch cooking, and Sunday is day 2 of the Sat→Fri week | **Built in M5b** as a section of the Week Plan (a full prep-session screen with timings can follow in M6): it is a view of the plan (batch dinners, assembled-ahead bakes, packed lunches, make-ahead breakfasts), so it needs the plan screens. Every item must respect `leftoverShelfLifeDays` (review found a Friday daycare lunch packed on Sunday, 5 days ahead; fixed on the canvas) |
+| **Daily smoothie** slot | Partly: PLAN-1 and the calorie shares (PLAN §4.3) assume 4 slots | **Built**, off by default (`Settings.dailySmoothie`). When on, a smoothie slot follows breakfast each day and takes only recipes tagged `smoothie` (3 nut-free starter smoothies), which leave the regular snack. Fixed portion: 10% of an adult's day, 6% of a toddler's (milk already covers much of it); the gap-closing snack may then shrink to ¼ of its usual size so the toddler stays inside the calorie band |
+| **Monthly bulk trip** | No, for v1: the plan horizon is one week, mid-week trips are out of scope, and the cost model already buys a bigger pack when the extra keeps and saves money (example E5) | **v2 candidate** (PLAN §11). The canvas artboard is marked as a proposal |
 
 ## 5. Planner model: final definitions (corrects PLAN v2.3)
 
@@ -180,3 +194,7 @@ The full schema is in [`src/data/schema.ts`](../src/data/schema.ts) (passes `tsc
 | Bulk buys | **Save long-term by default** (carryover 0.8); a **Cash-tight week** switch on the Plan screen sets carryover to 0 for that plan only |
 | Color review (v1.2): one meaning per color, `control` token, switches, dark theme | **Applied** to tokens, mockups and `src/styles.css` |
 | Remaining screens (§4 list) | Drawn just before their milestone |
+| Meal-prep additions (§4a) | House rules, Never plan, Freezer, Daily smoothie and Sunday prep (as a Week Plan section) **built**; monthly bulk trip **v2** |
+| Week Plan (M5b) | **Built**: Shuffle the rest and Looks good sit side by side in a bar above the tabs; Swap cards show the price change, a health word and the meal's one-line reason; generating and can't-plan states as drawn |
+| Shop, Today (M6) | **Built**: round check-off circles, prices tap to correct and are only talked about after Done shopping; Today's round Mark as made tick with a ⋯ sheet for the other outcomes; the shopping-day card; How did last week go? as a sheet of four-way choices pre-set to Made |
+| Import (M7) | **Built**: Import next to + New on Recipes; Paste text / From a website switch; the review is the recipe editor with a "Check it over" note and Pick buttons on unrecognized lines; website import without a helper explains it and links to Settings |

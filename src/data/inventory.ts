@@ -1,11 +1,11 @@
 // Inventory: lots with estimated expiry, have/low/out staples, the pantry list and the weekly pantry check (INV-1…10).
 import type { Id, Ingredient, InventoryLot, ISODate, Location, Price } from './schema';
-import { addDays, daysBetween } from '../domain/dates';
+import { daysBetween, shortDay } from '../domain/dates';
 import { estimateExpiry } from '../domain/shelfLife';
 import { normalizeUnit, toBase, UNITS } from '../domain/units';
 import type { MealPlannerDB } from './db';
+import { newId } from './ids';
 
-export const newId = (): Id => globalThis.crypto.randomUUID();
 export const LOCATIONS: Location[] = ['fridge', 'freezer', 'pantry', 'spice'];
 export const LOCATION_LABEL: Record<Location, string> = { fridge: 'Fridge', freezer: 'Freezer', pantry: 'Pantry', spice: 'Spices' };
 
@@ -107,13 +107,12 @@ export async function removeLot(db: MealPlannerDB, lotId: Id): Promise<void> {
 export type Badge = { kind: 'expired' | 'soon'; text: string } | null;
 export interface PantryRow { lot: InventoryLot; ingredient: Ingredient; daysLeft: number; badge: Badge; amount: string; }
 
-const WEEKDAY = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
 export function useByText(expiresAt: ISODate, today: ISODate): string {
   const d = daysBetween(today, expiresAt);
   if (d < 0) return 'Expired';
   if (d === 0) return 'Use today';
   if (d === 1) return 'Use by tomorrow';
-  if (d < 7) return `Use by ${WEEKDAY.format(new Date(expiresAt + 'T00:00:00Z'))}`;
+  if (d < 7) return `Use by ${shortDay(expiresAt)}`;
   return `Keeps ${d >= 60 ? `${Math.round(d / 30)} months` : `${Math.round(d / 7)} weeks`}`;
 }
 
@@ -124,6 +123,7 @@ export function pantryRows(lots: InventoryLot[], byId: Map<Id, Ingredient>, toda
     if (!ingredient) continue;
     const daysLeft = daysBetween(today, lot.expiresAt);
     const status = ingredient.trackMode === 'status';
+    if (!status && lot.qtyBase <= 1e-6) continue;      // used up (kept in the database so a meal can be undone)
     const badge: Badge = status ? null
       : daysLeft < 0 ? { kind: 'expired', text: 'Expired' }
       : daysLeft <= soonDays ? { kind: 'soon', text: useByText(lot.expiresAt, today) } : null;
@@ -144,5 +144,3 @@ export function pantryCheckRows(rows: PantryRow[], today: ISODate, soonDays = 3)
     return r.lot.location === 'fridge' && daysBetween(r.lot.addedAt, today) >= 7 && r.ingredient.aisle === 'produce';
   });
 }
-
-export const dueDate = (today: ISODate, days: number) => addDays(today, days);

@@ -1,5 +1,39 @@
 // Default settings for this household (REQUIREMENTS, PLAN §4). Used by onboarding and the planner spike.
-import type { Settings } from '../data/schema';
+import type { HouseRules, Settings } from '../data/schema';
+
+/** House rules from the household's meal-prep habits: tuna once a week, varied proteins, a vegetable every dinner, one easy night. */
+export function defaultHouseRules(): HouseRules {
+  return {
+    ingredientWeeklyCaps: [{ ingredientId: 'tuna', maxMealsPerWeek: 1 }],
+    proteinMaxDishesPerWeek: 2,
+    vegWithEveryDinner: true,
+    easyNightPerWeek: true
+  };
+}
+
+/** Fills in settings added after a household's setup, so older saved settings keep working. */
+export function withSettingsDefaults(s: Settings): Settings {
+  const d = defaultSettings();
+  return {
+    ...s,
+    houseRules: { ...d.houseRules, ...(s.houseRules ?? {}) },
+    freezeCookedMeals: s.freezeCookedMeals ?? d.freezeCookedMeals,
+    dailySmoothie: s.dailySmoothie ?? d.dailySmoothie,
+    variety: { ...d.variety, ...(s.variety ?? {}) }
+  };
+}
+
+export function defaultVariety(): Settings['variety'] {
+  return {
+    dinnerMaxPerWeek: 2, breakfastMaxPerWeek: 5, daycareLunchMaxPerWeek: 3,
+    extraRepeatPenaltyCents: { dinner: 200, breakfast: 25, daycareLunch: 75 },
+    consecutiveProteinPenaltyCents: 50, lastWeekDinnerPenaltyCents: 50,
+    favoriteBonusCents: 50, favoriteMaxUsesPerWeek: 2,
+    snackMaxPerWeek: 4, snackRepeatPenaltyCents: 25,
+    sameDayRepeatPenaltyCents: 100, backToBackDinnerPenaltyCents: 100,
+    recipeAppearancesFree: 4, recipeAppearancePenaltyCents: 50
+  };
+}
 
 export function defaultSettings(): Settings {
   const weekday = [{ group: 'adults' as const, mode: 'home' as const }, { group: 'kids' as const, mode: 'daycare' as const }];
@@ -24,15 +58,11 @@ export function defaultSettings(): Settings {
     produceFloorPerPerson: 2,
     secondStoreMinSavingsCents: 500,
     caps: { weeknightDinnerMin: 45, weekdayBreakfastMin: 15, daycareLunchMin: 15 },
-    variety: {
-      dinnerMaxPerWeek: 2, breakfastMaxPerWeek: 5, daycareLunchMaxPerWeek: 3,
-      extraRepeatPenaltyCents: { dinner: 200, breakfast: 25, daycareLunch: 75 },
-      consecutiveProteinPenaltyCents: 50, lastWeekDinnerPenaltyCents: 50,
-      favoriteBonusCents: 50, favoriteMaxUsesPerWeek: 2,
-      snackMaxPerWeek: 4, snackRepeatPenaltyCents: 25,
-      sameDayRepeatPenaltyCents: 100, backToBackDinnerPenaltyCents: 100
-    },
+    variety: defaultVariety(),
     expiringSoonDays: 3,
-    snackRecipesPerWeek: 2
+    snackRecipesPerWeek: 2,
+    houseRules: defaultHouseRules(),
+    freezeCookedMeals: false,
+    dailySmoothie: false
   };
 }
