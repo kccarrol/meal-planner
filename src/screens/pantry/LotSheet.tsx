@@ -1,7 +1,10 @@
 // Edit one pantry item: amount, place, use-by date, or remove it.
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { BottomSheet, Button, SegmentedControl, TextField } from '../../components/ui';
+import { Banner, BottomSheet, Button, SegmentedControl, TextField } from '../../components/ui';
 import { db } from '../../data/db';
+import { useSettings } from '../../data/hooks';
+import { scanWarnings } from '../../data/products';
 import { LOCATION_LABEL, LOCATIONS, qtyToBase, removeLot, unitsFor, updateLot, type PantryRow } from '../../data/inventory';
 import type { InventoryLot, Location } from '../../data/schema';
 import { fromBase } from '../../domain/units';
@@ -36,6 +39,9 @@ function LotEditor({ row, onClose }: { row: PantryRow; onClose: () => void }) {
   const status = row.ingredient.trackMode === 'status';
   const n = parseNumber(amount);
   const qtyBase = n !== undefined ? qtyToBase(n, unit, row.ingredient) : undefined;
+  const settings = useSettings();
+  const product = useLiveQuery(async () => (row.lot.barcode ? db.products.get(row.lot.barcode) : undefined), [row.lot.barcode]);
+  const warnings = product ? scanWarnings({ allergens: product.allergens ?? [], traces: product.allergenTraces }, row.ingredient, settings ?? undefined) : [];
 
   async function save() {
     await updateLot(db, row.lot.id, {
@@ -55,6 +61,8 @@ function LotEditor({ row, onClose }: { row: PantryRow; onClose: () => void }) {
         </div>
       }>
       <div className="flex flex-col gap-4">
+        {product && <p className="m-0 text-[13px] text-muted">{[product.brand, product.name].filter(Boolean).join(' ')}</p>}
+        {warnings.map((w) => <Banner key={w.title} tone={w.tone} title={w.title}>{w.text}</Banner>)}
         {status ? <StatusControl lot={row.lot} label={`${row.ingredient.name}: have, low or out`} /> : (
           <div className="flex items-end gap-2">
             <div className="w-28"><TextField label="Amount left" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>

@@ -59,6 +59,8 @@ export function lotValueCents(lot: InventoryLot, ing: Ingredient, prices: Price[
 export interface NewLot {
   ingredient: Ingredient; qtyBase: number; location: Location; addedAt: ISODate;
   expiresAt?: ISODate; status?: InventoryLot['status']; valueCents?: number;
+  /** Set when the food was scanned: its product's "may contain" warnings follow it into the pantry. */
+  barcode?: string;
 }
 
 export function makeLot(n: NewLot): InventoryLot {
@@ -70,6 +72,7 @@ export function makeLot(n: NewLot): InventoryLot {
   };
   if (n.ingredient.trackMode === 'status') lot.status = n.status ?? 'have';
   if (n.valueCents !== undefined) lot.valueCents = n.valueCents;
+  if (n.barcode) lot.barcode = n.barcode;
   return lot;
 }
 

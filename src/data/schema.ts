@@ -43,8 +43,16 @@ export interface Ingredient {
 
 export interface PackageSize { id: Id; ingredientId: Id; storeId?: Id; qtyBase: number; label: string; }
 
-export interface Product {           // barcode → ingredient (post-MVP)
-  barcode: string; ingredientId: Id; brand?: string; packageQtyBase: number; allergenTraces: Allergen[];
+/** A scanned product the household confirmed (M8): next time its barcode is known at once, even offline. */
+export interface Product {
+  barcode: string;
+  ingredientId: Id;
+  name?: string;
+  brand?: string;
+  packageQtyBase: number;            // one package, in the ingredient's base unit
+  size?: { qty: number; unit: string };  // one package as the person entered it ("1 gallon")
+  allergens?: Allergen[];            // what the label says it contains
+  allergenTraces: Allergen[];        // "may contain"
 }
 
 // ---------- Inventory ----------
@@ -60,6 +68,7 @@ export interface InventoryLot {
   leftoverOfMealId?: Id;             // set for cooked leftovers
   frozen: boolean;
   valueCents?: Cents;                // price paid (for drawdown / waste valuation)
+  barcode?: string;                  // the product it came from, when scanned (its "may contain" warnings)
 }
 
 // ---------- Stores & prices ----------

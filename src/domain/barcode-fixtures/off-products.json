@@ -1,0 +1,394 @@
+[
+ {
+  "code": "0039400018803",
+  "product_name": "Black Beans",
+  "brands": "Bush's Best",
+  "quantity": "15 oz",
+  "product_quantity": 425.242846875,
+  "product_quantity_unit": "g",
+  "allergens_tags": [],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:plant-based-foods-and-beverages",
+   "en:plant-based-foods",
+   "en:legumes-and-their-products",
+   "en:legumes",
+   "en:seeds",
+   "en:legume-seeds",
+   "en:pulses",
+   "en:common-beans",
+   "en:black-beans",
+   "en:Undefined"
+  ]
+ },
+ {
+  "code": "0041331124669",
+  "product_name": "Black Beans",
+  "brands": "Goya",
+  "quantity": "15.5 oz",
+  "product_quantity": 439.4176084375,
+  "product_quantity_unit": "g",
+  "allergens_tags": [],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:plant-based-foods-and-beverages",
+   "en:plant-based-foods",
+   "en:legumes-and-their-products",
+   "en:canned-foods",
+   "en:legumes",
+   "en:canned-plant-based-foods",
+   "en:canned-legumes",
+   "en:Undefined"
+  ]
+ },
+ {
+  "code": "0048000002488",
+  "product_name": "CHUNK LIGHT TUNA",
+  "brands": "Chicken of the Sea",
+  "quantity": "7oz",
+  "product_quantity": 198.446661875,
+  "product_quantity_unit": "g",
+  "allergens_tags": [
+   "en:fish",
+   "en:soybeans"
+  ],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:seafood",
+   "en:fishes-and-their-products",
+   "en:meats-and-their-products",
+   "en:canned-foods",
+   "en:fishes",
+   "en:canned-seafood",
+   "en:fatty-fishes",
+   "en:meats",
+   "en:canned-fishes",
+   "en:tunas",
+   "en:canned-tunas"
+  ]
+ },
+ {
+  "code": "0051500240946",
+  "product_name": "CREAMY PEANUT BUTTER",
+  "brands": "Jif",
+  "quantity": "48unknown",
+  "allergens_tags": [
+   "en:peanuts",
+   "en:soybeans"
+  ],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:plant-based-foods-and-beverages",
+   "en:plant-based-foods",
+   "en:legumes-and-their-products",
+   "en:spreads",
+   "en:nuts-and-their-products",
+   "en:plant-based-spreads",
+   "en:oilseed-purees",
+   "en:legume-butters",
+   "en:peanut-butters",
+   "en:nut-butters",
+   "en:creamy-peanut-butters"
+  ]
+ },
+ {
+  "code": "0051500255162",
+  "product_name": "Creamy Peanut Butter",
+  "brands": "Jif",
+  "quantity": "16oz",
+  "product_quantity": 453.59237,
+  "product_quantity_unit": "g",
+  "allergens_tags": [
+   "en:peanuts",
+   "en:soybeans"
+  ],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:plant-based-foods-and-beverages",
+   "en:plant-based-foods",
+   "en:legumes-and-their-products",
+   "en:breakfasts",
+   "en:spreads",
+   "en:nuts-and-their-products",
+   "en:plant-based-spreads",
+   "en:sweet-spreads",
+   "en:oilseed-purees",
+   "en:legume-butters",
+   "en:peanut-butters",
+   "fr:pates-a-tartiner",
+   "en:nut-butters",
+   "en:creamy-peanut-butters"
+  ]
+ },
+ {
+  "code": "0072250037129",
+  "product_name": "100% Whole Wheat Bread",
+  "brands": "Nature's Own",
+  "quantity": "20 oz (567 g)",
+  "product_quantity": 566.9904625,
+  "product_quantity_unit": "g",
+  "allergens_tags": [
+   "en:gluten",
+   "en:soybeans"
+  ],
+  "traces_tags": [
+   "en:sesame-seeds"
+  ],
+  "categories_tags": [
+   "en:plant-based-foods-and-beverages",
+   "en:plant-based-foods",
+   "en:cereals-and-potatoes",
+   "en:cereals-and-their-products",
+   "en:breads",
+   "en:sliced-breads",
+   "en:white-breads",
+   "en:wheat-breads"
+  ]
+ },
+ {
+  "code": "0073416533400",
+  "product_name": "Jasmine Rice",
+  "brands": "Lundberg Family Farms",
+  "quantity": "8 oz",
+  "product_quantity": 226.796185,
+  "product_quantity_unit": "g",
+  "allergens_tags": [],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:plant-based-foods-and-beverages",
+   "en:plant-based-foods",
+   "en:seeds",
+   "en:cereals-and-potatoes",
+   "en:meals",
+   "en:cereals-and-their-products",
+   "en:cereal-grains",
+   "en:rices",
+   "en:aromatic-rices",
+   "en:indica-rices",
+   "en:long-grain-rices",
+   "en:white-rices",
+   "en:jasmine-rice",
+   "en:white-jasmine-rices"
+  ]
+ },
+ {
+  "code": "0078742082752",
+  "product_name": "Chunk Light Tuna in Water",
+  "brands": "Great Value",
+  "quantity": "5 oz",
+  "product_quantity": 141.747615625,
+  "product_quantity_unit": "g",
+  "allergens_tags": [
+   "en:fish"
+  ],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:seafood",
+   "en:fishes-and-their-products",
+   "en:canned-foods",
+   "en:fishes",
+   "en:fatty-fishes",
+   "en:canned-fishes",
+   "en:tunas",
+   "en:canned-tunas"
+  ]
+ },
+ {
+  "code": "0078742127088",
+  "product_name": "LARGE WHITE EGGS",
+  "brands": "Great Value",
+  "quantity": "36 eggs (36 oz)",
+  "product_quantity": 1020.5828325,
+  "product_quantity_unit": "g",
+  "allergens_tags": [
+   "en:eggs"
+  ],
+  "traces_tags": [
+   "en:none"
+  ],
+  "categories_tags": [
+   "en:breakfasts",
+   "en:eggs-and-their-products",
+   "en:farming-products",
+   "en:eggs",
+   "en:chicken-eggs"
+  ]
+ },
+ {
+  "code": "0078742249711",
+  "product_name": "Pepper & Onion Blend",
+  "brands": "Great Value",
+  "quantity": "20 oz",
+  "product_quantity": 566.9904625,
+  "product_quantity_unit": "g",
+  "allergens_tags": [],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:plant-based-foods-and-beverages",
+   "en:plant-based-foods",
+   "en:frozen-foods",
+   "en:fruits-and-vegetables-based-foods",
+   "en:vegetable-based-foods-and-beverages",
+   "en:condiments",
+   "en:vegetables-based-foods",
+   "en:culinary-plants",
+   "en:herbs-and-spices",
+   "en:vegetables",
+   "en:frozen-plant-based-foods",
+   "en:onions-and-their-products",
+   "en:spices",
+   "en:frozen-vegetables",
+   "en:onions",
+   "en:peppers",
+   "en:frozen-onions",
+   "en:frozen-plant-based-foods-mixes",
+   "en:green-peppers",
+   "en:mixed-vegetables",
+   "en:sweet-peppers",
+   "en:frozen-mixed-vegetables",
+   "en:frozen-peppers",
+   "en:green-sweet-peppers",
+   "en:mixed-bell-peppers",
+   "en:red-bell-peppers",
+   "en:yellow-onions",
+   "en:frozen-green-peppers",
+   "en:frozen-mixed-peppers",
+   "en:frozen-red-peppers",
+   "en:Groceries"
+  ]
+ },
+ {
+  "code": "0078742351865",
+  "product_name": "Whole Milk",
+  "brands": "Great Value",
+  "quantity": "1 gallon",
+  "product_quantity": 3785.41,
+  "product_quantity_unit": "ml",
+  "allergens_tags": [
+   "en:milk"
+  ],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:dairies",
+   "en:milks-liquid-and-powder",
+   "en:milks",
+   "en:whole-milks"
+  ]
+ },
+ {
+  "code": "0096619555505",
+  "product_name": "Organic Creamy Peanut Butter",
+  "brands": "Kirkland Signature",
+  "quantity": "793.8 g",
+  "product_quantity": 793.8,
+  "product_quantity_unit": "g",
+  "allergens_tags": [
+   "en:peanuts"
+  ],
+  "traces_tags": [
+   "en:nuts",
+   "en:soybeans",
+   "en:coconut"
+  ],
+  "categories_tags": [
+   "en:plant-based-foods-and-beverages",
+   "en:plant-based-foods",
+   "en:legumes-and-their-products",
+   "en:fats",
+   "en:spreads",
+   "en:nuts-and-their-products",
+   "en:plant-based-spreads",
+   "en:vegetable-fats",
+   "en:oilseed-purees",
+   "en:legume-butters",
+   "en:peanut-butters",
+   "en:nut-butters",
+   "en:creamy-peanut-butters"
+  ]
+ },
+ {
+  "code": "0811620020169",
+  "product_name": "Whole ultra-filtered milk",
+  "brands": "fairlife",
+  "quantity": "52 fl oz",
+  "product_quantity": 1537.822,
+  "product_quantity_unit": "ml",
+  "allergens_tags": [],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:beverages-and-beverages-preparations",
+   "en:beverages",
+   "en:dairies",
+   "en:milks-liquid-and-powder",
+   "en:dairy-drinks",
+   "en:milks",
+   "en:whole-milks"
+  ]
+ },
+ {
+  "code": "0861745000010",
+  "product_name": "Free-Range Large Eggs",
+  "brands": "Vital Farms",
+  "quantity": "12 pcs",
+  "allergens_tags": [
+   "en:eggs"
+  ],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:eggs-and-their-products",
+   "en:farming-products",
+   "en:eggs",
+   "en:chicken-eggs",
+   "en:large-eggs"
+  ]
+ },
+ {
+  "code": "0894700010434",
+  "product_name": "Greek Yogurt Whole Milk Plain",
+  "brands": "Chobani",
+  "quantity": "907g (32 OZ)",
+  "product_quantity": 907,
+  "product_quantity_unit": "g",
+  "allergens_tags": [
+   "en:milk"
+  ],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:dairies",
+   "en:fermented-foods",
+   "en:fermented-milk-products",
+   "en:desserts",
+   "en:dairy-desserts",
+   "en:fermented-dairy-desserts",
+   "en:yogurts",
+   "en:greek-style-yogurts",
+   "en:whole-milk-yogurts",
+   "es:yogurt-de-leche-entera-estilo-griego"
+  ]
+ },
+ {
+  "code": "8008343200059",
+  "product_name": "Spaghetti grossi - No. 5",
+  "brands": "Rummo",
+  "quantity": "500g",
+  "product_quantity": 500,
+  "product_quantity_unit": "g",
+  "allergens_tags": [
+   "en:gluten"
+  ],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:plant-based-foods-and-beverages",
+   "en:plant-based-foods",
+   "en:cereals-and-potatoes",
+   "en:cereals-and-their-products",
+   "en:pastas-and-dumplings",
+   "en:pastas",
+   "en:cereal-pastas",
+   "en:durum-wheat-pasta",
+   "en:dry-pastas",
+   "en:spaghetti",
+   "en:durum-wheat-spaghetti"
+  ]
+ }
+]
