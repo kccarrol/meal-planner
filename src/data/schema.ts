@@ -92,6 +92,7 @@ export interface Recipe {
   starterId?: string; starterVersion?: number;
   sourceUrl?: string;
   nutritionOverride?: Nutrition;     // per serving, if supplied
+  deletedAt?: ISODate;               // soft delete: hidden from lists and the planner, restorable; starter updates skip it
 }
 
 export interface RecipeIngredient {

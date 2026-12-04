@@ -215,7 +215,7 @@ function prepare(input: PlannerInput): Ctx {
     milkId: input.ingredients.find((i) => i.name === 'whole milk')?.id
   };
 
-  const usable = input.recipes.filter((r) => !disliked.has(r.id));
+  const usable = input.recipes.filter((r) => !disliked.has(r.id) && !r.deletedAt);
   for (const slot of slots) {
     const opts: Option[] = usable
       .filter((r) => r.mealTypes.includes(slot.mealType) && eligible(ctx, r, slot, false))
