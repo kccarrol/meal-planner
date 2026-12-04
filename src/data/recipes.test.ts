@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { recipeFacts } from '../domain/nutrition';
 import {
-  checkLines, deleteRecipe, draftErrors, draftFrom, EMPTY_DRAFT, filterRecipes, formatMinutes, pantryMarks, recipeCards,
-  restoreStarter, saveRecipe, servingCostCents, setRating, unitPrices, type RecipeDraft
+  checkLines, deleteRecipe, draftErrors, draftFrom, EMPTY_DRAFT, filterRecipes, formatMinutes, isDeleted, pantryMarks, recipeCards,
+  recipeLines, restoreDeletedRecipe, restoreStarter, saveRecipe, servingCostCents, setRating, unitPrices, type RecipeDraft
 } from './recipes';
 import type { InventoryLot } from './schema';
 import { seedDatabase } from './seed';
@@ -150,16 +150,46 @@ describe('saving recipes', () => {
     expect(tags).toContain('make-ahead');
   });
 
-  it('deletes only the user’s own recipes', async () => {
+  it('deletes the user’s own recipes for good', async () => {
     const d = await seeded();
     const id = await saveRecipe(d, pbToast);
     await setRating(d, id, 'fav');
-    await deleteRecipe(d, id);
+    await deleteRecipe(d, id, '2026-12-04');
     expect(await d.recipes.get(id)).toBeUndefined();
     expect(await d.recipeIngredients.where('recipeId').equals(id).count()).toBe(0);
     expect(await d.ratings.get(id)).toBeUndefined();
-    await deleteRecipe(d, 'overnightOats');
-    expect(await d.recipes.get('overnightOats')).toBeDefined();
+  });
+
+  it('deletes a starter recipe restorably, keeping its lines and rating', async () => {
+    const d = await seeded();
+    const lines = await d.recipeIngredients.where('recipeId').equals('overnightOats').count();
+    await setRating(d, 'overnightOats', 'fav');
+    await deleteRecipe(d, 'overnightOats', '2026-12-04');
+    const r = (await d.recipes.get('overnightOats'))!;
+    expect(isDeleted(r)).toBe(true);
+    expect(await d.recipeIngredients.where('recipeId').equals('overnightOats').count()).toBe(lines);
+    expect((await d.ratings.get('overnightOats'))!.rating).toBe('fav');
+    await restoreDeletedRecipe(d, 'overnightOats');
+    const back = (await d.recipes.get('overnightOats'))!;
+    expect(isDeleted(back)).toBe(false);
+    expect('deletedAt' in back).toBe(false);
+  });
+
+  it('a deleted starter recipe stays deleted through a starter-library update', async () => {
+    const d = await seeded();
+    await deleteRecipe(d, 'overnightOats', '2026-12-04');
+    await d.meta.update('meta', { starterLibraryVersion: 0 });
+    await seedDatabase(d, async () => ({ catalog, library }), { catalog: 1, library: 1 });
+    expect((await d.recipes.get('overnightOats'))!.deletedAt).toBe('2026-12-04');
+  });
+
+  it('deleting the user’s version of a starter recipe keeps their edits for a restore', async () => {
+    const d = await seeded();
+    const s = (await d.recipes.get('overnightOats'))!;
+    await saveRecipe(d, { ...draftFrom(s, await recipeLines(d, s.id)), title: 'Our oats' }, s.id);
+    await deleteRecipe(d, s.id, '2026-12-04');
+    await restoreDeletedRecipe(d, s.id);
+    expect((await d.recipes.get(s.id))!.title).toBe('Our oats');
   });
 
   it('rating keeps the cooked count', async () => {

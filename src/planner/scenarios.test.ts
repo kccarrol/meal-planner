@@ -167,6 +167,24 @@ describe('locked meals', () => {
   });
 });
 
+describe('deleted starter recipes', () => {
+  const dinners = [...new Set(base.meals.filter((m) => m.slot.mealType === 'dinner' && m.option.type === 'recipe').map((m) => m.recipeId))];
+  const deleted = (ids: string[]) => library.recipes.map((r) => (ids.includes(r.id) ? { ...r, deletedAt: '2026-12-01' } : r));
+
+  it('are never planned', () => {
+    const r = plan(realInput({ recipes: deleted(dinners) }));
+    expect(r.ok).toBe(true);
+    expect(r.meals.filter((m) => dinners.includes(m.recipeId))).toEqual([]);
+  });
+
+  it('a locked meal still keeps one deleted after it was locked', () => {
+    const m = base.meals.find((x) => x.slot.mealType === 'dinner' && x.option.type === 'recipe')!;
+    const r = plan(realInput({ recipes: deleted([m.recipeId]), locked: { [m.slot.key]: m.option } }));
+    expect(r.meals.find((x) => x.slot.key === m.slot.key)!.option).toEqual(m.option);
+    expect(r.meals.filter((x) => x.recipeId === m.recipeId && x.option.type === 'recipe')).toHaveLength(1);
+  });
+});
+
 describe('pantry', () => {
   const owned = [
     lot('rice', 3000, '2027-12-01'), lot('oats', 1200, '2027-06-01'), lot('egg', 12, '2026-12-20'),

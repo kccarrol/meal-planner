@@ -1,5 +1,6 @@
 // Recipe detail (DESIGN §4): summary line; allergen tags; toddler note; ingredients marked from the pantry;
-// steps; per-serving nutrition; rating; edit, restore (edited starter) or delete (own recipe).
+// steps; per-serving nutrition; rating; edit, restore (edited starter), delete (own recipes for good,
+// starter recipes restorably) and restore a deleted starter recipe.
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -8,8 +9,8 @@ import { Banner, BottomSheet, Button, Card, SectionTitle, SegmentedControl, Tag 
 import { db } from '../../data/db';
 import { todayISO, useIngredients, useSettings } from '../../data/hooks';
 import {
-  CUISINE_LABEL, deleteRecipe, formatMinutes, isEditedStarter, isSpicy, MEAL_LABEL, nutritionRows, pantryMarks,
-  RATING_LABEL, recipeLines, restoreStarter, servingCostCents, setRating, unitPrices, type PantryMark
+  CUISINE_LABEL, deleteRecipe, formatMinutes, isDeleted, isEditedStarter, isRestorable, isSpicy, MEAL_LABEL, nutritionRows, pantryMarks,
+  RATING_LABEL, recipeLines, restoreDeletedRecipe, restoreStarter, servingCostCents, setRating, unitPrices, type PantryMark
 } from '../../data/recipes';
 import { ALLERGEN_LABEL } from '../../data/setup';
 import type { Rating } from '../../data/schema';
@@ -73,7 +74,7 @@ export function RecipeScreen() {
 
   async function doConfirm() {
     if (confirm === 'restore') await restoreStarter(db, r.id);
-    if (confirm === 'delete') { await deleteRecipe(db, r.id); nav('/recipes', { replace: true }); return; }
+    if (confirm === 'delete') { await deleteRecipe(db, r.id, today); nav('/recipes', { replace: true }); return; }
     setConfirm(null);
   }
 
@@ -86,6 +87,11 @@ export function RecipeScreen() {
       </header>
 
       <div className="flex flex-col gap-3">
+        {isDeleted(r) && (
+          <Banner tone="orange" title="Deleted" action={<Button onClick={() => void restoreDeletedRecipe(db, r.id)}>Restore</Button>}>
+            It’s hidden from your recipes and won’t be planned.
+          </Banner>
+        )}
         <Card className="flex items-center justify-between gap-3 px-4 py-3">
           <span className="flex flex-col">
             <span className="text-[13px] text-muted">Food cost</span>
@@ -163,11 +169,13 @@ export function RecipeScreen() {
           : 'Your recipe.'}
         {r.leftoverShelfLifeDays ? ` Leftovers keep ${r.leftoverShelfLifeDays} days in the fridge.` : ''}
       </p>
-      <div className="flex flex-col gap-2">
-        <Button block onClick={() => nav(`/recipes/${encodeURIComponent(r.id)}/edit`, { state })}>Edit recipe</Button>
-        {isEditedStarter(r) && <Button variant="quiet" onClick={() => setConfirm('restore')}>Restore the original</Button>}
-        {!r.starterId && <Button variant="danger" onClick={() => setConfirm('delete')}>Delete recipe</Button>}
-      </div>
+      {!isDeleted(r) && (
+        <div className="flex flex-col gap-2">
+          <Button block onClick={() => nav(`/recipes/${encodeURIComponent(r.id)}/edit`, { state })}>Edit recipe</Button>
+          {isEditedStarter(r) && <Button variant="quiet" onClick={() => setConfirm('restore')}>Restore the original</Button>}
+          <Button variant="danger" onClick={() => setConfirm('delete')}>Delete recipe</Button>
+        </div>
+      )}
 
       <BottomSheet open={confirm !== null} onClose={() => setConfirm(null)}
         title={confirm === 'delete' ? 'Delete this recipe?' : 'Restore the original?'}
@@ -180,7 +188,11 @@ export function RecipeScreen() {
           </div>
         }>
         <p className="m-0 text-[15px]">
-          {confirm === 'delete' ? `“${r.title}” and its rating will be removed. This can’t be undone.` : 'Your changes to this recipe will be replaced by the version that came with the app. Your rating stays.'}
+          {confirm === 'delete'
+            ? isRestorable(r)
+              ? `“${r.title}” will be hidden from your recipes and won’t be planned. You can restore it from “Deleted” at the bottom of the recipe list.`
+              : `“${r.title}” and its rating will be removed. This can’t be undone.`
+            : 'Your changes to this recipe will be replaced by the version that came with the app. Your rating stays.'}
         </p>
       </BottomSheet>
     </>

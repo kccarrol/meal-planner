@@ -278,16 +278,34 @@ export async function recipeLines(db: MealPlannerDB, recipeId: Id): Promise<Reci
   return (await db.recipeIngredients.where('recipeId').equals(recipeId).toArray()).sort((a, b) => n(a) - n(b));
 }
 
-/** Only the user's own recipes can be deleted; starter recipes are hidden with "Don't plan this" instead. */
-export async function deleteRecipe(db: MealPlannerDB, id: Id): Promise<void> {
+/** A starter recipe (or the user's version of one) is kept, marked deleted, so it can be restored. */
+export const isRestorable = (r: Pick<Recipe, 'starterId'>) => !!r.starterId;
+
+/**
+ * Delete a recipe. The user's own recipes are removed for good, with their rating. Starter recipes, and the
+ * user's versions of them, are marked deleted instead: hidden from the list, never planned, kept out of
+ * starter-library updates, and restorable with restoreDeletedRecipe. Their rating is kept for a restore.
+ */
+export async function deleteRecipe(db: MealPlannerDB, id: Id, today: ISODate): Promise<void> {
   const r = await db.recipes.get(id);
-  if (!r || r.starterId) return;
+  if (!r) return;
+  if (isRestorable(r)) {
+    await db.recipes.update(id, { deletedAt: today });
+    return;
+  }
   await db.transaction('rw', db.recipes, db.recipeIngredients, db.ratings, async () => {
     await db.recipeIngredients.where('recipeId').equals(id).delete();
     await db.ratings.delete(id);
     await db.recipes.delete(id);
   });
 }
+
+/** Bring back a deleted starter recipe, as it was when it was deleted. */
+export async function restoreDeletedRecipe(db: MealPlannerDB, id: Id): Promise<void> {
+  await db.recipes.update(id, { deletedAt: undefined });    // Dexie removes a property set to undefined
+}
+
+export const isDeleted = (r: Pick<Recipe, 'deletedAt'>) => !!r.deletedAt;
 
 export async function setRating(db: MealPlannerDB, recipeId: Id, rating: Rating['rating']): Promise<void> {
   await db.transaction('rw', db.ratings, async () => {
