@@ -244,7 +244,7 @@ describe('imported recipes', () => {
 
 describe('properties', () => {
   const allergens: Allergen[] = ['milk', 'egg', 'wheat', 'soy', 'fish', 'sesame'];
-  it('never plans an allergen, an excluded ingredient or an unchecked daycare lunch, and a plan that says ok breaks no rule', () => {
+  it('never plans an allergen, an excluded ingredient or an unchecked or nutty daycare lunch, and a plan that says ok breaks no rule', () => {
     fc.assert(fc.property(
       fc.integer({ min: 1, max: 10_000 }), fc.subarray(allergens, { maxLength: 2 }), fc.boolean(), fc.boolean(),
       (seed, allergies, smoothie, tunaOut) => {
@@ -257,11 +257,28 @@ describe('properties', () => {
           const f = facts.get(m.recipeId)!;
           expect(f.allergens.filter((a) => allergies.includes(a))).toEqual([]);
           if (tunaOut) expect(library.recipeIngredients.some((l) => l.recipeId === m.recipeId && l.ingredientId === 'tuna')).toBe(false);
-          if (m.slot.daycare) expect(f.verified && f.nutFree && recipe.get(m.recipeId)!.packable).toBe(true);
+          if (m.slot.daycare) expect(f.verified && f.nutFree).toBe(true);
+          // Packing is logistics: a week with no fully legal plan may break it, and says so (ok is false).
+          if (m.slot.daycare && r.ok) expect(recipe.get(m.recipeId)!.packable).toBe(true);
         }
         expect(r.ok).toBe(r.evaluation.violations.length === 0);
       }
     ), { numRuns: 8 });
+  });
+});
+
+describe('a week with no fully legal plan', () => {
+  // Milk and egg allergies leave one daycare-safe lunch, and its strawberries won't keep from Saturday to Friday.
+  it('says so, and breaks a logistics rule rather than a safety one', () => {
+    const s = defaultSettings();
+    s.allergies = ['milk', 'egg'];
+    const r = plan(realInput({ seed: 1, timeBudgetMs: 120, now: fakeClock() }, s));
+    expect(r.ok).toBe(false);
+    expect(r.evaluation.violations.length).toBeGreaterThan(0);
+    for (const m of r.meals.filter((x) => x.slot.daycare)) {
+      const f = facts.get(m.recipeId)!;
+      expect(f.verified && f.nutFree && !f.allergens.some((a) => s.allergies.includes(a)), m.slot.key).toBe(true);
+    }
   });
 });
 

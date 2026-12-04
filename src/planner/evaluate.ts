@@ -10,8 +10,8 @@ import { isYoung, servingsFor, TODDLER_MILK_ML, withinCalorieBand } from '../dom
 import type { Evaluation, PersonDay, ShoppingLine, Side, Violation } from './types';
 import { varietyAndRules } from './variety';
 import {
-  DAYS, HARD, PRE_SHOP_TOPUP, SIDES, SIDE_MIN_GAP_KCAL, SNACK_MIN_FACTOR, SNACK_SKIP_ABOVE, VEG_SIDE_BELOW, VEG_SIDE_G,
-  eligible, recipeOf, rootSlot, slotName, slotServings, wantedServings, type Assignment, type Ctx
+  DAYS, HARD, PRE_SHOP_TOPUP, SAFETY_REASONS, SIDES, SIDE_MIN_GAP_KCAL, SNACK_MIN_FACTOR, SNACK_SKIP_ABOVE, VEG_SIDE_BELOW, VEG_SIDE_G, UNSAFE,
+  ineligibleReason, recipeOf, rootSlot, slotName, slotServings, wantedServings, type Assignment, type Ctx
 } from './context';
 
 interface Demand { ingredientId: string; qty: number; order: number; date: ISODate; slotKey: string; day: number; mealType: MealType }
@@ -20,6 +20,7 @@ const emptyIntake = (): PersonDayIntake => ({ kcal: 0, proteinG: 0, carbG: 0, fa
 
 export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation {
   const violations: Violation[] = [];
+  let unsafe = 0;                       // leftovers eaten where they aren't safe (see UNSAFE)
   const warnings: string[] = [];
   let topUp = 0;
   const { s, cost } = ctx;
@@ -91,7 +92,11 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       const madeDay = root.type === 'cooked' ? daysBetween(ctx.input.startDate, root.madeOn) : ctx.slotByKey.get(cookKey)!.day;
       const r = ctx.recipes.get(rid)!;
       if (slot.day - madeDay > r.leftoverShelfLifeDays) violations.push({ rule: 'leftover', message: `${slotName(slot)}: leftovers of ${r.title} would be too old`, slotKey: slot.key });
-      if (!eligible(ctx, r, slot, true)) violations.push({ rule: 'leftover', message: `${slotName(slot)}: ${r.title} isn’t allowed there`, slotKey: slot.key });
+      const why = ineligibleReason(ctx, r, slot, true);
+      if (why) {
+        violations.push({ rule: 'leftover', message: `${slotName(slot)}: ${r.title} isn’t allowed there`, slotKey: slot.key });
+        if (SAFETY_REASONS.has(why)) unsafe++;
+      }
     }
   }
 
@@ -342,7 +347,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   const variety = rules.cents;
 
   const trueCost = cash + pantryUsed - credit;
-  const score = trueCost + waste + healthPen + variety + topUp + HARD * violations.length;
+  const score = trueCost + waste + healthPen + variety + topUp + HARD * violations.length + UNSAFE * unsafe;
   return {
     score, cashCents: cash, trueCostCents: trueCost, pantryUsedCents: pantryUsed, pantryValueUsedCents: pantryValue, creditCents: credit,
     wastePenaltyCents: waste, healthPenaltyCents: healthPen, varietyCents: variety, dayScores, personDays, violations,

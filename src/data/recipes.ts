@@ -5,7 +5,7 @@ import { buildIndex, normalizeName, resolveLine, toRecipeIngredient, type Resolv
 import { recipeFacts } from '../domain/nutrition';
 import type { Library } from '../catalog/library';
 import type { MealPlannerDB } from './db';
-import { newId } from './inventory';
+import { newId } from './ids';
 import type {
   Id, ISODate, Ingredient, InventoryLot, MealType, Nutrition, Price, Rating, Recipe, RecipeFacts, RecipeIngredient
 } from './schema';

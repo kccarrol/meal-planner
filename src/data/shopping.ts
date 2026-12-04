@@ -1,7 +1,8 @@
 // The shopping list (SHOP-1…8): split by store and aisle; checking an item off puts it in the pantry at its estimated
 // price without asking anything (DESIGN §1a rule 7); a price can be corrected by tapping it.
 import type { MealPlannerDB } from './db';
-import { defaultLocation, formatQty, makeLot, newId } from './inventory';
+import { newId } from './ids';
+import { defaultLocation, formatQty, makeLot } from './inventory';
 import type { AisleCategory, Id, Ingredient, ISODate, Location, PlannedMeal, RecipeIngredient, ShoppingItem, Store } from './schema';
 import { estimateExpiry } from '../domain/shelfLife';
 

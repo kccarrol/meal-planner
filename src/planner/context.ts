@@ -11,6 +11,7 @@ import { isYoung, plannedPeople, servingsFor, STAPLE, type Person } from '../dom
 import type { LunchOverride, Option, PlannerInput, SlotDef } from './types';
 
 export const HARD = 10_000;                 // cents per broken hard rule during search
+export const UNSAFE = 100_000;              // a leftover that isn't safe where it's eaten: worse than breaking any other rule
 export const PRE_SHOP_TOPUP = 300;          // soft: Saturday breakfast needs something before the morning trip
 export const DAYS = 7;
 const SLOT_RANK: Record<MealType, number> = { breakfast: 0, lunch: 1, dinner: 2, snack: 3 };
@@ -124,8 +125,11 @@ function buildSlots(s: Settings, people: Person[], start: ISODate, overrides: Re
   return slots.sort((a, b) => a.order - b.order);
 }
 
-/** Why a recipe can't go in a slot, or undefined if it can. The first reason found, in plain words. */
-function ineligibleReason(ctx: Ctx, r: Recipe, slot: SlotDef, asLeftover: boolean): string | undefined {
+/** Reasons that are about someone's safety (allergies, nuts at daycare, a child's choking hazards), not logistics. */
+export const SAFETY_REASONS: ReadonlySet<string> = new Set(['allergy', 'excluded', 'child', 'unchecked', 'nuts']);
+
+/** Why a recipe can't go in a slot, or undefined if it can. The first reason found. */
+export function ineligibleReason(ctx: Ctx, r: Recipe, slot: SlotDef, asLeftover: boolean): string | undefined {
   const f = ctx.facts.get(r.id)!;
   const allergies = new Set<Allergen>(ctx.s.allergies);
   if (f.allergens.some((a) => allergies.has(a))) return 'allergy';

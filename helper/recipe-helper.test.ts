@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain JavaScript, pasted as-is into a Cloudflare Worker
-import helper from './recipe-helper.js';
+import helper, { jsonLdBlocks } from './recipe-helper.js';
 
 const call = (q: string, init: RequestInit = {}, env = {}) =>
   helper.fetch(new Request(`https://helper.example/${q}`, init), env) as Promise<Response>;
@@ -43,5 +43,20 @@ describe('recipe import helper', () => {
     expect(await (await call('?url=https%3A%2F%2Fa.example')).json()).toEqual({ error: 'not a web page' });
     vi.stubGlobal('fetch', async () => { throw new Error('dns'); });
     expect((await call('?url=https%3A%2F%2Fa.example')).status).toBe(502);
+  });
+});
+
+describe('the helper and the app read JSON-LD the same way', () => {
+  // The helper is pasted into a Worker on its own, so it keeps its own copy of the reader.
+  it('gives the same blocks for every import fixture', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const { jsonLdBlocks: app } = await import('../src/domain/importer');
+    const dir = new URL('../src/domain/import-fixtures/', import.meta.url);
+    const names = readdirSync(dir).filter((f) => f.endsWith('.html'));
+    expect(names.length).toBeGreaterThan(0);
+    for (const f of names) {
+      const html = readFileSync(new URL(f, dir), 'utf8');
+      expect(jsonLdBlocks(html), f).toEqual(app(html));
+    }
   });
 });

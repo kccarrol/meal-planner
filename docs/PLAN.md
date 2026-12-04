@@ -187,7 +187,7 @@ Every soft term is in dollars, so the trade-offs can be explained in plain langu
 - **Swap:** top 5 alternatives for a slot, each showing the change in cost, health and time.
 - **Keep + shuffle the rest:** kept meals (shown to the user as "Keep this"; stored as `locked`) stay fixed; the rest are re-planned with a new seed. A meal chosen by swapping is kept automatically.
 - **Replan from today:** after "ate out", "skipped" or an unplanned purchase, re-plan the remaining days using the current inventory, keeping meals already cooked.
-- **Fallback:** if the solver can't meet every hard rule, it shows the closest plan with the broken rule clearly flagged, and never quietly drops an allergy rule.
+- **Fallback:** if the solver can't meet every hard rule, it shows the closest plan with the broken rule clearly flagged, and never quietly drops an allergy rule. When something has to give, it's logistics (a fresh food that won't keep all week, a lunch that doesn't pack well), never safety: a leftover that would bring an allergen, nuts or an unchecked recipe to daycare, or a choking hazard to a child, costs ten times any other broken rule.
 
 ### 4.9 Variety and preference defaults (all adjustable)
 | Rule | Default | Penalty |

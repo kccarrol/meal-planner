@@ -2,11 +2,10 @@
 // so the screen stays responsive; where workers aren't available (tests), it runs in place.
 import type { MealPlannerDB } from '../data/db';
 import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem } from '../data/schema';
+import { newId } from '../data/ids';
 import { addDays } from '../domain/dates';
 import { withSettingsDefaults } from './defaults';
 import { plan, type LunchOverride, type Option, type PlannerInput, type PlanResult } from './engine';
-
-const newId = (): Id => globalThis.crypto.randomUUID();
 
 export interface PlanOptions {
   startDate: ISODate;
