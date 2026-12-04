@@ -85,6 +85,29 @@ test('editing a starter recipe saves your own copy, which can be restored', asyn
   await expect(page.getByRole('radiogroup', { name: 'How do you like it?' }).getByRole('radio', { name: 'Favorite' })).toHaveAttribute('aria-checked', 'true');
 });
 
+test('a starter recipe can be deleted, stays deleted after a reload, and can be restored', async ({ page }) => {
+  await completeSetup(page, ['eggs']);
+  await page.goto('/recipes');
+  const count = page.getByTestId('recipe-count');
+  await expect(count).toHaveText('63 recipes');
+  await page.getByLabel('Search recipes').fill('overnight oats');
+  await page.getByRole('link', { name: /Overnight oats/ }).click();
+
+  await page.getByRole('button', { name: 'Delete recipe' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Delete this recipe?' });
+  await expect(sheet).toContainText('You can restore it');
+  await sheet.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Recipes' })).toBeVisible();
+  await expect(count).toHaveText('62 recipes');
+
+  await page.reload();
+  await expect(count).toHaveText('62 recipes');
+  await page.getByRole('button', { name: 'Show' }).click();
+  await page.getByRole('button', { name: /^Restore Overnight oats/ }).click();
+  await expect(count).toHaveText('63 recipes');
+  await expect(page.getByText(/^Deleted \(/)).toHaveCount(0);
+});
+
 test('ingredients you have are marked on the recipe', async ({ page }) => {
   await completeSetup(page, ['whole milk']);
   await page.goto('/recipes');

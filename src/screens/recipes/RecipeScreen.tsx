@@ -1,5 +1,6 @@
 // Recipe detail (DESIGN §4): summary line; allergen tags; toddler note; ingredients marked from the pantry;
-// steps; per-serving nutrition; rating; edit, restore (edited starter) or delete (own recipe).
+// steps; per-serving nutrition; rating; edit, restore (edited starter), delete (own recipes for good,
+// starter recipes restorably) and restore a deleted starter recipe.
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -8,8 +9,8 @@ import { Banner, BottomSheet, Button, Card, SectionTitle, SegmentedControl, Tag 
 import { db } from '../../data/db';
 import { todayISO, useIngredients, useSettings } from '../../data/hooks';
 import {
-  CUISINE_LABEL, deleteRecipe, formatMinutes, isEditedStarter, isSpicy, MEAL_LABEL, nutritionRows, pantryMarks,
-  RATING_LABEL, recipeLines, restoreStarter, servingCostCents, setRating, unitPrices, type PantryMark
+  CUISINE_LABEL, deleteRecipe, formatMinutes, isDeleted, isEditedStarter, isRestorable, isSpicy, MEAL_LABEL, nutritionRows, pantryMarks,
+  RATING_LABEL, recipeLines, restoreDeletedRecipe, restoreStarter, servingCostCents, setRating, unitPrices, type PantryMark
 } from '../../data/recipes';
 import { ALLERGEN_LABEL } from '../../data/setup';
 import type { Rating } from '../../data/schema';
@@ -73,7 +74,7 @@ export function RecipeScreen() {
 
   async function doConfirm() {
     if (confirm === 'restore') await restoreStarter(db, r.id);
-    if (confirm === 'delete') { await deleteRecipe(db, r.id); nav('/recipes', { replace: true }); return; }
+    if (confirm === 'delete') { await deleteRecipe(db, r.id, today); nav('/recipes', { replace: true }); return; }
     setConfirm(null);
   }
 
@@ -86,6 +87,11 @@ export function RecipeScreen() {
       </header>
 
       <div className="flex flex-col gap-3">
+        {isDeleted(r) && (
+          <Banner tone="orange" title="Deleted" action={<Button onClick={() => void restoreDeletedRecipe(db, r.id)}>Restore</Button>}>
+            It’s hidden from your recipes and won’t be planned.
+          </Banner>
+        )}
         <Card className="flex items-center justify-between gap-3 px-4 py-3">
           <span className="flex flex-col">
             <span className="text-[13px] text-muted">Food cost</span>
@@ -97,7 +103,7 @@ export function RecipeScreen() {
         <div className="flex flex-wrap gap-1.5" aria-label="About this recipe">
           {r.mealTypes.map((m) => <Tag key={m}>{MEAL_LABEL[m]}</Tag>)}
           {r.cuisine && r.cuisine !== 'other' && <Tag>{CUISINE_LABEL[r.cuisine]}</Tag>}
-          {facts.nutFree && <Tag tone="blue">Nut-free</Tag>}
+          {facts.nutFree && <Tag tone="info">Nut-free</Tag>}
           {facts.allergens.map((a) => (
             <Tag key={a} tone={settings?.allergies.includes(a) ? 'orange' : 'plain'}>Contains {ALLERGEN_LABEL[a].toLowerCase()}</Tag>
           ))}
@@ -112,7 +118,7 @@ export function RecipeScreen() {
           </Banner>
         )}
         {kids.length > 0 && toddlerNotes.length > 0 && (
-          <Banner tone="blue" title={`For ${kidWord}`}>
+          <Banner tone="info" title={`For ${kidWord}`}>
             {toddlerNotes.map((t) => <span key={t} className="block">{t}</span>)}
           </Banner>
         )}
@@ -143,7 +149,7 @@ export function RecipeScreen() {
       <ol className="m-0 flex list-none flex-col gap-3 p-0">
         {r.steps.map((s, i) => (
           <li key={i} className="flex gap-3">
-            <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-tint text-[13px] font-bold text-green-ink">{i + 1}</span>
+            <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-tint text-[13px] font-bold text-brand-ink">{i + 1}</span>
             <span className="pt-0.5 text-[15px] leading-relaxed">{s}</span>
           </li>
         ))}
@@ -159,15 +165,17 @@ export function RecipeScreen() {
 
       <p className="mb-3 mt-5 text-[13px] text-muted">
         {r.source === 'starter' ? 'Starter recipe. Editing it saves your own copy.' : isEditedStarter(r) ? 'Your version of a starter recipe.'
-          : r.source === 'import' ? <>Imported{hostOf(r.sourceUrl) ? <> from <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-green-text">{hostOf(r.sourceUrl)}</a></> : ''}, for your own use.</>
+          : r.source === 'import' ? <>Imported{hostOf(r.sourceUrl) ? <> from <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand-text">{hostOf(r.sourceUrl)}</a></> : ''}, for your own use.</>
           : 'Your recipe.'}
         {r.leftoverShelfLifeDays ? ` Leftovers keep ${r.leftoverShelfLifeDays} days in the fridge.` : ''}
       </p>
-      <div className="flex flex-col gap-2">
-        <Button block onClick={() => nav(`/recipes/${encodeURIComponent(r.id)}/edit`, { state })}>Edit recipe</Button>
-        {isEditedStarter(r) && <Button variant="quiet" onClick={() => setConfirm('restore')}>Restore the original</Button>}
-        {!r.starterId && <Button variant="danger" onClick={() => setConfirm('delete')}>Delete recipe</Button>}
-      </div>
+      {!isDeleted(r) && (
+        <div className="flex flex-col gap-2">
+          <Button block onClick={() => nav(`/recipes/${encodeURIComponent(r.id)}/edit`, { state })}>Edit recipe</Button>
+          {isEditedStarter(r) && <Button variant="quiet" onClick={() => setConfirm('restore')}>Restore the original</Button>}
+          <Button variant="danger" onClick={() => setConfirm('delete')}>Delete recipe</Button>
+        </div>
+      )}
 
       <BottomSheet open={confirm !== null} onClose={() => setConfirm(null)}
         title={confirm === 'delete' ? 'Delete this recipe?' : 'Restore the original?'}
@@ -180,7 +188,11 @@ export function RecipeScreen() {
           </div>
         }>
         <p className="m-0 text-[15px]">
-          {confirm === 'delete' ? `“${r.title}” and its rating will be removed. This can’t be undone.` : 'Your changes to this recipe will be replaced by the version that came with the app. Your rating stays.'}
+          {confirm === 'delete'
+            ? isRestorable(r)
+              ? `“${r.title}” will be hidden from your recipes and won’t be planned. You can restore it from “Deleted” at the bottom of the recipe list.`
+              : `“${r.title}” and its rating will be removed. This can’t be undone.`
+            : 'Your changes to this recipe will be replaced by the version that came with the app. Your rating stays.'}
         </p>
       </BottomSheet>
     </>
@@ -192,12 +204,12 @@ export function BackLink({ to, label }: { to?: string; label?: string }) {
   const state = useLocation().state as { back?: string } | null;
   const back = to ?? state?.back ?? '/recipes';
   label ??= back.startsWith('/plan') ? '‹ Plan' : back === '/' ? '‹ Today' : '‹ Recipes';
-  return <Link to={back} className="mb-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-green-text no-underline">{label}</Link>;
+  return <Link to={back} className="mb-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-brand-text no-underline">{label}</Link>;
 }
 
 function MarkTag({ mark }: { mark: PantryMark }) {
   if (!mark) return null;
-  if (mark.kind === 'have') return <Tag tone="green">In pantry</Tag>;
+  if (mark.kind === 'have') return <Tag tone="brand">In pantry</Tag>;
   if (mark.kind === 'low') return <Tag>Running low</Tag>;
   return <Tag tone="orange">{mark.days < 0 ? 'Past its date' : mark.days === 0 ? 'Use today' : 'Use soon'}</Tag>;
 }

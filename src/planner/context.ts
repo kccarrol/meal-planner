@@ -279,7 +279,8 @@ export function prepare(input: PlannerInput): Ctx {
 
   const isSmoothie = (r: Recipe) => r.tags.includes('smoothie');
   for (const slot of slots) {
-    const ofType = input.recipes.filter((r) => r.mealTypes.includes(slot.mealType))
+    // deleted starter recipes stay in the input (a locked meal may still name one) but are never picked
+    const ofType = input.recipes.filter((r) => !r.deletedAt && r.mealTypes.includes(slot.mealType))
       // smoothie slots take only smoothies; with a daily smoothie on, the regular snack is something else
       .filter((r) => slot.smoothie ? isSmoothie(r) : !(s.dailySmoothie && slot.mealType === 'snack' && isSmoothie(r)));
     const opts: Option[] = ofType
@@ -287,7 +288,7 @@ export function prepare(input: PlannerInput): Ctx {
       .map((r) => ({ type: 'recipe', recipeId: r.id }));
     // leftovers only where some dinner or lunch could be eaten here as leftovers at all
     const leftoversFit = slot.mealType === 'lunch' && input.recipes.some((r) =>
-      !disliked.has(r.id) && (r.mealTypes.includes('dinner') || r.mealTypes.includes('lunch')) && eligible(ctx, r, slot, true));
+      !r.deletedAt && !disliked.has(r.id) && (r.mealTypes.includes('dinner') || r.mealTypes.includes('lunch')) && eligible(ctx, r, slot, true));
     if (leftoversFit) {
       // Leftovers: from an earlier dinner, or from an earlier lunch cooked as a batch (packed lunches, PLAN §4.6 / SPIKE).
       for (const d of slots) {

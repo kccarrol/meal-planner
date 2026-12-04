@@ -1,15 +1,17 @@
 // Recipes list (DESIGN §4, M4): search; meal type; quick filters (favorites, time, packable, nut-free, cuisine).
 // Filters live in the address, so coming back from a recipe keeps them.
+import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { EmptyState } from '../components/EmptyState';
-import { Button, Card, Chip, SegmentedControl, Tag, TextField } from '../components/ui';
+import { Button, Card, Chip, SectionTitle, SegmentedControl, Tag, TextField } from '../components/ui';
+import { db } from '../data/db';
 import {
-  CUISINE_LABEL, CUISINES, filterRecipes, formatMinutes, MEAL_LABEL, MEAL_TYPES, type Cuisine, type RecipeCard, type RecipeFilter
+  CUISINE_LABEL, CUISINES, filterRecipes, formatMinutes, MEAL_LABEL, MEAL_TYPES, restoreDeletedRecipe, type Cuisine, type RecipeCard, type RecipeFilter
 } from '../data/recipes';
 import type { MealType } from '../data/schema';
 import { formatCents } from '../domain/money';
-import { useRecipeCards } from './recipes/useRecipes';
+import { useDeletedRecipes, useRecipeCards } from './recipes/useRecipes';
 
 type Toggle = 'fav' | 'quick' | 'weeknight' | 'packable' | 'nutfree';
 const TOGGLES: { key: Toggle; label: string }[] = [
@@ -107,8 +109,37 @@ export function RecipesScreen() {
             )}
           </>
         )}
+        <DeletedSection />
       </div>
     </>
+  );
+}
+
+/** Deleted starter recipes, folded away, each with a way to bring it back. */
+function DeletedSection() {
+  const deleted = useDeletedRecipes();
+  const [open, setOpen] = useState(false);
+  if (!deleted?.length) return null;
+  return (
+    <section>
+      <div className="flex items-center justify-between">
+        <SectionTitle>Deleted ({deleted.length})</SectionTitle>
+        <Button variant="quiet" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Show'}</Button>
+      </div>
+      {open && (
+        <Card className="divide-y divide-line-soft">
+          {deleted.map((r) => (
+            <div key={r.id} className="flex min-h-14 items-center justify-between gap-3 px-3.5 py-2">
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[15px] font-semibold text-muted">{r.title}</span>
+                <span className="text-[13px] text-muted">{r.mealTypes.map((m) => MEAL_LABEL[m]).join(' / ')} · {r.source === 'starter' ? 'Starter' : 'Your version'}</span>
+              </span>
+              <Button aria-label={`Restore ${r.title}`} onClick={() => void restoreDeletedRecipe(db, r.id)}>Restore</Button>
+            </div>
+          ))}
+        </Card>
+      )}
+    </section>
   );
 }
 
@@ -125,7 +156,7 @@ function RecipeRow({ card: { recipe: r, facts, costCents, rating }, back }: { ca
         <span className="text-[13px] text-muted">{meta}</span>
         {(rating || !facts.verified || r.source !== 'starter') && (
           <span className="mt-0.5 flex flex-wrap gap-1.5">
-            {rating === 'fav' && <Tag tone="green">★ Favorite</Tag>}
+            {rating === 'fav' && <Tag tone="brand">★ Favorite</Tag>}
             {rating === 'dislike' && <Tag>Not planned</Tag>}
             {!facts.verified && <Tag tone="orange">Not checked for nuts</Tag>}
             {r.source !== 'starter' && <Tag>{r.starterId ? 'Your version' : 'Yours'}</Tag>}

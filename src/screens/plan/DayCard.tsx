@@ -26,7 +26,7 @@ export function DayCard({ date, meals, title, onOpen, defaultOpen, past, overrid
   return (
     <Card>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
-        className="flex min-h-16 w-full items-center justify-between gap-3 rounded-[14px] bg-transparent px-4 py-3 text-left text-ink">
+        className="flex min-h-16 w-full items-center justify-between gap-3 rounded-card bg-transparent px-4 py-3 text-left text-ink">
         <span className="flex min-w-0 flex-col">
           <span className="text-[13px] font-semibold text-muted">{day} · {fmtDate(date).split(', ')[1]}{past ? ' · done' : ''}{closed ? ' · daycare closed' : ''}</span>
           <span className="text-[16px] font-semibold leading-snug">{dinner ? title(dinner) : 'No dinner planned'}</span>
@@ -44,8 +44,8 @@ export function DayCard({ date, meals, title, onOpen, defaultOpen, past, overrid
                   <span className="text-[12px] font-bold uppercase tracking-[0.05em] text-muted">{slotLabel(m)}</span>
                   <span className="flex gap-1.5">
                     <OutcomeTag meal={m} />
-                    {m.locked && !isSettled(m) && <Tag tone="green">Kept</Tag>}
-                    {m.kind === 'leftover' && <Tag tone="blue">Leftovers</Tag>}
+                    {m.locked && !isSettled(m) && <Tag tone="brand">Kept</Tag>}
+                    {m.kind === 'leftover' && <Tag tone="info">Leftovers</Tag>}
                   </span>
                 </span>
                 <span className="text-[15px] font-semibold leading-snug">{title(m)}</span>

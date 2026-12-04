@@ -101,6 +101,7 @@ export interface Recipe {
   starterId?: string; starterVersion?: number;
   sourceUrl?: string;
   nutritionOverride?: Nutrition;     // per serving, if supplied
+  deletedAt?: ISODate;               // a deleted starter recipe: kept so library updates don't bring it back, never planned, restorable
 }
 
 export interface RecipeIngredient {

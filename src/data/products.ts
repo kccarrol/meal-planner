@@ -92,7 +92,7 @@ export function scanAmount(scan: Scan, ing: Ingredient, units: string[]): Amount
   return scan.packageQtyBase && scan.ingredient?.id === ing.id ? { qty: scan.packageQtyBase, unit: ing.baseUnit } : undefined;
 }
 
-export interface ScanWarning { tone: 'orange' | 'blue'; title: string; text: string }
+export interface ScanWarning { tone: 'orange' | 'info'; title: string; text: string }
 
 const list = (as: Allergen[]) => as.map((a) => ALLERGEN_LABEL[a].toLowerCase()).join(', ');
 const hasDaycare = (s: Settings) => Object.values(s.lunchSchedule).some((day) => day?.some((g) => g.mode === 'daycare'));
@@ -115,7 +115,7 @@ export function scanWarnings(scan: Pick<Scan, 'allergens' | 'traces'>, ingredien
     out.push({ tone: 'orange', title: `${scan.allergens.some((a) => nuts.includes(a)) ? 'Contains' : 'May contain'} ${list([...new Set(nuts)])}`, text: 'Keep this one out of daycare lunches.' });
   }
   const unexpected = scan.allergens.filter((a) => ingredient && !ingredient.allergens.includes(a) && !allergies.includes(a) && !(nutWarning && NUTS.includes(a)));
-  if (unexpected.length && ingredient) out.push({ tone: 'blue', title: `Also contains ${list(unexpected)}`, text: `Most ${ingredient.name} doesn’t, so recipes won’t show it. Check the label.` });
+  if (unexpected.length && ingredient) out.push({ tone: 'info', title: `Also contains ${list(unexpected)}`, text: `Most ${ingredient.name} doesn’t, so recipes won’t show it. Check the label.` });
   return out;
 }
 

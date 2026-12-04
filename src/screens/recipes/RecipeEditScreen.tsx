@@ -95,14 +95,14 @@ function Editor({ recipe, initial, ingredients, byId, prices }: {
       <ScreenHeader eyebrow={recipe ? 'Edit recipe' : isImport ? 'Check the import' : 'New recipe'} title={f.title.trim() || (recipe ? recipe.title : 'New recipe')} />
       <div className="flex flex-col gap-4">
         {isImport && (
-          <Banner tone="blue" title="Check it over before saving">
+          <Banner tone="info" title="Check it over before saving">
             Guesses are filled in for meals, times and cuisine. {checks.some((c) => c.issue === 'unmatched')
               ? 'Ingredients marked ! aren’t in the food list yet: tap “Pick” to say what each one is. Until then the recipe isn’t checked for nuts and won’t be planned for daycare lunches.'
               : 'Every ingredient was found in the food list.'}
           </Banner>
         )}
         {recipe?.source === 'starter' && (
-          <Banner tone="blue" title="This becomes your own copy">App updates won’t change it, and you can restore the original from the recipe page.</Banner>
+          <Banner tone="info" title="This becomes your own copy">App updates won’t change it, and you can restore the original from the recipe page.</Banner>
         )}
         <TextField label="Name" value={f.title} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. Chicken rice bowls" />
 
@@ -122,7 +122,7 @@ function Editor({ recipe, initial, ingredients, byId, prices }: {
         <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted">
           Cuisine
           <select value={f.cuisine} onChange={(e) => set({ cuisine: e.target.value as Cuisine })}
-            className="min-h-11 rounded-xl border border-control bg-surface px-2 text-[16px] font-normal text-ink">
+            className="min-h-11 rounded-2xl border border-control bg-surface px-2 text-[16px] font-normal text-ink">
             {CUISINES.map((c) => <option key={c} value={c}>{CUISINE_LABEL[c]}</option>)}
           </select>
         </label>
@@ -184,13 +184,13 @@ function LineChecks({ checks, picked, onPick }: { checks: LineCheck[]; picked: R
   const bad = checks.filter((c) => c.issue).length;
   return (
     <section aria-label="Ingredient check" className="-mt-2 flex flex-col gap-1">
-      <span className={`text-[13px] font-semibold ${bad ? 'text-orange-ink' : 'text-green-text'}`}>
+      <span className={`text-[13px] font-semibold ${bad ? 'text-orange-ink' : 'text-brand-text'}`}>
         {bad ? `${bad} of ${checks.length} need a look` : `All ${checks.length} found`}
       </span>
       <ul className="m-0 flex list-none flex-col gap-0.5 p-0 text-[13px]">
         {checks.map((c, i) => (
           <li key={i} className="flex items-center gap-1.5">
-            <span aria-hidden className={c.issue ? 'text-orange-ink' : 'text-green-text'}>{c.issue ? '!' : '✓'}</span>
+            <span aria-hidden className={c.issue ? 'text-orange-ink' : 'text-brand-text'}>{c.issue ? '!' : '✓'}</span>
             <span className={`flex-1 ${c.issue ? 'text-orange-ink' : 'text-muted'}`}>
               {c.raw}{c.issue ? ` — ${ISSUE_TEXT[c.issue]}` : c.ingredient ? ` → ${c.ingredient.name}` : ''}
             </span>
@@ -218,7 +218,7 @@ function PickSheet({ line, ingredients, onClose, onPick }: { line: string | null
           {results.map((i) => (
             <li key={i.id}>
               <button type="button" onClick={() => { setQ(''); onPick(i); }}
-                className="flex min-h-12 w-full items-center rounded-xl border border-line bg-surface px-4 text-left text-[15px] font-semibold text-ink">{i.name}</button>
+                className="flex min-h-12 w-full items-center rounded-2xl border border-line bg-surface px-4 text-left text-[15px] font-semibold text-ink">{i.name}</button>
             </li>
           ))}
         </ul>

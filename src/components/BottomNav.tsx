@@ -11,20 +11,22 @@ const tabs = [
 
 export function BottomNav() {
   return (
-    <nav aria-label="Main" className="grid shrink-0 grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
-      {tabs.map(({ to, label, Icon, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          className={({ isActive }) =>
-            `flex h-[72px] flex-col items-center justify-center gap-1 text-[11px] no-underline ${isActive ? 'font-bold text-green-text' : 'font-medium text-muted'}`
-          }
-        >
-          <Icon />
-          {label}
-        </NavLink>
-      ))}
-    </nav>
+    <div className="shrink-0 px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-1">
+      <nav aria-label="Main" className="grid grid-cols-5 gap-1 rounded-[26px] border border-line bg-surface p-1.5 shadow-nav">
+        {tabs.map(({ to, label, Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              `flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] no-underline ${isActive ? 'bg-brand font-bold text-on-brand' : 'font-medium text-muted'}`
+            }
+          >
+            <Icon size={22} />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
   );
 }

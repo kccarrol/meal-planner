@@ -30,7 +30,7 @@ export const mealOrder = (m: PlannedMeal) => RANK[m.slot] + (m.smoothie ? 1 : 0)
 /** What happened to a meal, as a tag. Assumed meals (their day passed) read "Made?" until the weekly check. */
 export function OutcomeTag({ meal }: { meal: PlannedMeal }) {
   switch (meal.outcome) {
-    case 'cooked': return <Tag tone="green">{meal.madeFraction === 0.5 ? 'Made half' : 'Made'}</Tag>;
+    case 'cooked': return <Tag tone="brand">{meal.madeFraction === 0.5 ? 'Made half' : 'Made'}</Tag>;
     case 'unknown': return <Tag>{meal.madeFraction === 0.5 ? 'Made half' : 'Made'}</Tag>;
     case 'skipped': return <Tag tone="orange">Didn’t make it</Tag>;
     case 'ateOut': return <Tag tone="orange">Ate out</Tag>;

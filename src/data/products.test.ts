@@ -69,6 +69,6 @@ describe('label warnings', () => {
 
   it('mentions allergens the food list doesn’t expect', () => {
     const w = scanWarnings({ allergens: ['fish', 'soy'], traces: [] }, byId.get('tuna'), settings);
-    expect(w).toEqual([expect.objectContaining({ tone: 'blue', title: 'Also contains soy' })]);
+    expect(w).toEqual([expect.objectContaining({ tone: 'info', title: 'Also contains soy' })]);
   });
 });

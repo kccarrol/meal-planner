@@ -144,7 +144,7 @@ function PlanView({ r, recipes, settings, today, busy, onOpen, onTight, onLunche
         </Banner>
       )}
       {r.plan.totals && <WeekCost totals={r.plan.totals} healthWeightCentsPerDay={settings.healthWeightCentsPerDay} />}
-      {(r.plan.warnings ?? []).map((w) => <Banner key={w} tone="blue" title="Before you shop">{w}.</Banner>)}
+      {(r.plan.warnings ?? []).map((w) => <Banner key={w} tone="info" title="Before you shop">{w}.</Banner>)}
       <Card className="px-4 py-1.5">
         <Switch label="Tight week" hint="Spend the least at the till, even if bigger packs would save later"
           checked={!!r.plan.tightWeek} onChange={(v) => !busy && onTight(v)} />
@@ -170,14 +170,17 @@ function WeekCost({ totals: t, healthWeightCentsPerDay }: { totals: PlanTotals; 
   const usedPantry = t.pantryUsedCents >= 50;
   return (
     <>
-      <section aria-label="This week" className="rounded-[18px] bg-green px-5 py-4 text-white">
-        <p className="m-0 font-display text-[30px] font-bold leading-tight" data-testid="plan-cash">{formatCents(t.cashCents)} groceries</p>
-        <p className="m-0 mt-1 text-[15px] text-on-green-muted">
+      <section aria-label="This week" className="relative overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to px-5 py-5 text-on-brand shadow-hero">
+        <span aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/25" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-32 w-32 rounded-full bg-white/15" />
+        <p className="relative m-0 text-[13px] font-semibold uppercase tracking-[0.06em] text-on-brand-muted">This week</p>
+        <p className="relative m-0 mt-1 font-display text-[30px] font-bold leading-tight" data-testid="plan-cash">{formatCents(t.cashCents)} groceries</p>
+        <p className="relative m-0 mt-1 text-[15px] text-on-brand-muted">
           {usedPantry ? `Used ${formatCents(t.pantryUsedCents)} of food you had · ` : ''}Health: {healthWord(t.healthAvg)}
         </p>
       </section>
-      <details className="rounded-[14px] border border-line bg-surface px-4 py-1">
-        <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold text-green-text">How is this worked out?</summary>
+      <details className="rounded-card border border-line bg-surface shadow-card px-4 py-1">
+        <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold text-brand-text">How is this worked out?</summary>
         <div className="flex flex-col gap-2 pb-3 text-sm leading-relaxed text-muted">
           <p className="m-0">{formatCents(t.cashCents)} is what the shopping list should cost at the till, from the prices you’ve entered or our estimates.</p>
           {t.creditCents > 0 && <p className="m-0">Some of it buys bigger packs that will still be good next week, so this week’s food really costs about {formatCents(t.trueCostCents)}.</p>}

@@ -99,7 +99,7 @@ export function AddItemSheet({ open, onClose, ingredients }: { open: boolean; on
               <div className="w-28"><TextField label={scan ? 'Each package' : 'Amount'} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
               <label className="flex flex-1 flex-col gap-1 text-[13px] font-semibold text-muted">
                 Unit
-                <select value={unit} onChange={(e) => setUnit(e.target.value)} className="min-h-11 rounded-xl border border-control bg-surface px-2 text-[16px] font-normal text-ink">
+                <select value={unit} onChange={(e) => setUnit(e.target.value)} className="min-h-11 rounded-2xl border border-control bg-surface px-2 text-[16px] font-normal text-ink">
                   {unitsFor(ing).map((u) => <option key={u} value={u}>{u === 'count' ? 'item(s)' : u}</option>)}
                 </select>
               </label>

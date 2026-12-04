@@ -31,7 +31,7 @@ export function SettingsScreen() {
       <FreezerSection />
       <ImportSection />
       <Section title="Storage">
-        <div className="flex flex-col divide-y divide-line-soft rounded-[14px] border border-line bg-surface">
+        <div className="flex flex-col divide-y divide-line-soft rounded-card border border-line bg-surface shadow-card">
           <div className="flex flex-col gap-0.5 px-3.5 py-3">
             <span className="text-[15px] font-semibold">Data on this phone</span>
             <span data-testid="persistence" className="text-[13px] text-muted">{persistence ? persistenceText[persistence] : 'Checking…'}</span>
@@ -50,7 +50,7 @@ export function SettingsScreen() {
   );
 }
 
-const card = 'flex flex-col divide-y divide-line-soft rounded-[14px] border border-line bg-surface';
+const card = 'flex flex-col divide-y divide-line-soft rounded-card border border-line bg-surface shadow-card';
 
 function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return <section id={id} className="flex flex-col gap-2"><SectionTitle className="mt-5">{title}</SectionTitle>{children}</section>;
@@ -223,7 +223,7 @@ function BackupSection() {
 
   return (
     <Section title="Backup">
-      <div className="flex flex-col gap-3 rounded-[14px] border border-line bg-surface px-3.5 py-3">
+      <div className="flex flex-col gap-3 rounded-card border border-line bg-surface shadow-card px-3.5 py-3">
         <span data-testid="last-backup" className="text-[15px]">{settings === undefined ? '…' : lastBackupText(settings?.lastBackupAt, today)}</span>
         <span className="text-[13px] text-muted">Everything lives on this phone. A backup file lets you move to a new phone or recover if the browser clears its data.</span>
         <div className="flex gap-2">
