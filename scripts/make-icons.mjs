@@ -15,7 +15,7 @@ const page = await browser.newPage();
 for (const t of targets) {
   const inner = Math.round(t.size * (1 - t.pad * 2));
   await page.setViewportSize({ width: t.size, height: t.size });
-  await page.setContent(`<html><body style="margin:0;background:#1E6B45;display:flex;align-items:center;justify-content:center;width:${t.size}px;height:${t.size}px">${svg.replace('<svg ', `<svg width="${inner}" height="${inner}" `)}</body></html>`);
+  await page.setContent(`<html><body style="margin:0;background:#1A66CC;display:flex;align-items:center;justify-content:center;width:${t.size}px;height:${t.size}px">${svg.replace('<svg ', `<svg width="${inner}" height="${inner}" `)}</body></html>`);
   await page.screenshot({ path: new URL(`../public/icons/${t.file}`, import.meta.url).pathname, omitBackground: false });
 }
 await browser.close();

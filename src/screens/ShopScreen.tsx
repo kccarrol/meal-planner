@@ -4,17 +4,22 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { EmptyState } from '../components/EmptyState';
 import { ScreenHeader } from '../components/ScreenHeader';
-import { Banner, BottomSheet, Button, Card, LinkButton, SectionTitle, StickyBar, Tag, TextField, useBusy } from '../components/ui';
+import { Banner, BottomSheet, Button, Card, LinkButton, ProgressRing, SectionTitle, StickyBar, Tag, TextField, useBusy } from '../components/ui';
 import { db } from '../data/db';
 import { todayISO, useIngredients, useSettings } from '../data/hooks';
 import type { Id, ShoppingItem } from '../data/schema';
-import { addExtra, doneShopping, lastUses, removeItem, setPrice, storageFor, storeLists, toggleBought, type ListRow } from '../data/shopping';
+import { addExtra, doneShopping, lastUses, removeItem, setPrice, storageFor, storeLists, toggleBought, type ListRow, type StoreList } from '../data/shopping';
 import { addDays, weekStart } from '../domain/dates';
 import { formatCents } from '../domain/money';
 import { planForWeek } from '../planner/plans';
 import { refreshList, replanFromToday } from '../planner/week';
 import { fmtDate } from './mealText';
 
+/** Share of this store's rows that are in the cart. */
+const progress = (l: StoreList) => {
+  const rows = l.aisles.flatMap((a) => a.rows);
+  return rows.length ? rows.filter((r) => r.item.state === 'bought').length / rows.length : 0;
+};
 
 export function ShopScreen() {
   const settings = useSettings();
@@ -75,7 +80,7 @@ export function ShopScreen() {
         <div role="tablist" aria-label="Stores" className="mb-3 flex gap-2">
           {lists.map((l, i) => (
             <button key={l.store.id} type="button" role="tab" aria-selected={list === l} onClick={() => setStoreIdx(i)}
-              className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${list === l ? 'border-green bg-green-tint text-green-ink' : 'border-control bg-surface text-ink'}`}>
+              className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${list === l ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink shadow-card'}`}>
               {l.store.name} · {formatCents(l.totalCents)}
             </button>
           ))}
@@ -85,7 +90,7 @@ export function ShopScreen() {
       {error && <div className="mb-3"><Banner tone="orange" title="That didn’t work">{error}</Banner></div>}
       {done && (
         <div className="mb-3 flex flex-col gap-2">
-          <Banner tone="green" title={`Shopping done ${fmtDate(r.plan.doneShoppingAt!)}`}>
+          <Banner tone="brand" title={`Shopping done ${fmtDate(r.plan.doneShoppingAt!)}`}>
             Prices are estimates where you didn’t change them. Tap any price to correct it; future plans use it.
           </Banner>
           {notBought.length > 0 && !(r.plan.replannedAt && r.plan.replannedAt >= r.plan.doneShoppingAt!) && (
@@ -99,20 +104,25 @@ export function ShopScreen() {
 
       {list ? (
         <>
-          <p className="m-0 mb-1 text-[15px]" data-testid="shop-summary">
-            <span className="font-semibold">{formatCents(list.totalCents)} estimated</span>
-            <span className="text-muted"> · {formatCents(list.inCartCents)} in the cart · {list.left} left</span>
-          </p>
+          <Card className="flex items-center gap-4 px-4 py-3.5">
+            <ProgressRing value={progress(list)} />
+            <p className="m-0 flex flex-col text-[15px]" data-testid="shop-summary">
+              <span className="font-display text-xl font-bold">{formatCents(list.totalCents)} estimated</span>
+              <span className="text-muted">{formatCents(list.inCartCents)} in the cart · {list.left} left</span>
+            </p>
+          </Card>
           {list.aisles.map((a) => (
             <section key={a.aisle} aria-label={a.label}>
               <SectionTitle>{a.label}</SectionTitle>
-              <Card className="divide-y divide-line-soft">
+              <ul className="m-0 flex list-none flex-col gap-2 p-0">
                 {a.rows.map((row) => (
-                  <Row key={row.item.id} row={row} freeze={freeze.has(row.item.id)}
-                    onToggle={() => void toggleBought(db, row.item.id, today)}
-                    onPrice={() => setPriceFor(row.item)} />
+                  <li key={row.item.id}>
+                    <Row row={row} freeze={freeze.has(row.item.id)}
+                      onToggle={() => void toggleBought(db, row.item.id, today)}
+                      onPrice={() => setPriceFor(row.item)} />
+                  </li>
                 ))}
-              </Card>
+              </ul>
             </section>
           ))}
         </>
@@ -146,16 +156,16 @@ function Row({ row, freeze, onToggle, onPrice }: { row: ListRow; freeze: boolean
   const got = row.item.state === 'bought';
   const missed = row.item.state === 'notBought';
   return (
-    <div className="flex min-h-14 items-center gap-3 px-3 py-2">
+    <div className={`flex min-h-14 items-center gap-3 rounded-card border px-3 py-2 transition-colors ${got ? 'border-transparent bg-brand-wash' : 'border-line bg-surface shadow-card'}`}>
       <button type="button" role="checkbox" aria-checked={got} aria-label={`Got ${row.name}`} onClick={onToggle}
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent`}>
-        <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[15px] font-bold ${got ? 'border-green bg-green text-white' : 'border-control text-transparent'}`}>✓</span>
+        <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[15px] font-bold ${got ? 'border-brand bg-brand text-white' : 'border-control text-transparent'}`}>✓</span>
       </button>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={`text-[15px] font-semibold ${got ? 'text-muted line-through' : ''}`}>{row.name}</span>
         <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
           {row.amount}
-          {freeze && !got && <Tag tone="blue">Freeze some</Tag>}
+          {freeze && !got && <Tag tone="info">Freeze some</Tag>}
           {missed && <Tag tone="orange">Not bought</Tag>}
         </span>
       </span>
