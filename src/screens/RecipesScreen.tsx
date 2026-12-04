@@ -12,6 +12,9 @@ import {
 import type { MealType } from '../data/schema';
 import { formatCents } from '../domain/money';
 import { useDeletedRecipes, useRecipeCards } from './recipes/useRecipes';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { ownRecipeIds, packRecipes } from '../data/share';
+import { useShare } from '../components/useShare';
 
 type Toggle = 'fav' | 'quick' | 'weeknight' | 'packable' | 'nutfree';
 const TOGGLES: { key: Toggle; label: string }[] = [
@@ -109,9 +112,25 @@ export function RecipesScreen() {
             )}
           </>
         )}
+        <ShareOwnSection />
         <DeletedSection />
       </div>
     </>
+  );
+}
+
+/** Send the household's own recipes to the other phone in one go. */
+function ShareOwnSection() {
+  const own = useLiveQuery(() => ownRecipeIds(db));
+  const sharing = useShare();
+  if (!own?.length) return null;
+  return (
+    <section className="flex flex-col gap-1">
+      <Button variant="quiet" disabled={sharing.busy} onClick={() => void sharing.share(() => packRecipes(db, own))}>
+        Share my recipes ({own.length})
+      </Button>
+      {sharing.note && <p role="status" className="m-0 text-center text-[13px] text-muted">{sharing.note}</p>}
+    </section>
   );
 }
 

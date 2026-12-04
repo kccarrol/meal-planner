@@ -14,6 +14,7 @@ import { RecipeScreen } from './screens/recipes/RecipeScreen';
 import { RecipeEditScreen } from './screens/recipes/RecipeEditScreen';
 import { ImportScreen } from './screens/recipes/ImportScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { SharedScreen } from './screens/SharedScreen';
 
 export function App() {
   const settings = useSettings();
@@ -50,6 +51,7 @@ export function App() {
           <Route path="/recipes/:id" element={<RecipeScreen />} />
           <Route path="/recipes/:id/edit" element={<RecipeEditScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="/shared" element={<SharedScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -15,6 +15,8 @@ import {
 import { ALLERGEN_LABEL } from '../../data/setup';
 import type { Rating } from '../../data/schema';
 import { formatCents } from '../../domain/money';
+import { packRecipes } from '../../data/share';
+import { useShare } from '../../components/useShare';
 import { hazardsForAge, recipeFacts } from '../../domain/nutrition';
 
 const RATINGS: Rating['rating'][] = ['fav', 'neutral', 'dislike'];
@@ -32,6 +34,7 @@ export function RecipeScreen() {
     return { recipe: recipe ?? null, lines, rating, prices, lots };
   }, [id]);
   const [confirm, setConfirm] = useState<'restore' | 'delete' | null>(null);
+  const sharing = useShare();
   const state = useLocation().state as unknown;
   const today = todayISO();
 
@@ -171,6 +174,8 @@ export function RecipeScreen() {
       </p>
       {!isDeleted(r) && (
         <div className="flex flex-col gap-2">
+          <Button block disabled={sharing.busy} onClick={() => void sharing.share(() => packRecipes(db, [r.id]))}>Share recipe</Button>
+          {sharing.note && <p role="status" className="m-0 text-[13px] text-muted">{sharing.note}</p>}
           <Button block onClick={() => nav(`/recipes/${encodeURIComponent(r.id)}/edit`, { state })}>Edit recipe</Button>
           {isEditedStarter(r) && <Button variant="quiet" onClick={() => setConfirm('restore')}>Restore the original</Button>}
           <Button variant="danger" onClick={() => setConfirm('delete')}>Delete recipe</Button>

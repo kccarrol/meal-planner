@@ -14,6 +14,8 @@ import { formatCents } from '../domain/money';
 import { planForWeek } from '../planner/plans';
 import { refreshList, replanFromToday } from '../planner/week';
 import { fmtDate } from './mealText';
+import { packWeek } from '../data/share';
+import { useShare } from '../components/useShare';
 
 /** Share of this store's rows that are in the cart. */
 const progress = (l: StoreList) => {
@@ -37,6 +39,7 @@ export function ShopScreen() {
   const [priceFor, setPriceFor] = useState<ShoppingItem | null>(null);
   const [extra, setExtra] = useState('');
   const { busy, error, run } = useBusy();
+  const sharing = useShare();
 
   const lists = useMemo(() => {
     if (!data || !ings) return [];
@@ -64,6 +67,7 @@ export function ShopScreen() {
           <p className="m-0 mb-3">{r ? 'Check the week’s plan, then tap “Looks good · make my list”.' : 'Plan the week first. The list holds only what you don’t already have, in real package sizes.'}</p>
           <LinkButton to="/plan" variant="primary" block>Go to the week plan</LinkButton>
         </EmptyState>
+        <div className="mt-3 text-center"><LinkButton to="/shared" variant="quiet">Got a list shared from another phone? Open it</LinkButton></div>
       </>
     );
   }
@@ -75,7 +79,9 @@ export function ShopScreen() {
 
   return (
     <>
-      <ScreenHeader eyebrow={`For ${fmtDate(r.plan.startDate)} – ${fmtDate(addDays(r.plan.startDate, 6))}`} title="Shopping" />
+      <ScreenHeader eyebrow={`For ${fmtDate(r.plan.startDate)} – ${fmtDate(addDays(r.plan.startDate, 6))}`} title="Shopping"
+        action={<Button disabled={sharing.busy} onClick={() => void sharing.share(() => packWeek(db, r.plan.id, 'list'))}>Share</Button>} />
+      {sharing.note && <p role="status" className="mb-3 mt-0 text-[13px] text-muted">{sharing.note}</p>}
       {lists.length > 1 && (
         <div role="tablist" aria-label="Stores" className="mb-3 flex gap-2">
           {lists.map((l, i) => (

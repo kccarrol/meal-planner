@@ -1,6 +1,6 @@
 # Meal Planner
 
-A budget-first meal planner for a family, installed on the phone as an app. It plans the week from what's already in the pantry, fridge and freezer, keeps toddler and allergy rules, and makes a shopping list. All data stays on the device.
+A budget-first meal planner for a family, installed on the phone as an app. It plans the week from what's already in the pantry, fridge and freezer, keeps toddler and allergy rules, and makes a shopping list. All data stays on the device; recipes, the week's plan and the shopping list can be shared with another phone through the share sheet.
 
 - Requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
 - Plan and milestones: [docs/PLAN.md](docs/PLAN.md)

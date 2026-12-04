@@ -70,6 +70,7 @@ export function ImportScreen() {
             Phones can’t read other websites directly, so this uses a tiny free helper you run yourself. It takes about 10 minutes, once. Pasting the recipe’s text works without it.
           </Banner>
         )}
+        <Link to="/shared" className="text-center text-[15px] font-semibold text-brand-text no-underline">Shared from another phone’s Meal Planner? Open the file</Link>
       </div>
     </>
   );
