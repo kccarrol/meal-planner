@@ -4,11 +4,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ScreenHeader } from '../../components/ScreenHeader';
-import { Banner, BottomSheet, Button, Card, Chip, SectionTitle, Switch, TextArea, TextField } from '../../components/ui';
+import { Banner, BottomSheet, Button, Card, Chip, SectionTitle, Switch, TextArea, TextField, useBusy } from '../../components/ui';
 import { db } from '../../data/db';
 import { searchIngredients, useIngredients } from '../../data/hooks';
 import {
-  checkLines, CUISINE_LABEL, CUISINES, draftErrors, draftFrom, EMPTY_DRAFT, MEAL_LABEL, MEAL_TYPES, recipeFromDraft, saveRecipe,
+  checkLines, CUISINE_LABEL, CUISINES, draftErrors, draftFrom, EMPTY_DRAFT, MEAL_LABEL, MEAL_TYPES, recipeFromDraft, recipeLines, saveRecipe,
   servingCostCents, textLines, unitPrices, type Cuisine, type LineCheck, type RecipeDraft
 } from '../../data/recipes';
 import { ALLERGEN_LABEL } from '../../data/setup';
@@ -27,9 +27,7 @@ export function RecipeEditScreen() {
     if (!id) return { recipe: null, draft: imported ?? EMPTY_DRAFT, prices };
     const recipe = await db.recipes.get(id);
     if (!recipe) return { recipe: null, draft: null, prices };
-    const lines = (await db.recipeIngredients.where('recipeId').equals(id).toArray())
-      .sort((a, b) => Number(a.id.split('-').pop()) - Number(b.id.split('-').pop()));
-    return { recipe, draft: draftFrom(recipe, lines, await db.ingredients.toArray()), prices };
+    return { recipe, draft: draftFrom(recipe, await recipeLines(db, id), await db.ingredients.toArray()), prices };
   }, [id]);
   if (!loaded || !ings) return null;
   if (!loaded.draft) return <><BackLink /><p>Recipe not found.</p></>;
@@ -64,7 +62,7 @@ function Editor({ recipe, initial, ingredients, byId, prices }: {
   const [pickFor, setPickFor] = useState<string | null>(null);
   const isImport = !recipe && initial.source === 'import';
   const [showErrors, setShowErrors] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const { busy: saving, error: saveError, run } = useBusy();
   const set = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }));
 
   const draft: RecipeDraft = {
@@ -80,11 +78,12 @@ function Editor({ recipe, initial, ingredients, byId, prices }: {
     return { facts: recipeFacts(r, lines, byId), cost: servingCostCents(r, lines, byId, unitPrices(prices)) };
   }, [f.servings, f.lines, checks.length, ingredients, byId, prices, picked]);
 
-  async function save() {
+  function save() {
     if (errors.length) { setShowErrors(true); return; }
-    setSaving(true);
-    const savedId = await saveRecipe(db, draft, recipe?.id);
-    nav(`/recipes/${encodeURIComponent(savedId)}`, { replace: true, state });
+    void run('Saving', async () => {
+      const savedId = await saveRecipe(db, draft, recipe?.id);
+      nav(`/recipes/${encodeURIComponent(savedId)}`, { replace: true, state });
+    });
   }
 
   const toggleMeal = (m: RecipeDraft['mealTypes'][number]) =>
@@ -163,11 +162,12 @@ function Editor({ recipe, initial, ingredients, byId, prices }: {
         {showErrors && errors.length > 0 && (
           <Banner tone="orange" title="Almost there">{errors.map((e) => <span key={e} className="block">{e}</span>)}</Banner>
         )}
+        {saveError && <Banner tone="orange" title="The recipe couldn’t be saved">{saveError}</Banner>}
         <PickSheet line={pickFor} ingredients={ingredients} onClose={() => setPickFor(null)}
           onPick={(ing) => { const raw = pickFor!; setPickFor(null); setPicked((p) => ({ ...p, [raw]: ing.id })); }} />
         <div className="flex gap-3 pt-1">
           <Button className="h-[50px]" onClick={() => nav(-1)}>Cancel</Button>
-          <Button variant="primary" block disabled={saving} onClick={() => void save()}>Save recipe</Button>
+          <Button variant="primary" block disabled={!!saving} onClick={save}>Save recipe</Button>
         </div>
       </div>
     </>

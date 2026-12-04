@@ -9,7 +9,7 @@ import { db } from '../../data/db';
 import { todayISO, useIngredients, useSettings } from '../../data/hooks';
 import {
   CUISINE_LABEL, deleteRecipe, formatMinutes, isEditedStarter, isSpicy, MEAL_LABEL, nutritionRows, pantryMarks,
-  RATING_LABEL, restoreStarter, servingCostCents, setRating, unitPrices, type PantryMark
+  RATING_LABEL, recipeLines, restoreStarter, servingCostCents, setRating, unitPrices, type PantryMark
 } from '../../data/recipes';
 import { ALLERGEN_LABEL } from '../../data/setup';
 import type { Rating } from '../../data/schema';
@@ -25,7 +25,7 @@ export function RecipeScreen() {
   const settings = useSettings();
   const data = useLiveQuery(async () => {
     const [recipe, lines, rating, prices, lots] = await Promise.all([
-      db.recipes.get(id), db.recipeIngredients.where('recipeId').equals(id).toArray(), db.ratings.get(id),
+      db.recipes.get(id), recipeLines(db, id), db.ratings.get(id),
       db.prices.toArray(), db.inventoryLots.toArray()
     ]);
     return { recipe: recipe ?? null, lines, rating, prices, lots };
@@ -37,15 +37,13 @@ export function RecipeScreen() {
   const view = useMemo(() => {
     if (!data?.recipe || !ings) return undefined;
     const { recipe, lines } = data;
-    // Lines are stored as "<recipeId>-<n>": sort by n so they show in the order written.
-    const ordered = [...lines].sort((a, b) => Number(a.id.split('-').pop()) - Number(b.id.split('-').pop()));
-    const facts = recipeFacts(recipe, ordered, ings.byId);
+    const facts = recipeFacts(recipe, lines, ings.byId);
     const kids = (settings?.kids ?? []).filter((k) => k.includeInPlans);
     const hazards = kids.flatMap((k) => hazardsForAge(facts, ings.byId, k.ageYears))
       .filter((h, i, all) => all.findIndex((x) => x.ingredientId === h.ingredientId) === i);
     return {
-      recipe, lines: ordered, facts, hazards, kids,
-      cost: servingCostCents(recipe, ordered, ings.byId, unitPrices(data.prices)),
+      recipe, lines, facts, hazards, kids,
+      cost: servingCostCents(recipe, lines, ings.byId, unitPrices(data.prices)),
       marks: pantryMarks(data.lots, today, settings?.expiringSoonDays ?? 3)
     };
   }, [data, ings, settings, today]);

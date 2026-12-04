@@ -272,6 +272,12 @@ export async function restoreStarter(db: MealPlannerDB, id: Id, load: () => Prom
   return true;
 }
 
+/** A recipe's ingredient lines in the order they were written (stored as "<recipeId>-<n>"). */
+export async function recipeLines(db: MealPlannerDB, recipeId: Id): Promise<RecipeIngredient[]> {
+  const n = (l: RecipeIngredient) => Number(l.id.split('-').pop());
+  return (await db.recipeIngredients.where('recipeId').equals(recipeId).toArray()).sort((a, b) => n(a) - n(b));
+}
+
 /** Only the user's own recipes can be deleted; starter recipes are hidden with "Don't plan this" instead. */
 export async function deleteRecipe(db: MealPlannerDB, id: Id): Promise<void> {
   const r = await db.recipes.get(id);

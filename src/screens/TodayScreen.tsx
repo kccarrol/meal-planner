@@ -212,13 +212,14 @@ function WeekCheck({ open, meals, title, today, planId, onClose }: {
   open: boolean; meals: PlannedMeal[]; title: (m: PlannedMeal) => string; today: ISODate; planId: Id; onClose: () => void;
 }) {
   const [changes, setChanges] = useState<Record<Id, Outcome>>({});
-  const [saving, setSaving] = useState(false);
+  const { busy: saving, error, run } = useBusy();
   const days = [...new Set(meals.map((m) => m.date))];
   return (
     <BottomSheet open={open} onClose={onClose} title="How did last week go?"
-      footer={<Button variant="primary" block disabled={saving}
-        onClick={() => { setSaving(true); void confirmWeek(db, planId, changes, today).then(onClose); }}>{saving ? 'Saving…' : 'Looks right'}</Button>}>
+      footer={<Button variant="primary" block disabled={!!saving}
+        onClick={() => void run('Saving', async () => { await confirmWeek(db, planId, changes, today); onClose(); })}>{saving ? 'Saving…' : 'Looks right'}</Button>}>
       <p className="m-0 mb-2 text-sm text-muted">Change any meal that didn’t happen. The pantry is put right to match.</p>
+      {error && <div className="mb-2"><Banner tone="orange" title="That didn’t save">{error}</Banner></div>}
       {days.map((d) => (
         <section key={d} aria-label={fmtDate(d)}>
           <SectionTitle>{fmtDate(d)}</SectionTitle>
