@@ -12,6 +12,7 @@ import { PantryScreen } from './screens/PantryScreen';
 import { RecipesScreen } from './screens/RecipesScreen';
 import { RecipeScreen } from './screens/recipes/RecipeScreen';
 import { RecipeEditScreen } from './screens/recipes/RecipeEditScreen';
+import { ImportScreen } from './screens/recipes/ImportScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 
 export function App() {
@@ -45,6 +46,7 @@ export function App() {
           <Route path="/pantry" element={<PantryScreen />} />
           <Route path="/recipes" element={<RecipesScreen />} />
           <Route path="/recipes/new" element={<RecipeEditScreen />} />
+          <Route path="/recipes/import" element={<ImportScreen />} />
           <Route path="/recipes/:id" element={<RecipeScreen />} />
           <Route path="/recipes/:id/edit" element={<RecipeEditScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />

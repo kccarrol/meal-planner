@@ -160,7 +160,9 @@ export function RecipeScreen() {
       </Card>
 
       <p className="mb-3 mt-5 text-[13px] text-muted">
-        {r.source === 'starter' ? 'Starter recipe. Editing it saves your own copy.' : isEditedStarter(r) ? 'Your version of a starter recipe.' : 'Your recipe.'}
+        {r.source === 'starter' ? 'Starter recipe. Editing it saves your own copy.' : isEditedStarter(r) ? 'Your version of a starter recipe.'
+          : r.source === 'import' ? <>Imported{hostOf(r.sourceUrl) ? <> from <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-green-text">{hostOf(r.sourceUrl)}</a></> : ''}, for your own use.</>
+          : 'Your recipe.'}
         {r.leftoverShelfLifeDays ? ` Leftovers keep ${r.leftoverShelfLifeDays} days in the fridge.` : ''}
       </p>
       <div className="flex flex-col gap-2">
@@ -200,4 +202,9 @@ function MarkTag({ mark }: { mark: PantryMark }) {
   if (mark.kind === 'have') return <Tag tone="green">In pantry</Tag>;
   if (mark.kind === 'low') return <Tag>Running low</Tag>;
   return <Tag tone="orange">{mark.days < 0 ? 'Past its date' : mark.days === 0 ? 'Use today' : 'Use soon'}</Tag>;
+}
+
+function hostOf(url?: string): string | undefined {
+  if (!url) return undefined;
+  try { const u = new URL(url); return u.protocol === 'https:' || u.protocol === 'http:' ? u.hostname.replace(/^www\./, '') : undefined; } catch { return undefined; }
 }

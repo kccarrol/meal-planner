@@ -145,10 +145,22 @@ export interface RecipeDraft {
   toddlerPrepNote: string;
   lines: string[];             // one ingredient per line, as typed
   steps: string[];
+  /** Ingredients picked by hand for lines the food list didn't recognize, by line text. */
+  picked?: Record<string, Id>;
+  /** Set for an imported recipe. */
+  source?: 'import';
+  sourceUrl?: string;
 }
 
-export function draftFrom(recipe: Recipe, lines: RecipeIngredient[]): RecipeDraft {
+export function draftFrom(recipe: Recipe, lines: RecipeIngredient[], ingredients?: Ingredient[]): RecipeDraft {
+  // a line stored with an ingredient the matcher wouldn't find itself was picked by hand: keep that choice
+  const picked: Record<string, Id> = {};
+  if (ingredients) {
+    const index = buildIndex(ingredients);
+    for (const l of lines) if (l.ingredientId && resolveLine(l.rawText, index).ingredient?.id !== l.ingredientId) picked[l.rawText] = l.ingredientId;
+  }
   return {
+    ...(Object.keys(picked).length ? { picked } : {}),
     title: recipe.title,
     mealTypes: [...recipe.mealTypes],
     servings: recipe.servings,
@@ -176,10 +188,11 @@ export const textLines = (s: string) => s.split('\n').map((x) => x.trim()).filte
 export interface LineCheck { raw: string; ingredient?: Ingredient; issue?: ResolveIssue }
 
 /** How each typed line matches the catalog, for the editor's live check. */
-export function checkLines(lines: string[], ingredients: Ingredient[]): LineCheck[] {
+export function checkLines(lines: string[], ingredients: Ingredient[], picked: Record<string, Id> = {}): LineCheck[] {
   const index = buildIndex(ingredients);
+  const byId = new Map(ingredients.map((i) => [i.id, i]));
   return lines.map((raw) => {
-    const r = resolveLine(raw, index);
+    const r = resolveLine(raw, index, picked[raw] ? byId.get(picked[raw]) : undefined);
     return { raw, ...(r.ingredient ? { ingredient: r.ingredient } : {}), ...(r.issue ? { issue: r.issue } : {}) };
   });
 }
@@ -212,14 +225,16 @@ export function recipeFromDraft(d: RecipeDraft, id: Id, ingredients: Ingredient[
     packable: d.packable,
     freezable: d.freezable,
     leftoverShelfLifeDays: Math.max(1, Math.round(d.leftoverShelfLifeDays)),
-    source: base?.source === 'import' ? 'import' : 'user',
+    source: base?.source === 'import' || d.source === 'import' ? 'import' : 'user',
     ...(d.toddlerPrepNote.trim() ? { toddlerPrepNote: d.toddlerPrepNote.trim() } : {}),
     ...(base?.starterId ? { starterId: base.starterId } : {}),
     ...(base?.starterVersion ? { starterVersion: base.starterVersion } : {}),
-    ...(base?.sourceUrl ? { sourceUrl: base.sourceUrl } : {})
+    ...(base?.sourceUrl || d.sourceUrl ? { sourceUrl: base?.sourceUrl ?? d.sourceUrl } : {})
   };
   const index = buildIndex(ingredients);
-  const lines = d.lines.map((raw, i) => toRecipeIngredient(raw, index, id, `${id}-${i + 1}`));
+  const byId = new Map(ingredients.map((i) => [i.id, i]));
+  const pick = (raw: string) => (d.picked?.[raw] ? byId.get(d.picked[raw]) : undefined);
+  const lines = d.lines.map((raw, i) => toRecipeIngredient(raw, index, id, `${id}-${i + 1}`, pick(raw)));
   return { recipe, lines };
 }
 

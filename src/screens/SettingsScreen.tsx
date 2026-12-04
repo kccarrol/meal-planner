@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { ScreenHeader } from '../components/ScreenHeader';
-import { BottomSheet, Button, Switch } from '../components/ui';
+import { BottomSheet, Button, Switch, TextField } from '../components/ui';
 import { setRating } from '../data/recipes';
 import { updateHouseRules, updateSettings, withIngredientCap } from '../data/settings';
 import { db } from '../data/db';
@@ -29,6 +29,7 @@ export function SettingsScreen() {
       <HouseRulesSection />
       <NeverPlanSection />
       <FreezerSection />
+      <ImportSection />
       <section className="mt-6 flex flex-col gap-2">
         <h2 className="m-0 text-xs font-bold uppercase tracking-[0.06em] text-muted">Storage</h2>
         <div className="flex flex-col divide-y divide-line-soft rounded-[14px] border border-line bg-surface">
@@ -136,6 +137,50 @@ function FreezerSection() {
           hint={on
             ? 'Extra portions of freezable dishes can go in the freezer for a later week.'
             : 'Cooked food stays in the fridge and is eaten that week. Only raw food goes in the freezer.'} />
+      </div>
+    </section>
+  );
+}
+
+/** The recipe import helper (REC-3): a small Cloudflare Worker the household runs in its own free account. */
+function ImportSection() {
+  const settings = useSettings();
+  const [url, setUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const ready = !!settings;
+  // after the app has put the new page at its top
+  useEffect(() => {
+    if (!ready || location.hash !== '#import') return;
+    const t = setTimeout(() => document.getElementById('import')?.scrollIntoView({ block: 'start' }), 50);
+    return () => clearTimeout(t);
+  }, [ready]);
+  if (!settings) return null;
+  const value = url ?? settings.importHelperUrl ?? '';
+  const save = () => {
+    const v = value.trim();
+    void updateSettings(db, (s) => { const { importHelperUrl: _, ...rest } = s; return v ? { ...rest, importHelperUrl: v } : rest; });
+  };
+  async function copy() {
+    const code = (await import('../../helper/recipe-helper.js?raw')).default;
+    await navigator.clipboard.writeText(code);
+    setCopied(true);
+  }
+  return (
+    <section id="import" className="mt-6 flex flex-col gap-2">
+      <h2 className={sectionTitle}>Recipe import</h2>
+      <div className={`${card} gap-3 px-3.5 py-3`}>
+        <p className="m-0 text-[13px] text-muted">
+          Pasting a recipe’s text always works. To import straight from a website, run a tiny free helper in your own Cloudflare account; the app sends it the address and gets back only the recipe.
+        </p>
+        <ol className="m-0 flex flex-col gap-1 pl-5 text-[13px]">
+          <li>Sign up free at cloudflare.com, then go to Workers &amp; Pages → Create → Create Worker.</li>
+          <li>Name it (e.g. recipe-helper), Deploy, then Edit code.</li>
+          <li>Replace all the code with the helper’s code (button below), and Deploy.</li>
+          <li>Copy its address (…workers.dev) into the box below.</li>
+        </ol>
+        <Button onClick={() => void copy()}>{copied ? '✓ Copied' : 'Copy the helper’s code'}</Button>
+        <TextField label="Helper address" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="https://recipe-helper.you.workers.dev"
+          value={value} onChange={(e) => setUrl(e.target.value)} onBlur={save} />
       </div>
     </section>
   );

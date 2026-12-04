@@ -65,7 +65,12 @@ export function RecipesScreen() {
 
   return (
     <>
-      <ScreenHeader title="Recipes" action={<Button variant="primary" onClick={() => nav('/recipes/new')}>+ New</Button>} />
+      <ScreenHeader title="Recipes" action={
+        <div className="flex gap-2">
+          <Button onClick={() => nav('/recipes/import')}>Import</Button>
+          <Button variant="primary" onClick={() => nav('/recipes/new')}>+ New</Button>
+        </div>
+      } />
       <div className="flex flex-col gap-3">
         <TextField label="Search recipes" type="search" value={q} onChange={(e) => update({ q: e.target.value || null })} />
         <div className="overflow-x-auto">
