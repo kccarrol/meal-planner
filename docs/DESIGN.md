@@ -202,7 +202,7 @@ The full schema is in [`src/data/schema.ts`](../src/data/schema.ts) (passes `tsc
 | Bulk buys | **Save long-term by default** (carryover 0.8); a **Cash-tight week** switch on the Plan screen sets carryover to 0 for that plan only |
 | Color review (v1.2): one meaning per color, `control` token, switches, dark theme | **Applied** to tokens, mockups and `src/styles.css` |
 | Text on baby blue (v1.3) | **Decided: navy, not white.** White on #62B3F4 is 2.3:1 and fails §7; navy is 6.9:1. The pale page, gradient and tints carry the light look |
-| Blue theme (v1.3): brand green → baby blue (navy text on blue fills, as white text on baby blue would be unreadable), information blue → violet, soft-shadow cards, pill controls, floating nav, gradient summary card, shopping progress ring and row cards | **Applied** to `src/styles.css` and components; the canvas mockups still show the green theme |
+| Blue theme (v1.3): brand green → baby blue (navy text on blue fills, as white text on baby blue would be unreadable), information blue → violet, soft-shadow cards, pill controls, floating nav, gradient summary card, shopping progress ring and row cards | **Applied** to `src/styles.css` and components; the canvas mockups are recolored to match (baby-blue fills with navy text, violet tips) |
 | Remaining screens (§4 list) | Drawn just before their milestone |
 | Meal-prep additions (§4a) | House rules, Never plan, Freezer, Daily smoothie and Sunday prep (as a Week Plan section) **built**; monthly bulk trip **v2** |
 | Week Plan (M5b) | **Built**: Shuffle the rest and Looks good sit side by side in a bar above the tabs; Swap cards show the price change, a health word and the meal's one-line reason; generating and can't-plan states as drawn |
