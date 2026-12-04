@@ -188,9 +188,11 @@ export function RecipeScreen() {
 }
 
 /** Back to the list with the filters it had (the list passes them in the link's state). */
-export function BackLink({ to, label = '‹ Recipes' }: { to?: string; label?: string }) {
+export function BackLink({ to, label }: { to?: string; label?: string }) {
   const state = useLocation().state as { back?: string } | null;
-  return <Link to={to ?? state?.back ?? '/recipes'} className="mb-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-green-text no-underline">{label}</Link>;
+  const back = to ?? state?.back ?? '/recipes';
+  label ??= back.startsWith('/plan') ? '‹ Plan' : '‹ Recipes';
+  return <Link to={back} className="mb-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-green-text no-underline">{label}</Link>;
 }
 
 function MarkTag({ mark }: { mark: PantryMark }) {

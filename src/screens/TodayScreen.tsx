@@ -29,8 +29,11 @@ export function TodayScreen() {
           </Banner>
         </div>
       )}
-      <EmptyState title="No plan yet">
-        Once your pantry and recipes are set up, your first week's plan will show here with today's meals and what to use up soon.
+      <EmptyState title="Today’s meals">
+        <p className="m-0 mb-3">Today’s meals and what to use up soon will show here. Start by planning the week.</p>
+        <Link to="/plan" className="flex h-[50px] items-center justify-center rounded-xl border border-green bg-green text-[15px] font-semibold text-white no-underline">
+          Go to the week plan
+        </Link>
       </EmptyState>
     </>
   );

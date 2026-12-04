@@ -4,7 +4,9 @@ import { MealPlannerDB } from '../data/db';
 import { seedDatabase } from '../data/seed';
 import { defaultSettings } from './defaults';
 import { catalog, fakeClock, library } from './fixtures';
-import { buildPlannerInput, generatePlan, lockedOptions, planForWeek } from './plans';
+import {
+  acceptPlan, buildPlannerInput, generatePlan, lockedOptions, planForWeek, setKept, setTightWeek, shuffleRest, swapChoices, swapMeal
+} from './plans';
 
 let n = 0;
 const opened: MealPlannerDB[] = [];
@@ -78,5 +80,78 @@ describe('plans in the database', () => {
     expect(input.lastWeekDinners!.length).toBe(7);
     expect(typeof input.now).toBe('undefined');
     void fakeClock;
+  });
+
+  it('a kept leftover also keeps the meal it came from', async () => {
+    const d = await ready();
+    const { records } = await generatePlan(d, { startDate: week, seed: 1, timeBudgetMs: 150 });
+    const left = records.meals.find((m) => m.kind === 'leftover')!;
+    const kept = lockedOptions(records.meals.map((m) => (m.id === left.id ? { ...m, locked: true } : m)));
+    const src = records.meals.find((m) => m.id === left.leftoverOfMealId)!;
+    expect(Object.keys(kept).sort()).toEqual([left.slotKey, src.slotKey].sort());
+  });
+});
+
+describe('changing a plan', () => {
+  it('offers up to 4 swaps, each priced against the current plan, and none that breaks a rule', async () => {
+    const d = await ready();
+    const { records } = await generatePlan(d, { startDate: week, seed: 1, timeBudgetMs: 150 });
+    const dinner = records.meals.find((m) => m.slotKey === '3:dinner')!;
+    const choices = await swapChoices(d, records.plan.id, '3:dinner');
+    expect(choices.length).toBe(4);
+    expect(choices.every((c) => c.recipeId !== dinner.recipeId)).toBe(true);
+    for (let i = 1; i < choices.length; i++) expect(choices[i]!.scoreDelta).toBeGreaterThanOrEqual(choices[i - 1]!.scoreDelta);
+    expect(new Set(choices.map((c) => c.recipeId)).size).toBe(choices.length);
+    for (const c of choices) expect(['Healthier', 'About the same', 'Less healthy']).toContain(c.health);
+  });
+
+  it('a swap puts the meal in, keeps it, re-prices the week and changes nothing else that was planned', async () => {
+    const d = await ready();
+    const { records } = await generatePlan(d, { startDate: week, seed: 1, timeBudgetMs: 150 });
+    const [pick] = await swapChoices(d, records.plan.id, '3:dinner');
+    const after = await swapMeal(d, records.plan.id, '3:dinner', pick!.option);
+    expect(after.plan.id).toBe(records.plan.id);
+    const m = after.meals.find((x) => x.slotKey === '3:dinner')!;
+    expect(m.recipeId).toBe(pick!.recipeId);
+    expect(m.locked).toBe(true);
+    expect(after.plan.totals!.cashCents - records.plan.totals!.cashCents).toBe(pick!.cashDeltaCents);
+    // every other cooked meal is the same; only leftovers of the swapped dinner follow it
+    for (const was of records.meals.filter((x) => x.kind === 'recipe' && x.slotKey !== '3:dinner')) {
+      expect(after.meals.find((x) => x.slotKey === was.slotKey)!.recipeId).toBe(was.recipeId);
+    }
+    expect((await planForWeek(d, week))!.meals.find((x) => x.slotKey === '3:dinner')!.recipeId).toBe(pick!.recipeId);
+  });
+
+  it('shuffle the rest keeps the kept meals; Keep this can be turned off again', async () => {
+    const d = await ready();
+    const { records } = await generatePlan(d, { startDate: week, seed: 1, timeBudgetMs: 150 });
+    const b = records.meals.find((m) => m.slotKey === '1:breakfast')!;
+    await setKept(d, b.id, true);
+    const shuffled = await shuffleRest(d, records.plan.id, 5);
+    expect(shuffled.plan.seed).toBe(5);
+    expect(shuffled.meals.find((m) => m.slotKey === '1:breakfast')).toMatchObject({ recipeId: b.recipeId, locked: true });
+    const kept = shuffled.meals.find((m) => m.slotKey === '1:breakfast')!;
+    await setKept(d, kept.id, false);
+    expect((await d.plannedMeals.get(kept.id))!.locked).toBe(false);
+  });
+
+  it('a tight week gives no credit for food that outlasts the week, and is remembered on the plan', async () => {
+    const d = await ready();
+    const { records } = await generatePlan(d, { startDate: week, seed: 1, timeBudgetMs: 150 });
+    const tight = await setTightWeek(d, records.plan.id, true);
+    expect(tight.plan.tightWeek).toBe(true);
+    expect(tight.plan.totals!.creditCents).toBe(0);
+    const back = await setTightWeek(d, tight.plan.id, false);
+    expect(back.plan.tightWeek).toBeUndefined();
+  });
+
+  it('looks good makes the plan active; a swap keeps it active', async () => {
+    const d = await ready();
+    const { records } = await generatePlan(d, { startDate: week, seed: 1, timeBudgetMs: 150 });
+    await acceptPlan(d, records.plan.id);
+    const [pick] = await swapChoices(d, records.plan.id, '0:breakfast');
+    const after = await swapMeal(d, records.plan.id, '0:breakfast', pick!.option);
+    expect(after.plan.status).toBe('active');
+    expect((await planForWeek(d, week))!.plan.status).toBe('active');
   });
 });

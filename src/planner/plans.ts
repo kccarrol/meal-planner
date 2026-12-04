@@ -4,7 +4,7 @@ import type { MealPlannerDB } from '../data/db';
 import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem } from '../data/schema';
 import { addDays } from '../domain/dates';
 import { withSettingsDefaults } from './defaults';
-import { plan, type LunchOverride, type Option, type PlannerInput, type PlanResult } from './engine';
+import { plan, planFixed, swapOptions, type LunchOverride, type Option, type PlannerInput, type PlanResult, type SwapOption } from './engine';
 
 const newId = (): Id => globalThis.crypto.randomUUID();
 
@@ -14,6 +14,7 @@ export interface PlanOptions {
   /** Meals to keep (PLAN-7), by slot key. */
   locked?: PlannedMeal[];
   lunchOverrides?: Record<ISODate, LunchOverride>;
+  tightWeek?: boolean;
   timeBudgetMs?: number;
 }
 
@@ -35,7 +36,7 @@ export async function buildPlannerInput(db: MealPlannerDB, o: PlanOptions): Prom
     return {
       startDate: o.startDate,
       seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
-      settings: withSettingsDefaults(row.value),
+      settings: tightSettings(withSettingsDefaults(row.value), o.tightWeek),
       ingredients, recipes, recipeIngredients,
       inventory: inventory.filter((l) => l.qtyBase > 0 || l.status !== undefined),
       prices, stores: stores.length ? stores : [{ id: 'store', name: 'Store', sortOrder: 0 }], ratings,
@@ -47,12 +48,16 @@ export async function buildPlannerInput(db: MealPlannerDB, o: PlanOptions): Prom
   });
 }
 
-/** Kept meals as the planner's slot → option map. A kept leftover keeps pointing at the meal it came from. */
-export function lockedOptions(meals: PlannedMeal[]): Record<string, Option> {
+/** A tight week sets the carryover factor to 0 for this plan only: no credit for food that outlasts the week. */
+function tightSettings<T extends { pantryCarryoverFactor: number }>(s: T, tight?: boolean): T {
+  return tight ? { ...s, pantryCarryoverFactor: 0 } : s;
+}
+
+/** A saved plan as the planner's slot → option map. */
+export function assignmentOf(meals: PlannedMeal[]): Record<string, Option> {
   const slotOf = new Map(meals.map((m) => [m.id, m.slotKey]));
   const out: Record<string, Option> = {};
   for (const m of meals) {
-    if (!m.locked) continue;
     if (m.kind === 'recipe' && m.recipeId) out[m.slotKey] = { type: 'recipe', recipeId: m.recipeId };
     else if (m.kind === 'leftover' && m.leftoverOfMealId && slotOf.has(m.leftoverOfMealId)) {
       out[m.slotKey] = { type: 'leftover', fromSlot: slotOf.get(m.leftoverOfMealId)! };
@@ -61,10 +66,25 @@ export function lockedOptions(meals: PlannedMeal[]): Record<string, Option> {
   return out;
 }
 
+/** Kept meals as the planner's slot → option map. A kept leftover also keeps the meal it came from. */
+export function lockedOptions(meals: PlannedMeal[]): Record<string, Option> {
+  const all = assignmentOf(meals);
+  const byId = new Map(meals.map((m) => [m.id, m]));
+  const out: Record<string, Option> = {};
+  for (const m of meals) {
+    if (!m.locked || !all[m.slotKey]) continue;
+    out[m.slotKey] = all[m.slotKey]!;
+    for (let src = m.leftoverOfMealId ? byId.get(m.leftoverOfMealId) : undefined; src; src = src.leftoverOfMealId ? byId.get(src.leftoverOfMealId) : undefined) {
+      if (all[src.slotKey]) out[src.slotKey] = all[src.slotKey]!;
+    }
+  }
+  return out;
+}
+
 export interface PlanRecords { plan: MealPlan; meals: PlannedMeal[]; shopping: ShoppingItem[] }
 
 /** Turns the planner's result into database rows. Pure, so it is tested without a database. */
-export function toRecords(input: PlannerInput, result: PlanResult, planId: Id = newId()): PlanRecords {
+export function toRecords(input: PlannerInput, result: PlanResult, planId: Id = newId(), extra: Partial<MealPlan> = {}): PlanRecords {
   const e = result.evaluation;
   const idOf = new Map(result.meals.map((m) => [m.slot.key, newId()]));
   const lockedKeys = new Set(Object.keys(input.locked ?? {}));
@@ -98,16 +118,17 @@ export function toRecords(input: PlannerInput, result: PlanResult, planId: Id = 
     },
     warnings: e.warnings,
     blockingRules: e.violations.map((v) => v.message),
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
+    ...extra
   };
   return { plan, meals, shopping };
 }
 
-/** Saves a plan, replacing any draft for the same week (an active plan is kept until the new one is accepted). */
+/** Saves a plan, replacing the week's earlier plan (one plan per week until M6 tracks cooked meals). */
 export async function savePlan(db: MealPlannerDB, r: PlanRecords): Promise<void> {
   await db.transaction('rw', [db.mealPlans, db.plannedMeals, db.shoppingItems], async () => {
-    const drafts = await db.mealPlans.where('startDate').equals(r.plan.startDate).filter((p) => p.status === 'draft').toArray();
-    for (const d of drafts) {
+    const old = await db.mealPlans.where('startDate').equals(r.plan.startDate).toArray();
+    for (const d of old) {
       await db.plannedMeals.where('planId').equals(d.id).delete();
       await db.shoppingItems.where('planId').equals(d.id).delete();
       await db.mealPlans.delete(d.id);
@@ -137,7 +158,7 @@ export function runPlanner(input: PlannerInput): Promise<PlanResult> {
 export async function generatePlan(db: MealPlannerDB, o: PlanOptions): Promise<{ records: PlanRecords; result: PlanResult }> {
   const input = await buildPlannerInput(db, o);
   const result = await runPlanner(input);
-  const records = toRecords(input, result);
+  const records = toRecords(input, result, newId(), o.tightWeek ? { tightWeek: true } : {});
   await savePlan(db, records);
   return { records, result };
 }
@@ -152,4 +173,57 @@ export async function planForWeek(db: MealPlannerDB, startDate: ISODate): Promis
     db.shoppingItems.where('planId').equals(p.id).toArray()
   ]);
   return { plan: p, meals, shopping };
+}
+
+async function loadPlan(db: MealPlannerDB, planId: Id): Promise<PlanRecords> {
+  const p = await db.mealPlans.get(planId);
+  if (!p) throw new Error('That plan is gone. Make a new one.');
+  const [meals, shopping] = await Promise.all([
+    db.plannedMeals.where('planId').equals(planId).toArray(), db.shoppingItems.where('planId').equals(planId).toArray()
+  ]);
+  return { plan: p, meals, shopping };
+}
+
+const optionsFor = (r: PlanRecords, locked: PlannedMeal[], over: Partial<PlanOptions> = {}): PlanOptions => ({
+  startDate: r.plan.startDate, seed: r.plan.seed, lunchOverrides: r.plan.overrides, tightWeek: r.plan.tightWeek, locked, ...over
+});
+
+/** "Keep this" on or off (PLAN-7). */
+export async function setKept(db: MealPlannerDB, mealId: Id, kept: boolean): Promise<void> {
+  await db.plannedMeals.update(mealId, { locked: kept });
+}
+
+/** The best replacements for a meal, for the Swap sheet. Runs in place: one re-score per candidate is quick. */
+export async function swapChoices(db: MealPlannerDB, planId: Id, slotKey: string, limit = 4): Promise<SwapOption[]> {
+  const r = await loadPlan(db, planId);
+  const input = await buildPlannerInput(db, optionsFor(r, r.meals.filter((m) => m.locked)));
+  return swapOptions(input, assignmentOf(r.meals), slotKey, limit);
+}
+
+/** Puts a chosen meal in a slot. A meal picked by swapping is kept automatically (PLAN-7). The rest stays as it is. */
+export async function swapMeal(db: MealPlannerDB, planId: Id, slotKey: string, option: Option): Promise<PlanRecords> {
+  const r = await loadPlan(db, planId);
+  const input = await buildPlannerInput(db, optionsFor(r, r.meals.filter((m) => m.locked)));
+  input.locked = { ...input.locked, [slotKey]: option };
+  const result = planFixed(input, { ...assignmentOf(r.meals), [slotKey]: option });
+  const records = toRecords(input, result, r.plan.id, { status: r.plan.status, seed: r.plan.seed, ...(r.plan.tightWeek ? { tightWeek: true } : {}) });
+  await savePlan(db, records);
+  return records;
+}
+
+/** "Shuffle the rest": a new plan around the kept meals. */
+export async function shuffleRest(db: MealPlannerDB, planId: Id, seed?: number): Promise<PlanRecords> {
+  const r = await loadPlan(db, planId);
+  return (await generatePlan(db, optionsFor(r, r.meals.filter((m) => m.locked), { seed: seed ?? Math.floor(Math.random() * 2 ** 31) }))).records;
+}
+
+/** "Tight week" on or off: re-plans with the same seed and kept meals. */
+export async function setTightWeek(db: MealPlannerDB, planId: Id, tight: boolean): Promise<PlanRecords> {
+  const r = await loadPlan(db, planId);
+  return (await generatePlan(db, optionsFor(r, r.meals.filter((m) => m.locked), { tightWeek: tight }))).records;
+}
+
+/** "Looks good": the plan becomes the week's plan, ready for the shopping list. */
+export async function acceptPlan(db: MealPlannerDB, planId: Id): Promise<void> {
+  await db.mealPlans.update(planId, { status: 'active' });
 }

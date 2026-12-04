@@ -617,6 +617,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     lotsByIng.set(x.lot.ingredientId, arr);
   }
   const buy = new Map<string, { qty: number; lastDate: ISODate }>();
+  const preShop: string[] = [];     // owned too little of for the breakfast before the shopping trip
   const statusNeeds = new Set<string>();
   const usedExpiring = new Map<string, string[]>();
   for (const dm of demands) {
@@ -640,7 +641,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     }
     if (need > 1e-9) {
       if (dm.day === 0 && dm.mealType === 'breakfast' && ctx.s.shoppingTime === 'morning') {
-        warnings.push(`${dayName(0)} breakfast needs ${ing.name} before the shopping trip`);
+        if (!preShop.includes(ing.name)) preShop.push(ing.name);
         topUp += PRE_SHOP_TOPUP;
       }
       const b = buy.get(ing.id) ?? { qty: 0, lastDate: dm.date };
@@ -648,6 +649,11 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       if (dm.date > b.lastDate) b.lastDate = dm.date;
       buy.set(ing.id, b);
     }
+  }
+
+  if (preShop.length) {
+    const list = preShop.length === 1 ? preShop[0]! : `${preShop.slice(0, -1).join(', ')} and ${preShop[preShop.length - 1]}`;
+    warnings.push(`${dayName(0)} breakfast needs ${list} before the shopping trip`);
   }
 
   // 4. owned food: drawdown and waste
@@ -1020,6 +1026,64 @@ function describe(ctx: Ctx, a: Assignment, e: Evaluation): PlannedSlot[] {
     });
   }
   return out;
+}
+
+/** Scores and describes a plan exactly as given (after a swap), with no search. Slots left out stay empty. */
+export function planFixed(input: PlannerInput, assignment: Record<string, Option>): PlanResult {
+  const t0 = (input.now ?? (() => performance.now()))();
+  const ctx = prepare(input);
+  const a: Assignment = new Map(Object.entries(assignment).filter(([k]) => ctx.slotByKey.has(k)));
+  const e = evaluate(ctx, a, true);
+  const elapsed = (input.now ?? (() => performance.now()))() - t0;
+  return { ok: e.violations.length === 0, meals: describe(ctx, a, e), evaluation: e, iterations: 1, elapsedMs: elapsed, firstPlanMs: elapsed };
+}
+
+export type HealthWord = 'Healthier' | 'About the same' | 'Less healthy';
+
+export interface SwapOption {
+  option: Option;
+  recipeId: string;
+  cashDeltaCents: number;          // + costs more at the till, − saves
+  scoreDelta: number;              // the planner's own measure (lower is better)
+  health: HealthWord;
+  meal: PlannedSlot;               // how the meal reads after the swap (portions, explanation)
+}
+
+/**
+ * The best replacements for one meal (Swap sheet, DESIGN §4): every other candidate is tried in the slot and the whole
+ * week re-scored, since a swap changes leftovers, shopping and the rest of the day. Replacements that would break a
+ * rule the plan keeps now are left out.
+ */
+export function swapOptions(input: PlannerInput, assignment: Record<string, Option>, slotKey: string, limit = 4): SwapOption[] {
+  const ctx = prepare(input);
+  const a: Assignment = new Map(Object.entries(assignment).filter(([k]) => ctx.slotByKey.has(k)));
+  const base = evaluate(ctx, a, true);
+  const avg = (e: Evaluation) => e.dayScores.reduce((x, y) => x + y, 0) / Math.max(1, e.dayScores.length);
+  const baseHealth = avg(base);
+  const current = a.get(slotKey);
+  const currentRecipe = recipeOf(a, slotKey);
+  const out: SwapOption[] = [];
+  for (const c of ctx.candidates.get(slotKey) ?? []) {
+    if (current && JSON.stringify(c) === JSON.stringify(current)) continue;
+    if (c.type === 'leftover' && rootSlot(a, c.fromSlot) === undefined) continue;
+    a.set(slotKey, c);
+    const rid = recipeOf(a, slotKey);
+    if (!rid || rid === currentRecipe) continue;
+    const e = evaluate(ctx, a, true);
+    if (e.violations.length > base.violations.length) continue;
+    const dh = avg(e) - baseHealth;
+    const meal = describe(ctx, a, e).find((m) => m.slot.key === slotKey);
+    if (!meal) continue;
+    out.push({
+      option: c, recipeId: rid, cashDeltaCents: e.cashCents - base.cashCents, scoreDelta: e.score - base.score,
+      health: dh >= 1 ? 'Healthier' : dh <= -1 ? 'Less healthy' : 'About the same', meal
+    });
+  }
+  if (current) a.set(slotKey, current); else a.delete(slotKey);
+  // one row per recipe: the better of cooking it fresh or eating it as leftovers
+  const best = new Map<string, SwapOption>();
+  for (const o of out) if (!best.has(o.recipeId) || o.scoreDelta < best.get(o.recipeId)!.scoreDelta) best.set(o.recipeId, o);
+  return [...best.values()].sort((x, y) => x.scoreDelta - y.scoreDelta).slice(0, limit);
 }
 
 export { prepare as _prepareForTests };

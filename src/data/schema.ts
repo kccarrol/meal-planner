@@ -180,6 +180,8 @@ export interface MealPlan {
   /** One-off lunch changes for this week (PLAN-22), e.g. daycare closed on a date. */
   overrides: Record<ISODate, { group: Group; mode: LunchMode | 'none' }[]>;
   totals?: PlanTotals;
+  /** "Tight week" (PLAN-24): lowest cash at the till, ignoring long-term savings from bigger packs. */
+  tightWeek?: boolean;
   warnings?: string[];
   /** Rules the plan breaks, in plain words (PLAN-16). Empty when every hard rule holds. */
   blockingRules?: string[];
