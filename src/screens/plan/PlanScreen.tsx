@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { EmptyState } from '../../components/EmptyState';
+import { ArrowRightIcon, ShuffleIcon } from '../../components/icons';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { Banner, Button, Card, LinkButton, SectionTitle, StickyBar, Switch, useBusy } from '../../components/ui';
 import { db } from '../../data/db';
@@ -76,16 +77,18 @@ export function PlanScreen() {
       {error && <div className="mt-3"><Banner tone="orange" title="That didn’t work">{error}</Banner></div>}
 
       <StickyBar status={busy}>
-        <div className="grid grid-cols-[auto_1fr] gap-2">
-          <Button className="whitespace-nowrap !px-3" disabled={!!busy} onClick={() => void run('Shuffling', () => shuffleRest(db, planId, today))}>
-            Shuffle the rest
+        <div className="flex gap-2.5">
+          <Button aria-label="Shuffle the rest" className="h-12 shrink-0 !px-4" disabled={!!busy} onClick={() => void run('Shuffling', () => shuffleRest(db, planId, today))}>
+            <ShuffleIcon />Shuffle
           </Button>
           {current.plan.status === 'active' ? (
-            <LinkButton to="/shop" variant="primary" className="whitespace-nowrap">Go to the shopping list</LinkButton>
+            <LinkButton to="/shop" variant="primary" className="h-12 min-w-0 flex-1 !px-4">
+              <span className="truncate">Go to the shopping list</span><ArrowRightIcon />
+            </LinkButton>
           ) : (
-            <Button variant="primary" className="whitespace-nowrap !px-3" disabled={!!busy}
+            <Button variant="primary" className="h-12 min-w-0 flex-1 !px-4" disabled={!!busy}
               onClick={() => void run('Saving', async () => { await acceptPlan(db, planId); nav('/shop'); })}>
-              Looks good · make my list
+              <span className="truncate">Looks good · make my list</span>
             </Button>
           )}
         </div>

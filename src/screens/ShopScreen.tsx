@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { EmptyState } from '../components/EmptyState';
 import { ScreenHeader } from '../components/ScreenHeader';
+import { CheckIcon, RefreshIcon } from '../components/icons';
 import { Banner, BottomSheet, Button, Card, LinkButton, ProgressRing, SectionTitle, StickyBar, Tag, TextField, useBusy } from '../components/ui';
 import { db } from '../data/db';
 import { todayISO, useIngredients, useSettings } from '../data/hooks';
@@ -136,10 +137,12 @@ export function ShopScreen() {
 
       {!done && (
         <StickyBar status={busy}>
-          <div className="grid grid-cols-[auto_1fr] gap-2">
-            <Button className="!px-3" disabled={!!busy} onClick={() => void run('Checking the pantry', () => refreshList(db, r.plan.id, today))}>Refresh</Button>
-            <Button variant="primary" disabled={!!busy} onClick={() => void run('Saving', () => doneShopping(db, r.plan.id, today))}>
-              Done shopping
+          <div className="flex gap-2.5">
+            <Button className="h-12 shrink-0 !px-4" disabled={!!busy} onClick={() => void run('Checking the pantry', () => refreshList(db, r.plan.id, today))}>
+              <RefreshIcon />Refresh
+            </Button>
+            <Button variant="primary" className="h-12 min-w-0 flex-1 !px-4" disabled={!!busy} onClick={() => void run('Saving', () => doneShopping(db, r.plan.id, today))}>
+              <CheckIcon />Done shopping
             </Button>
           </div>
         </StickyBar>

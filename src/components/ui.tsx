@@ -22,12 +22,22 @@ export function LinkButton({ variant = 'secondary', block, className = '', ...p 
   return <Link {...p} className={`${buttonClass(variant, block)} ${className}`} />;
 }
 
-/** The action bar pinned above the tabs, with a line saying what's happening while something runs. */
+/**
+ * The actions docked above the tabs. No band or rule: the page fades out behind the buttons, and the bar sits flush on
+ * the scroller's bottom edge so nothing peeks through between it and the tabs (-mb-6 swallows the page's pb-6).
+ */
 export function StickyBar({ status, children }: { status?: string | null; children: ReactNode }) {
   return (
-    <div className="sticky bottom-0 -mx-5 mt-5 flex flex-col gap-1.5 border-t border-line-soft bg-bg/95 px-5 pb-2 pt-2.5 backdrop-blur">
-      {status && <p role="status" className="m-0 text-center text-[13px] text-muted">{status}…</p>}
-      {children}
+    <div className="pointer-events-none sticky bottom-0 z-10 -mx-5 -mb-6 mt-4 bg-linear-to-t from-bg from-60% to-bg/0 px-5 pb-3 pt-9">
+      <div className="pointer-events-auto flex flex-col gap-2">
+        {status && (
+          <p role="status" className="m-0 flex items-center justify-center gap-2 text-[13px] font-medium text-muted">
+            <span aria-hidden className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-brand-text" />
+            {status}…
+          </p>
+        )}
+        {children}
+      </div>
     </div>
   );
 }

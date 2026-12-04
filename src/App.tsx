@@ -37,7 +37,9 @@ export function App() {
   }
   return (
     <div className="mx-auto flex h-dvh max-w-[480px] flex-col bg-bg">
-      <main ref={main} className="flex-1 overflow-y-auto px-5 pb-6 pt-5">
+      {/* The bottom padding lives on an inner div, not <main>: a sticky action bar stops short of the scroller's own padding. */}
+      <main ref={main} className="flex-1 overflow-y-auto px-5 pt-5">
+        <div className="pb-6">
         <Routes>
           <Route path="/setup" element={<Navigate to="/pantry" replace />} />{/* lands here right after setup */}
           <Route path="/" element={<TodayScreen />} />
@@ -52,6 +54,7 @@ export function App() {
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </div>
       </main>
       <BottomNav />
     </div>

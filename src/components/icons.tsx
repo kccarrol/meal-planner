@@ -24,3 +24,15 @@ export const BookIcon = ({ size = 24, ...p }: IconProps) => (
 export const SlidersIcon = ({ size = 22, ...p }: IconProps) => (
   <svg {...base(size)} {...p}><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
 );
+export const ShuffleIcon = ({ size = 20, ...p }: IconProps) => (
+  <svg {...base(size)} {...p}><path d="M16 4h4v4M4 20 20 4M20 16v4h-4M15 15l5 5M4 4l5 5" /></svg>
+);
+export const ArrowRightIcon = ({ size = 20, ...p }: IconProps) => (
+  <svg {...base(size)} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);
+export const RefreshIcon = ({ size = 20, ...p }: IconProps) => (
+  <svg {...base(size)} {...p}><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" /></svg>
+);
+export const CheckIcon = ({ size = 20, ...p }: IconProps) => (
+  <svg {...base(size)} {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+);
