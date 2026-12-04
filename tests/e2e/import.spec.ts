@@ -51,6 +51,7 @@ Instructions
 });
 
 test('import from a website through the helper', async ({ page }) => {
+  page.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error') console.log(`[browser ${m.type()}] ${m.text()}`); });
   await completeSetup(page);
   await page.route('https://helper.test/**', (route) => route.fulfill({
     contentType: 'application/json',
@@ -74,7 +75,11 @@ test('import from a website through the helper', async ({ page }) => {
   await page.getByRole('radio', { name: 'From a website' }).click();
   await page.getByLabel('Recipe’s web address').fill('tacos.example/black-bean');
   await page.getByRole('button', { name: 'Get recipe' }).click();
-  await expect(page.getByLabel('Name')).toHaveValue('Black Bean Tacos');
+  const name = page.getByLabel('Name');
+  const failed = page.getByText(/Couldn’t import it/);
+  await expect(name.or(failed)).toBeVisible();
+  if (await failed.isVisible()) throw new Error(`Import failed: ${await failed.locator('..').textContent()}`);
+  await expect(name).toHaveValue('Black Bean Tacos');
   await expect(page.getByText('All 2 found')).toBeVisible();
   await page.getByRole('button', { name: 'Save recipe' }).click();
   await expect(page.getByRole('link', { name: 'tacos.example' })).toBeVisible();

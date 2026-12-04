@@ -33,7 +33,10 @@ export function ImportScreen() {
     if (!helper) return;
     setBusy(true); setError(null);
     try { review(await importFromUrl(helper, url)); }
-    catch (e) { setError(e instanceof ImportError ? e.message : 'That page couldn’t be read. Paste the recipe’s text instead.'); }
+    catch (e) {
+      if (!(e instanceof ImportError)) console.error(e);
+      setError(e instanceof ImportError ? e.message : 'That page couldn’t be read. Paste the recipe’s text instead.');
+    }
     finally { setBusy(false); }
   }
 

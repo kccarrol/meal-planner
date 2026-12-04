@@ -288,7 +288,10 @@ export async function importFromUrl(helperUrl: string, pageUrl: string, fetchFn:
   ask.searchParams.set('url', page);
   let res: Response;
   try { res = await fetchFn(ask.toString(), { method: 'GET', signal: AbortSignal.timeout?.(20_000) }); }
-  catch { throw new ImportError('Couldn’t reach the import helper. Check you’re online, or paste the recipe’s text instead.'); }
+  catch (e) {
+    console.warn('import helper unreachable', e);
+    throw new ImportError('Couldn’t reach the import helper. Check you’re online, or paste the recipe’s text instead.');
+  }
   let body: unknown;
   try { body = await res.json(); } catch { throw new ImportError('The import helper sent back something unexpected. Check its address in Settings.'); }
   if (!res.ok || (isObj(body) && typeof body.error === 'string')) {
