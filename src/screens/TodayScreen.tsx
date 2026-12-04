@@ -228,7 +228,7 @@ function WeekCheck({ open, meals, title, today, planId, onClose }: {
               <div key={m.id} className="flex flex-col gap-1.5">
                 <span className="text-[15px]"><span className="text-muted">{slotLabel(m)} · </span><span className="font-semibold">{title(m)}</span></span>
                 <SegmentedControl size="sm" label={`${slotLabel(m)}, ${fmtDate(d)}`} value={changes[m.id] ?? outcomeOf(m) ?? 'made'}
-                  options={[{ value: 'made', label: 'Made' }, { value: 'half', label: 'Half' }, { value: 'skipped', label: 'Didn’t' }, { value: 'ateOut', label: 'Ate out' }]}
+                  options={[{ value: 'made', label: 'Made' }, { value: 'half', label: 'Half' }, { value: 'skipped', label: 'Didn’t', warn: true }, { value: 'ateOut', label: 'Ate out' }]}
                   onChange={(v) => setChanges((c) => ({ ...c, [m.id]: v }))} />
               </div>
             ))}

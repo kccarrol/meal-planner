@@ -95,8 +95,9 @@ export function Switch({ checked, onChange, label, hint }: { checked: boolean; o
   );
 }
 
+/** Pill switch. An option marked `warn` (Low, Out, Didn't) turns orange when selected, so it never reads as "all good" blue. */
 export function SegmentedControl<T extends string>({ value, options, onChange, label, size = 'md' }: {
-  value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string; size?: 'sm' | 'md';
+  value: T; options: { value: T; label: string; warn?: boolean }[]; onChange: (v: T) => void; label: string; size?: 'sm' | 'md';
 }) {
   return (
     <div role="radiogroup" aria-label={label} className="inline-flex rounded-full border border-line bg-surface p-1 shadow-card">
@@ -107,7 +108,7 @@ export function SegmentedControl<T extends string>({ value, options, onChange, l
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`${size === 'sm' ? 'min-h-9 px-2.5 text-[13px]' : 'min-h-10 px-3 text-sm'} rounded-full font-semibold transition-colors ${value === o.value ? 'bg-brand text-on-brand' : 'text-muted'}`}
+          className={`${size === 'sm' ? 'min-h-9 px-2.5 text-[13px]' : 'min-h-10 px-3 text-sm'} rounded-full font-semibold transition-colors ${value === o.value ? (o.warn ? 'bg-orange text-white' : 'bg-brand text-on-brand') : 'text-muted'}`}
         >
           {o.label}
         </button>

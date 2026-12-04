@@ -7,8 +7,8 @@ import type { InventoryLot, Location } from '../../data/schema';
 import { fromBase } from '../../domain/units';
 import { parseNumber } from '../../domain/parse';
 
-const STATUS: { value: NonNullable<InventoryLot['status']>; label: string }[] = [
-  { value: 'have', label: 'Have' }, { value: 'low', label: 'Low' }, { value: 'out', label: 'Out' }
+const STATUS: { value: NonNullable<InventoryLot['status']>; label: string; warn?: boolean }[] = [
+  { value: 'have', label: 'Have' }, { value: 'low', label: 'Low', warn: true }, { value: 'out', label: 'Out', warn: true }
 ];
 
 export function StatusControl({ lot, label }: { lot: InventoryLot; label: string }) {
