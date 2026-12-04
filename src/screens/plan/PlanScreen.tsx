@@ -15,6 +15,8 @@ import { formatCents } from '../../domain/money';
 import { acceptPlan, setKept, setTightWeek, shuffleRest, swapMeal } from '../../planner/edits';
 import type { LunchOverride } from '../../planner/engine';
 import { generatePlan, planForWeek, type PlanRecords } from '../../planner/plans';
+import { packWeek } from '../../data/share';
+import { useShare } from '../../components/useShare';
 import { dayList, sundayPrep } from '../../planner/prep';
 import { changeLunches } from '../../planner/week';
 import { fmtDate, mealOrder, servingsText } from '../mealText';
@@ -33,6 +35,7 @@ export function PlanScreen() {
   const { busy, error, run } = useBusy();
   const [openMeal, setOpenMeal] = useState<string | null>(null);   // meal id
   const [swapFor, setSwapFor] = useState<string | null>(null);     // meal id
+  const sharing = useShare();
 
   if (settings === undefined || current === undefined || !recipes) return null;
   if (settings === null) {
@@ -56,6 +59,7 @@ export function PlanScreen() {
             </Button>
           </EmptyState>
         )}
+        {!busy && <div className="mt-3 text-center"><LinkButton to="/shared" variant="quiet">Got a plan shared from another phone? Open it</LinkButton></div>}
         {error && <div className="mt-3"><Banner tone="orange" title="The plan couldn’t be made">{error}</Banner></div>}
       </>
     );
@@ -66,7 +70,9 @@ export function PlanScreen() {
   const swapping = swapFor ? current.meals.find((m) => m.id === swapFor) : undefined;
   return (
     <>
-      <ScreenHeader eyebrow={`${fmtDate(current.plan.startDate)} – ${fmtDate(addDays(current.plan.startDate, 6))}`} title="Week plan" />
+      <ScreenHeader eyebrow={`${fmtDate(current.plan.startDate)} – ${fmtDate(addDays(current.plan.startDate, 6))}`} title="Week plan"
+        action={<Button disabled={sharing.busy || !!busy} onClick={() => void sharing.share(() => packWeek(db, planId, 'plan'))}>Share</Button>} />
+      {sharing.note && <p role="status" className="mb-3 mt-0 text-[13px] text-muted">{sharing.note}</p>}
       <PlanView
         r={current} recipes={recipes} settings={settings} today={today} busy={!!busy}
         onOpen={setOpenMeal}

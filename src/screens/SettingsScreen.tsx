@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { ScreenHeader } from '../components/ScreenHeader';
-import { BottomSheet, Button, SectionTitle, Switch, TextField } from '../components/ui';
+import { BottomSheet, Button, LinkButton, SectionTitle, Switch, TextField } from '../components/ui';
 import { setRating } from '../data/recipes';
 import { updateHouseRules, updateSettings, withIngredientCap } from '../data/settings';
 import { db } from '../data/db';
@@ -30,6 +30,7 @@ export function SettingsScreen() {
       <NeverPlanSection />
       <FreezerSection />
       <ImportSection />
+      <SharingSection />
       <Section title="Storage">
         <div className="flex flex-col divide-y divide-line-soft rounded-card border border-line bg-surface shadow-card">
           <div className="flex flex-col gap-0.5 px-3.5 py-3">
@@ -179,6 +180,20 @@ function ImportSection() {
         <Button onClick={() => void copy()}>{copied ? '✓ Copied' : 'Copy the helper’s code'}</Button>
         <TextField label="Helper address" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="https://recipe-helper.you.workers.dev"
           value={value} onChange={(e) => save(e.target.value)} />
+      </div>
+    </Section>
+  );
+}
+
+/** Sharing with the other phone (no sync): what can be shared, and where to open what was shared. */
+function SharingSection() {
+  return (
+    <Section id="sharing" title="Sharing">
+      <div className={`${card} gap-3 px-3.5 py-3`}>
+        <p className="m-0 text-[13px] text-muted">
+          Share a recipe, the week’s plan or the shopping list with the Share button on its screen. It goes as a message anyone can read, with a file that adds it to Meal Planner on the other phone.
+        </p>
+        <LinkButton to="/shared" variant="primary">Open a shared file</LinkButton>
       </div>
     </Section>
   );
