@@ -23,29 +23,44 @@ export interface WeekAnswers {
 export const CLOSED_LUNCH: LunchOverride = [{ group: 'all', mode: 'home' }];
 
 /**
- * What the walkthrough can make: a new plan after every plan there is, or a redo of one already made. A redo of a plan
- * not yet under way replaces it from its first day. A redo of a plan under way keeps what's been made: the old plan
- * ends the day before, and the new one starts today (tomorrow if something was already made today).
+ * What the walkthrough makes. There is one plan at a time: with none, a new one from the next shopping day; with one,
+ * it is replaced. A plan not yet under way is replaced from its first day. A plan under way keeps what's been made:
+ * it ends the day before, and the new one starts today (tomorrow if something was already made today).
  */
 export type PlanTarget =
-  | { kind: 'next'; startDate: ISODate }
-  | { kind: 'redo'; planId: Id; startDate: ISODate; oldStart: ISODate; end: ISODate; status: MealPlan['status']; underWay: boolean };
+  | { kind: 'new'; startDate: ISODate }
+  | { kind: 'replace'; planId: Id; startDate: ISODate; oldStart: ISODate; end: ISODate; status: MealPlan['status']; underWay: boolean };
 
-export function planTargets(
+export function planTarget(
   today: ISODate, shoppingDay: Weekday, around: { now?: PlanRecords; upcoming?: PlanRecords; latest?: MealPlan }
-): PlanTarget[] {
-  const existing = [around.now, around.upcoming].filter((r): r is PlanRecords => !!r);
-  const ends = [around.latest, ...existing.map((r) => r.plan)].filter((p): p is MealPlan => !!p);
-  const last = ends.reduce<MealPlan | undefined>((m, p) => (!m || planLastDay(p) > planLastDay(m) ? p : m), undefined);
-  const out: PlanTarget[] = [{ kind: 'next', startDate: nextPlanStart(today, shoppingDay, last) }];
-  for (const r of existing) {
+): PlanTarget {
+  for (const r of [around.now, around.upcoming]) {
+    if (!r) continue;
     const going = underWay(r, today);
     const from = !going ? r.plan.startDate
       : r.meals.some((m) => m.date === today && isSettled(m)) ? addDays(today, 1) : today;
-    if (from > planLastDay(r.plan)) continue;     // nothing left of it to redo
-    out.push({ kind: 'redo', planId: r.plan.id, startDate: from, oldStart: r.plan.startDate, end: planLastDay(r.plan), status: r.plan.status, underWay: going });
+    if (from > planLastDay(r.plan)) continue;     // nothing left of it to replace
+    return { kind: 'replace', planId: r.plan.id, startDate: from, oldStart: r.plan.startDate, end: planLastDay(r.plan), status: r.plan.status, underWay: going };
   }
-  return out;
+  const ends = [around.latest, around.now?.plan].filter((p): p is MealPlan => !!p);
+  const last = ends.reduce<MealPlan | undefined>((m, p) => (!m || planLastDay(p) > planLastDay(m) ? p : m), undefined);
+  return { kind: 'new', startDate: nextPlanStart(today, shoppingDay, last) };
+}
+
+/**
+ * One plan at a time: drops every plan but `keep` that hasn't started yet, and every other draft. Plans that have
+ * started (the one a new plan took over from included) stay: what was made and bought there is history.
+ */
+export async function dropOtherPlans(db: MealPlannerDB, keep: Id, today: ISODate): Promise<void> {
+  await db.transaction('rw', [db.mealPlans, db.plannedMeals, db.shoppingItems], async () => {
+    const gone = (await db.mealPlans.toArray())
+      .filter((p) => p.id !== keep && (p.startDate > today || (p.status === 'draft' && planLastDay(p) >= today)))
+      .map((p) => p.id);
+    if (!gone.length) return;
+    await db.plannedMeals.where('planId').anyOf(gone).delete();
+    await db.shoppingItems.where('planId').anyOf(gone).delete();
+    await db.mealPlans.bulkDelete(gone);
+  });
 }
 
 /**
@@ -64,11 +79,11 @@ export async function endPlanBefore(db: MealPlannerDB, planId: Id, from: ISODate
 }
 
 /**
- * Makes and saves the plan. `endBefore`: the plan under way this one takes over from (it ends the day before this
+ * Makes and saves the plan, the only plan there is from then on. `endBefore`: the plan under way this one takes over from (it ends the day before this
  * plan starts), once the new plan is made.
  */
 export async function planFromAnswers(
-  db: MealPlannerDB, a: WeekAnswers, o: { seed?: number; timeBudgetMs?: number; endBefore?: Id } = {}
+  db: MealPlannerDB, a: WeekAnswers, o: { today: ISODate; seed?: number; timeBudgetMs?: number; endBefore?: Id }
 ): Promise<{ records: PlanRecords; notes: string[] }> {
   const input = await buildPlannerInput(db, {
     startDate: a.startDate, seed: o.seed, tightWeek: a.tightWeek, week: a.week, timeBudgetMs: o.timeBudgetMs,
@@ -81,6 +96,7 @@ export async function planFromAnswers(
   const records = toRecords(input, result, newId(), a.tightWeek ? { tightWeek: true } : {});
   if (o.endBefore) await endPlanBefore(db, o.endBefore, a.startDate);
   await savePlan(db, records);
+  await dropOtherPlans(db, records.plan.id, o.today);
   return { records, notes: placement.notes };
 }
 

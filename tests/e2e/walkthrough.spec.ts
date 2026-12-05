@@ -67,11 +67,12 @@ test('plan a week with the walkthrough: answers, a picked dish, the plan, then t
   await expect(page.getByTestId('shop-summary')).toBeVisible();
 });
 
-test('New plan on a draft opens the walkthrough with its answers; on an approved plan it offers a new plan or a redo', async ({ page }) => {
+test('New plan replaces the plan there is, starting from its answers: one plan at a time', async ({ page }) => {
   test.setTimeout(90_000);
   await completeSetup(page);
   await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await page.getByRole('link', { name: /^Plan the week from/ }).click();
+  await expect(page.getByTestId('replacing')).toHaveCount(0);       // nothing to replace yet
   await page.getByRole('button', { name: 'More guests' }).click();
   await page.getByRole('button', { name: 'More guests' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
@@ -81,22 +82,27 @@ test('New plan on a draft opens the walkthrough with its answers; on an approved
   await expect(page.getByRole('heading', { level: 1, name: 'Week plan' })).toBeVisible();
   await page.getByRole('link', { name: '+ New plan' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'This week' })).toBeVisible();
-  const which = page.getByRole('radiogroup', { name: 'Which plan' });
-  await expect(which.getByRole('radio', { name: /^Redo / })).toHaveAttribute('aria-checked', 'true');
-  await expect(which.getByRole('radio', { name: /^Redo / })).toContainText('Replaces this draft');
+  await expect(page.getByRole('radiogroup', { name: 'Which plan' })).toHaveCount(0);
+  await expect(page.getByTestId('replacing')).toContainText(/Replaces your plan for/);
   await expect(page.getByTestId('guests')).toHaveText('2');
 
-  // approve it; New plan is still there, and now starts a new plan after it by default
+  // approve it; New plan still replaces it, from its answers
   await page.getByRole('link', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'Looks good · make my list' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Shopping' })).toBeVisible();
   await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await page.getByRole('link', { name: '+ New plan' }).click();
-  await expect(which.getByRole('radio', { name: 'A new plan' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('guests')).toHaveText('0');
-  await which.getByRole('radio', { name: /^Redo / }).click();
-  await expect(which.getByRole('radio', { name: /^Redo / })).toContainText(/Replaces it and its shopping list|Keeps what’s been made/);
-  await expect(page.getByTestId('guests')).toHaveText('2');          // a redo starts from that plan's answers
+  await expect(page.getByTestId('replacing')).toContainText(/shopping list is made again|What’s been made and bought stays/);
+  await expect(page.getByTestId('guests')).toHaveText('2');
+  await page.getByRole('button', { name: 'Fewer guests' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Skip · make my plan' }).click();
+  await expect(page.getByTestId('plan-cash')).toBeVisible({ timeout: 30_000 });
+  const plans = await page.evaluate(() => new Promise<number>((resolve) => {
+    const req = indexedDB.open('meal-planner');
+    req.onsuccess = () => { const c = req.result.transaction('mealPlans').objectStore('mealPlans').count(); c.onsuccess = () => resolve(c.result); };
+  }));
+  expect(plans).toBe(1);
 });
 
 test('a two-week plan: 14 dinners on the list, a top-up note, the list for the fortnight, then 14 days on the Plan tab', async ({ page }) => {

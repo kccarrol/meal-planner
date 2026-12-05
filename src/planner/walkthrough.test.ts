@@ -9,7 +9,7 @@ import { placePicks } from './picks';
 import { nextPlanStart, planForWeek, plansAround } from './plans';
 import { perPlan } from './context';
 import type { MealPlan } from '../data/schema';
-import { answersFromPlan, planFromAnswers, planTargets, tidyWeek, type WeekAnswers } from './walkthrough';
+import { answersFromPlan, planFromAnswers, planTarget, tidyWeek, type WeekAnswers } from './walkthrough';
 import { setOutcome } from './week';
 import { isUsualWeek, planDays, planLastDay, weekPeople } from './weekPrefs';
 import { weekToCheck } from './week';
@@ -188,7 +188,7 @@ describe('planning from the walkthrough', () => {
     const { records, notes } = await planFromAnswers(d, answers({
       week: { guests: 1, noDinner: ['2026-12-11'] }, picks: [{ recipeId: pick.id, mealType: 'dinner', date: '2026-12-08' }],
       daycareClosed: ['2026-12-07']
-    }), { seed: 1, timeBudgetMs: 150 });
+    }), { today: week, seed: 1, timeBudgetMs: 150 });
     expect(notes).toEqual([]);
     expect(records.meals.find((m) => m.slotKey === '3:dinner')).toMatchObject({ recipeId: pick.id, locked: true });
     expect(records.meals.some((m) => m.slotKey === '6:dinner')).toBe(false);
@@ -200,7 +200,7 @@ describe('planning from the walkthrough', () => {
 
   it('shuffling and swapping later still honor the week’s answers', async () => {
     const d = await ready();
-    const { records } = await planFromAnswers(d, answers({ week: { mealsOff: ['breakfast'], guests: 1 } }), { seed: 1, timeBudgetMs: 150 });
+    const { records } = await planFromAnswers(d, answers({ week: { mealsOff: ['breakfast'], guests: 1 } }), { today: week, seed: 1, timeBudgetMs: 150 });
     const after = await shuffleRest(d, records.plan.id, week, 9);
     expect(after.plan.week).toEqual({ mealsOff: ['breakfast'], guests: 1 });
     expect(after.meals.some((m) => m.slot === 'breakfast')).toBe(false);
@@ -216,13 +216,13 @@ describe('planning from the walkthrough', () => {
       picks: [{ recipeId: pick.id, mealType: 'dinner' }], daycareClosed: ['2026-12-08']
     });
     expect(a.week).toEqual({ guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'], days: 6 });
-    await planFromAnswers(d, a, { seed: 1, timeBudgetMs: 150 });
+    await planFromAnswers(d, a, { today: week, seed: 1, timeBudgetMs: 150 });
     expect(answersFromPlan((await planForWeek(d, week))!)).toEqual(a);
   });
 
   it('a short plan is saved with its length; its end-of-week check comes the day after it ends', async () => {
     const d = await ready();
-    const { records } = await planFromAnswers(d, answers({ week: { days: 4 } }), { seed: 1, timeBudgetMs: 150 });
+    const { records } = await planFromAnswers(d, answers({ week: { days: 4 } }), { today: week, seed: 1, timeBudgetMs: 150 });
     expect(records.plan.week).toEqual({ days: 4 });
     expect(records.meals.every((m) => m.date <= '2026-12-08')).toBe(true);
     await acceptPlan(d, records.plan.id);
@@ -234,7 +234,7 @@ describe('planning from the walkthrough', () => {
 
   it('a 10-day plan is found as today’s plan in its second week, and checked the day after it ends', async () => {
     const d = await ready();
-    const { records } = await planFromAnswers(d, answers({ week: { days: 10 } }), { seed: 1, timeBudgetMs: 300 });
+    const { records } = await planFromAnswers(d, answers({ week: { days: 10 } }), { today: week, seed: 1, timeBudgetMs: 300 });
     await acceptPlan(d, records.plan.id);
     expect(records.meals.some((m) => m.date === '2026-12-14')).toBe(true);
     expect((await plansAround(d, '2026-12-13')).now?.plan.id).toBe(records.plan.id);
@@ -244,27 +244,38 @@ describe('planning from the walkthrough', () => {
     expect((await weekToCheck(d, '2026-12-15'))?.plan.id).toBe(records.plan.id);
   });
 
-  it('New plan offers a plan after the last one, and a redo of each plan there is', async () => {
+  it('New plan makes a plan when there is none, and replaces the plan there is', async () => {
     const d = await ready();
-    expect(planTargets(week, 'sat', await plansAround(d, week))).toEqual([{ kind: 'next', startDate: week }]);
-    const { records } = await planFromAnswers(d, answers(), { seed: 1, timeBudgetMs: 150 });
-    const t = planTargets(week, 'sat', await plansAround(d, week));
-    expect(t).toEqual([
-      { kind: 'next', startDate: '2026-12-12' },
-      { kind: 'redo', planId: records.plan.id, startDate: week, oldStart: week, end: '2026-12-11', status: 'draft', underWay: false }
-    ]);
+    expect(planTarget(week, 'sat', await plansAround(d, week))).toEqual({ kind: 'new', startDate: week });
+    const { records } = await planFromAnswers(d, answers(), { today: week, seed: 1, timeBudgetMs: 150 });
+    expect(planTarget(week, 'sat', await plansAround(d, week))).toEqual(
+      { kind: 'replace', planId: records.plan.id, startDate: week, oldStart: week, end: '2026-12-11', status: 'draft', underWay: false });
+    // the day before it starts, it's still the plan to replace
+    expect(planTarget('2026-12-04', 'sat', await plansAround(d, '2026-12-04'))).toMatchObject({ kind: 'replace', planId: records.plan.id });
+    // once it's over, a new plan after it
+    expect(planTarget('2026-12-12', 'sat', await plansAround(d, '2026-12-12'))).toEqual({ kind: 'new', startDate: '2026-12-12' });
   });
 
-  it('a redo of a plan under way keeps what was made and starts again today; the old plan ends yesterday', async () => {
+  it('one plan at a time: making a plan drops any other plan not yet started', async () => {
     const d = await ready();
-    const { records } = await planFromAnswers(d, answers({ week: { guests: 1 } }), { seed: 1, timeBudgetMs: 150 });
+    const first = await planFromAnswers(d, answers(), { today: week, seed: 1, timeBudgetMs: 150 });
+    await acceptPlan(d, first.records.plan.id);
+    const later = await planFromAnswers(d, answers({ startDate: '2026-12-12' }), { today: '2026-12-03', seed: 1, timeBudgetMs: 150 });
+    expect((await d.mealPlans.toArray()).map((p) => p.id)).toEqual([later.records.plan.id]);
+    expect(await d.plannedMeals.where('planId').equals(first.records.plan.id).count()).toBe(0);
+    expect(await d.shoppingItems.where('planId').equals(first.records.plan.id).count()).toBe(0);
+  });
+
+  it('replacing a plan under way keeps what was made and starts again today; the old plan ends yesterday', async () => {
+    const d = await ready();
+    const { records } = await planFromAnswers(d, answers({ week: { guests: 1 } }), { today: week, seed: 1, timeBudgetMs: 150 });
     await acceptPlan(d, records.plan.id);
     const made = records.meals.find((m) => m.slotKey === '0:dinner')!;
     await setOutcome(d, made.id, 'made', '2026-12-05');
     const today = '2026-12-08';
-    const redo = planTargets(today, 'sat', await plansAround(d, today)).find((x) => x.kind === 'redo')!;
-    expect(redo).toMatchObject({ startDate: today, underWay: true, end: '2026-12-11' });
-    const fresh = await planFromAnswers(d, answers({ startDate: today, week: { days: 4 } }), { seed: 2, timeBudgetMs: 150, endBefore: records.plan.id });
+    const redo = planTarget(today, 'sat', await plansAround(d, today));
+    expect(redo).toMatchObject({ kind: 'replace', startDate: today, underWay: true, end: '2026-12-11' });
+    const fresh = await planFromAnswers(d, answers({ startDate: today, week: { days: 4 } }), { today, seed: 2, timeBudgetMs: 150, endBefore: records.plan.id });
     const old = (await planForWeek(d, week))!;
     expect(old.plan.week).toEqual({ guests: 1, days: 3 });
     expect(old.meals.every((m) => m.date < today)).toBe(true);
@@ -276,18 +287,18 @@ describe('planning from the walkthrough', () => {
     expect((await weekToCheck(d, today))?.plan.id).toBe(records.plan.id);   // the cut plan's past days come up for checking
   });
 
-  it('a redo on the day something was already made starts tomorrow', async () => {
+  it('replacing a plan on the day something was already made starts tomorrow', async () => {
     const d = await ready();
-    const { records } = await planFromAnswers(d, answers(), { seed: 1, timeBudgetMs: 150 });
+    const { records } = await planFromAnswers(d, answers(), { today: week, seed: 1, timeBudgetMs: 150 });
     await acceptPlan(d, records.plan.id);
     const breakfast = records.meals.find((m) => m.slotKey === '3:breakfast')!;
     await setOutcome(d, breakfast.id, 'made', '2026-12-08');
-    const redo = planTargets('2026-12-08', 'sat', await plansAround(d, '2026-12-08')).find((x) => x.kind === 'redo')!;
+    const redo = planTarget('2026-12-08', 'sat', await plansAround(d, '2026-12-08'));
     expect(redo.startDate).toBe('2026-12-09');
   });
 
   it('refuses a week with nobody eating', async () => {
     const d = await ready();
-    await expect(planFromAnswers(d, answers({ week: { away: ['adult1', 'adult2', 'toddler'] } }))).rejects.toThrow('Nobody is eating');
+    await expect(planFromAnswers(d, answers({ week: { away: ['adult1', 'adult2', 'toddler'] } }), { today: week })).rejects.toThrow('Nobody is eating');
   });
 });

@@ -16,6 +16,7 @@ import { formatCents } from '../../domain/money';
 import { acceptPlan, setKept, setTightWeek, shuffleRest, swapMeal } from '../../planner/edits';
 import type { LunchOverride } from '../../planner/engine';
 import { generatePlan, nextPlanStart, plansAround, type PlanRecords } from '../../planner/plans';
+import { dropOtherPlans } from '../../planner/walkthrough';
 import { dayList, sundayPreps } from '../../planner/prep';
 import { changeLunches } from '../../planner/week';
 import { planLastDay } from '../../planner/weekPrefs';
@@ -53,7 +54,7 @@ export function PlanScreen() {
             <p className="m-0 mb-3">A few quick questions about this week (who’s home, nights out, dishes you want), then the planner picks the rest from your recipes, using what you have first and spending as little as it can.</p>
             <div className="flex flex-col gap-2">
               <LinkButton to="/plan/new" variant="primary" block>Plan the week from {fmtDate(newStart)}</LinkButton>
-              <Button block onClick={() => void run('Making your plan', () => generatePlan(db, { startDate: newStart }))}>
+              <Button block onClick={() => void run('Making your plan', async () => dropOtherPlans(db, (await generatePlan(db, { startDate: newStart })).records.plan.id, today))}>
                 Skip the questions · plan my usual week
               </Button>
             </div>
