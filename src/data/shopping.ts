@@ -158,3 +158,16 @@ export async function doneShopping(db: MealPlannerDB, planId: Id, today: ISODate
     return open.filter((i) => !i.isExtra);
   });
 }
+
+/** The list as plain text, to paste into a message or notes app: store, aisle headings, then "- name: amount". */
+export function listText(lists: StoreList[], heading?: string): string {
+  const out: string[] = heading ? [heading] : [];
+  for (const l of lists) {
+    if (lists.length > 1) out.push('', l.store.name.toUpperCase());
+    for (const a of l.aisles) {
+      out.push('', a.label);
+      for (const r of a.rows) out.push(`- ${r.name}${r.amount ? `: ${r.amount}` : ''}`);
+    }
+  }
+  return out.join('\n').trim();
+}

@@ -1,12 +1,18 @@
 // Variety, favorites and house rules (PLAN §4.9, DESIGN §4a): the part of a plan's score that is about which dishes
 // appear how often, not about cost or nutrition.
 import type { SlotDef, Violation } from './types';
-import { type Assignment, type Ctx, DAYS, EASY_NIGHT_MAX_MIN, recipeOf } from './context';
+import { type Assignment, type Ctx, EASY_NIGHT_MAX_MIN, perPlan, recipeOf } from './context';
 
 /** Cents added for repetition (less for favorites), and the house rules a plan breaks. */
 export function varietyAndRules(ctx: Ctx, a: Assignment, complete: boolean): { cents: number; violations: Violation[] } {
   const violations: Violation[] = [];
-  const { v } = ctx;
+  // weekly limits, scaled to the plan's length
+  const v = {
+    ...ctx.v,
+    dinnerMaxPerWeek: perPlan(ctx, ctx.v.dinnerMaxPerWeek), breakfastMaxPerWeek: perPlan(ctx, ctx.v.breakfastMaxPerWeek),
+    daycareLunchMaxPerWeek: perPlan(ctx, ctx.v.daycareLunchMaxPerWeek), snackMaxPerWeek: perPlan(ctx, ctx.v.snackMaxPerWeek),
+    recipeAppearancesFree: perPlan(ctx, ctx.v.recipeAppearancesFree), favoriteMaxUsesPerWeek: perPlan(ctx, ctx.v.favoriteMaxUsesPerWeek)
+  };
   let variety = 0;
   const count = (pred: (x: SlotDef) => boolean) => {
     const m = new Map<string, number>();
@@ -36,7 +42,7 @@ export function varietyAndRules(ctx: Ctx, a: Assignment, complete: boolean): { c
     variety += (v.recipeAppearancePenaltyCents * extra * (extra + 1)) / 2;
   }
   // the same dish twice in one day (leftovers included), e.g. fried rice for lunch and dinner
-  for (let d = 0; d < DAYS; d++) {
+  for (let d = 0; d < ctx.days; d++) {
     const seen = new Map<string, number>();
     for (const slot of ctx.slots) {
       if (slot.day !== d) continue;
@@ -77,9 +83,10 @@ export function varietyAndRules(ctx: Ctx, a: Assignment, complete: boolean): { c
   for (const c of ctx.rules.ingredientWeeklyCaps) {
     const n = capUses.get(c.ingredientId) ?? 0;
     const name = ctx.ingredients.get(c.ingredientId)?.name ?? c.ingredientId;
-    if (n > c.maxMealsPerWeek) violations.push({ rule: 'houseRule', message: `${name} would be in ${n} meals (house rule: at most ${c.maxMealsPerWeek})` });
+    const max = perPlan(ctx, c.maxMealsPerWeek);
+    if (n > max) violations.push({ rule: 'houseRule', message: `${name} would be in ${n} meals (house rule: at most ${max})` });
   }
-  const maxDishes = ctx.rules.proteinMaxDishesPerWeek;
+  const maxDishes = perPlan(ctx, ctx.rules.proteinMaxDishesPerWeek);
   if (maxDishes > 0) {
     for (const [pr, set] of proteinDishes) {
       if (set.size > maxDishes) violations.push({ rule: 'houseRule', message: `${set.size} different ${pr.slice('protein:'.length)} dishes (house rule: at most ${maxDishes})` });

@@ -75,5 +75,5 @@ export async function setTightWeek(db: MealPlannerDB, planId: Id, tight: boolean
 /** Planner options for re-planning a draft: same week, seed, lunch changes and tight-week setting, kept meals locked. */
 function draftOptions(r: PlanRecords, over: Partial<PlanOptions> = {}): PlanOptions {
   const locked: PlannedMeal[] = r.meals.filter((m) => m.locked);
-  return { startDate: r.plan.startDate, seed: r.plan.seed, lunchOverrides: r.plan.overrides, tightWeek: r.plan.tightWeek, locked, ...over };
+  return { startDate: r.plan.startDate, seed: r.plan.seed, lunchOverrides: r.plan.overrides, tightWeek: r.plan.tightWeek, week: r.plan.week, locked, ...over };
 }

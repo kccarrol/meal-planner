@@ -87,7 +87,8 @@ Radii: cards 20 (`rounded-card`), summary card 24 (`rounded-hero`), inputs 16, b
 ```
 Bottom nav:  Today │ Plan │ Shop │ Pantry │ Recipes        Settings: header icon on Today
 Today ──► Recipe detail ──► Mark cooked
-Plan  ──► Day ──► Meal: Swap │ Keep this │ Recipe ; Shuffle the rest ; Looks good ──► Shop
+Plan  ──► Plan a week: This week → Dishes you want → Your plan → Shopping list ──► Shop
+      ──► Day ──► Meal: Swap │ Keep this │ Recipe ; Shuffle the rest ; Looks good ──► Shop
 Shop  ──► Store tabs ──► Check off ──► Done shopping ──► (Replan affected meals)
 Pantry──► Add item sheet │ Pantry check mode │ Item detail
 Recipes─► List/filter ──► Recipe detail ──► Edit │ Import (URL / paste) ──► Import review

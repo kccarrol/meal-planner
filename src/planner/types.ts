@@ -1,6 +1,6 @@
 // The planner's inputs and outputs (PLAN §4).
 import type {
-  Cents, Group, ISODate, Ingredient, InventoryLot, LunchMode, MealType, Price, Rating, Recipe, RecipeIngredient, Settings, Store
+  Cents, Group, ISODate, Ingredient, InventoryLot, LunchMode, MealType, Price, Rating, Recipe, RecipeIngredient, Settings, Store, WeekPrefs
 } from '../data/schema';
 import type { Person } from '../domain/portions';
 
@@ -8,7 +8,7 @@ import type { Person } from '../domain/portions';
 export type LunchOverride = { group: Group; mode: LunchMode | 'none' }[];
 
 export interface PlannerInput {
-  startDate: ISODate;                 // shopping day; the plan runs 7 days from here
+  startDate: ISODate;                 // shopping day; the plan runs 7 days from here (fewer when week.days says so)
   seed: number;
   settings: Settings;
   ingredients: Ingredient[];
@@ -20,6 +20,8 @@ export interface PlannerInput {
   ratings: Rating[];
   locked?: Record<string, Option>;    // slot key → kept meal ("Keep this")
   lunchOverrides?: Record<ISODate, LunchOverride>;
+  /** This week's answers (PLAN-25): who's away, guests, meals off, nights out. */
+  week?: WeekPrefs;
   lastWeekDinners?: string[];         // recipe ids
   /** Replan from this date (PLAN-15): earlier days are already eaten and aren't planned again. */
   fromDate?: ISODate;

@@ -7,6 +7,7 @@ import { SetupScreen } from './screens/SetupScreen';
 import { BottomNav } from './components/BottomNav';
 import { TodayScreen } from './screens/TodayScreen';
 import { PlanScreen } from './screens/plan/PlanScreen';
+import { PlanWizard } from './screens/plan/PlanWizard';
 import { ShopScreen } from './screens/ShopScreen';
 import { PantryScreen } from './screens/PantryScreen';
 import { RecipesScreen } from './screens/RecipesScreen';
@@ -44,6 +45,7 @@ export function App() {
           <Route path="/setup" element={<Navigate to="/pantry" replace />} />{/* lands here right after setup */}
           <Route path="/" element={<TodayScreen />} />
           <Route path="/plan" element={<PlanScreen />} />
+          <Route path="/plan/new" element={<PlanWizard />} />
           <Route path="/shop" element={<ShopScreen />} />
           <Route path="/pantry" element={<PantryScreen />} />
           <Route path="/recipes" element={<RecipesScreen />} />

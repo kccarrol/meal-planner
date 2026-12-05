@@ -2,8 +2,8 @@
 // PLAN-15, PLAN-22, PLAN-23, INV-5.
 import type { MealPlannerDB } from '../data/db';
 import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem } from '../data/schema';
-import { addDays } from '../domain/dates';
-import { isYoung, plannedPeople, STAPLE, TODDLER_MILK_ML } from '../domain/portions';
+import { isYoung, STAPLE, TODDLER_MILK_ML } from '../domain/portions';
+import { planLastDay, weekPeople } from './weekPrefs';
 import type { LunchOverride, Option, PlannerInput, PlanResult } from './engine';
 import { planFixed } from './engine';
 import { assignmentOf, buildPlannerInput, loadPlan, runPlanner, toRecords, type PlanRecords } from './plans';
@@ -51,7 +51,8 @@ async function mealNeeds(db: MealPlannerDB, meal: PlannedMeal, all: PlannedMeal[
   // the toddler's daily milk goes with breakfast
   if (meal.slot === 'breakfast') {
     const settings = (await db.settings.get('settings'))?.value;
-    const toddlers = settings ? plannedPeople(settings).filter(isYoung).length : 0;
+    const week = (await db.mealPlans.get(meal.planId))?.week;
+    const toddlers = settings ? weekPeople(settings, week).filter(isYoung).length : 0;
     const milk = toddlers ? await db.ingredients.where('name').equals(STAPLE.milk).first() : undefined;
     if (milk) need.set(milk.id, (need.get(milk.id) ?? 0) + TODDLER_MILK_ML * toddlers);
   }
@@ -129,7 +130,7 @@ export async function autoComplete(db: MealPlannerDB, today: ISODate): Promise<n
 /** A finished week with meals assumed made, waiting for "How did last week go?". */
 export async function weekToCheck(db: MealPlannerDB, today: ISODate): Promise<{ plan: MealPlan; meals: PlannedMeal[] } | undefined> {
   const plans = (await db.mealPlans.where('status').equals('active').toArray())
-    .filter((p) => addDays(p.startDate, 6) < today).sort((a, b) => a.startDate.localeCompare(b.startDate));
+    .filter((p) => planLastDay(p) < today).sort((a, b) => a.startDate.localeCompare(b.startDate));
   for (const p of plans) {
     const meals = (await db.plannedMeals.where('planId').equals(p.id).toArray()).filter((m) => m.outcome === 'unknown' || m.outcome === 'planned');
     return { plan: p, meals: meals.sort((a, b) => a.date.localeCompare(b.date) || a.slotKey.localeCompare(b.slotKey)) };
@@ -183,7 +184,7 @@ export async function remainingInput(
     if (m.locked) kept.add(m.slotKey);
   }
   const input = await buildPlannerInput(db, {
-    startDate: r.plan.startDate, seed: seed ?? r.plan.seed + 1, lunchOverrides: r.plan.overrides, tightWeek: r.plan.tightWeek, timeBudgetMs
+    startDate: r.plan.startDate, seed: seed ?? r.plan.seed + 1, lunchOverrides: r.plan.overrides, tightWeek: r.plan.tightWeek, week: r.plan.week, timeBudgetMs
   });
   input.fromDate = from;
   input.skipSlots = done.filter((m) => m.date >= from).map((m) => m.slotKey);

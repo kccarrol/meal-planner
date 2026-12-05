@@ -17,7 +17,7 @@ test('plan, shop, cook, replan and check the week', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'It’s shopping day' })).toBeVisible();
   await shot(page, 'today-shopday');
   await page.getByRole('link', { name: 'Check the plan' }).click();
-  await page.getByRole('button', { name: /^Plan the week from/ }).click();
+  await page.getByRole('button', { name: 'Skip the questions · plan my usual week' }).click();
   await expect(page.getByTestId('plan-cash')).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Looks good · make my list' }).click();
   await expect(page).toHaveURL(/\/shop$/);

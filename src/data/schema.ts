@@ -182,6 +182,23 @@ export interface Settings {
 }
 
 // ---------- Plans ----------
+/**
+ * This week's answers from the "Plan a week" walkthrough (PLAN-25). Kept with the plan, so swapping, shuffling and
+ * re-planning later in the week keep honoring them. Missing = the household's usual week.
+ */
+export interface WeekPrefs {
+  /** Household members away this week: no planned meals for them. */
+  away?: Id[];
+  /** Extra adults eating every planned meal (visiting family). */
+  guests?: number;
+  /** Meals not planned at all this week (e.g. breakfast is on your own). */
+  mealsOff?: MealType[];
+  /** Eating out or not cooking: no dinner planned on these dates. */
+  noDinner?: ISODate[];
+  /** How many days the plan covers, from shopping day (2–14). Missing = a week. */
+  days?: number;
+}
+
 export interface MealPlan {
   id: Id;
   startDate: ISODate; shoppingDate: ISODate;
@@ -192,6 +209,8 @@ export interface MealPlan {
   totals?: PlanTotals;
   /** "Tight week" (PLAN-24): lowest cash at the till, ignoring long-term savings from bigger packs. */
   tightWeek?: boolean;
+  /** This week's answers from the walkthrough (who's eating, meals off, nights out). */
+  week?: WeekPrefs;
   warnings?: string[];
   /** Rules the plan breaks, in plain words (PLAN-16). Empty when every hard rule holds. */
   blockingRules?: string[];

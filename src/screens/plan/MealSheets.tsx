@@ -2,19 +2,21 @@
 import { useEffect, useState } from 'react';
 import { Banner, BottomSheet, Button, ChoiceCard, LinkButton, Tag } from '../../components/ui';
 import { db } from '../../data/db';
-import type { ISODate, PlannedMeal, Recipe, Settings } from '../../data/schema';
+import type { ISODate, PlannedMeal, Recipe, Settings, WeekPrefs } from '../../data/schema';
 import { dayName } from '../../domain/dates';
 import { formatCents } from '../../domain/money';
 import { swapChoices } from '../../planner/edits';
 import type { SwapOption } from '../../planner/engine';
 import { isSettled } from '../../planner/week';
+import { guestNames } from '../../planner/weekPrefs';
 import { sentence, servingsText, slotLabel } from '../mealText';
 
 /** Who's who, for "Who eats what": the household's own names where they gave them. */
-export function personNames(s: Settings): Map<string, string> {
+export function personNames(s: Settings, week?: WeekPrefs): Map<string, string> {
   return new Map([
     ...s.adults.map((a, i): [string, string] => [a.id, a.name || `Adult ${i + 1}`]),
-    ...s.kids.map((k): [string, string] => [k.id, k.name || `the ${k.ageYears}-year-old`])
+    ...s.kids.map((k): [string, string] => [k.id, k.name || `the ${k.ageYears}-year-old`]),
+    ...guestNames(week)
   ]);
 }
 

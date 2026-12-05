@@ -10,7 +10,7 @@ test('plan a week, keep and swap meals, shuffle the rest, and approve it', async
   await completeSetup(page);
   await page.getByRole('link', { name: 'Plan' }).click();
   await expect(page.getByText('No plan yet')).toBeVisible();
-  await page.getByRole('button', { name: /^Plan the week from/ }).click();
+  await page.getByRole('button', { name: 'Skip the questions · plan my usual week' }).click();
   await expect(page.getByTestId('plan-cash')).toContainText(/\$\d+\.\d\d groceries/, { timeout: 30_000 });
   await expect(page.getByText(/Health: (Great|Good|Fair|Needs work)/)).toBeVisible();
 
@@ -67,7 +67,7 @@ test('a tight week re-plans and is remembered', async ({ page }) => {
   test.setTimeout(90_000);
   await completeSetup(page);
   await page.goto('/plan');
-  await page.getByRole('button', { name: /^Plan the week from/ }).click();
+  await page.getByRole('button', { name: 'Skip the questions · plan my usual week' }).click();
   await expect(page.getByTestId('plan-cash')).toBeVisible({ timeout: 30_000 });
   const tight = page.getByRole('switch', { name: 'Tight week' });
   await expect(tight).toHaveAttribute('aria-checked', 'false');
