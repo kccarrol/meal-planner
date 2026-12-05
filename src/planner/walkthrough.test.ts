@@ -212,7 +212,7 @@ describe('planning from the walkthrough', () => {
     const pick = anyDinner(1);
     const a = answers({
       week: tidyWeek({ away: [], guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'], days: 6 }), tightWeek: true,
-      picks: [{ recipeId: pick.id, mealType: 'dinner', date: '2026-12-09' }], daycareClosed: ['2026-12-08']
+      picks: [{ recipeId: pick.id, mealType: 'dinner' }], daycareClosed: ['2026-12-08']
     });
     expect(a.week).toEqual({ guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'], days: 6 });
     await planFromAnswers(d, a, { seed: 1, timeBudgetMs: 150 });

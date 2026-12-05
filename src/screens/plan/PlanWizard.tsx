@@ -67,7 +67,7 @@ function Wizard({ settings, today, initial }: { settings: Settings; today: ISODa
     ...a, week: tidyWeek({ ...a.week, noDinner: a.week.noDinner?.filter((d) => inPlan.has(d)) }),
     daycareClosed: showDaycare ? a.daycareClosed.filter((d) => daycareDays.includes(d)) : [],
     // a pick for a day the plan no longer covers goes on any day that suits it
-    picks: a.picks.filter((p) => !off.has(p.mealType)).map(({ date, ...p }) => (date && inPlan.has(date) ? { ...p, date } : p))
+    picks: a.picks.filter((p) => !off.has(p.mealType)).map(({ date: _date, ...p }) => p)
   };
   const key = JSON.stringify(final);
 
@@ -97,7 +97,7 @@ function Wizard({ settings, today, initial }: { settings: Settings; today: ISODa
 
       <div className="flex-1">
         {step === 0 && <WeekStep a={a} setA={setA} settings={settings} days={days} daycareDays={showDaycare ? daycareDays : []} />}
-        {step === 1 && <PicksStep a={a} setA={setA} days={days} />}
+        {step === 1 && <PicksStep a={a} setA={setA} />}
         {step === 2 && <ReviewStep settings={settings} today={today} start={a.startDate} notes={notes} busy={busy} run={run} made={madeKey === key} />}
         {step === 3 && <ListStep start={a.startDate} end={days[days.length - 1]!} />}
       </div>
@@ -237,7 +237,7 @@ function WeekStep({ a, setA, settings, days, daycareDays }: {
 
 // ---------------------------------------------------------------- step 2: dishes you want
 
-function PicksStep({ a, setA, days }: { a: WeekAnswers; setA: (f: (x: WeekAnswers) => WeekAnswers) => void; days: ISODate[] }) {
+function PicksStep({ a, setA }: { a: WeekAnswers; setA: (f: (x: WeekAnswers) => WeekAnswers) => void }) {
   const cards = useRecipeCards();
   const off = new Set(a.week.mealsOff ?? []);
   const types = (['dinner', 'lunch', 'breakfast'] as const).filter((t) => !off.has(t));
@@ -258,14 +258,12 @@ function PicksStep({ a, setA, days }: { a: WeekAnswers; setA: (f: (x: WeekAnswer
     return <p className="mt-0 text-[15px] text-muted">There’s nothing to pick: only snacks are planned this week. Tap “Make my plan”.</p>;
   }
   const add = (r: Recipe) => setA((x) => ({ ...x, picks: [...x.picks, { recipeId: r.id, mealType: type }] }));
-  const update = (i: number, p: Partial<Pick>) => setA((x) => ({ ...x, picks: x.picks.map((y, j) => (j === i ? { ...y, ...p } : y)) }));
   const remove = (i: number) => setA((x) => ({ ...x, picks: x.picks.filter((_, j) => j !== i) }));
-  const noDinner = new Set(a.week.noDinner ?? []);
   const shown = a.picks.map((p, i) => ({ p, i })).filter(({ p }) => !off.has(p.mealType));
 
   return (
     <>
-      <p className="mt-0 text-[15px] text-muted">Craving something, or need to use something up? Pick it here and the planner fits the rest of the week around it. Or skip this and let it choose everything.</p>
+      <p className="mt-0 text-[15px] text-muted">Craving something, or need to use something up? Add it to the week and the planner fills in the rest around it. Or skip this and let it choose everything.</p>
 
       {shown.length > 0 && (
         <>
@@ -275,7 +273,7 @@ function PicksStep({ a, setA, days }: { a: WeekAnswers; setA: (f: (x: WeekAnswer
               {shown.map(({ p, i }) => {
                 const r = byId.get(p.recipeId)?.recipe;
                 return (
-                  <li key={`${p.recipeId}-${i}`} className="flex flex-col gap-2 border-t border-line-soft px-4 py-3 first:border-t-0">
+                  <li key={`${p.recipeId}-${i}`} className="border-t border-line-soft px-4 py-3 first:border-t-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex min-w-0 flex-col">
                         <span className="truncate text-[15px] font-semibold">{r?.title ?? 'A recipe'}</span>
@@ -283,15 +281,6 @@ function PicksStep({ a, setA, days }: { a: WeekAnswers; setA: (f: (x: WeekAnswer
                       </span>
                       <Button variant="quiet" className="!px-2" aria-label={`Remove ${r?.title ?? 'pick'}`} onClick={() => remove(i)}>Remove</Button>
                     </div>
-                    <label className="flex items-center justify-between gap-3 text-[13px] font-semibold text-muted">
-                      Day
-                      <select value={p.date ?? ''} aria-label={`Day for ${r?.title ?? 'pick'}`}
-                        onChange={(e) => update(i, e.target.value ? { date: e.target.value } : { date: undefined })}
-                        className="min-h-11 rounded-2xl border border-control bg-surface px-3 text-[16px] font-normal text-ink">
-                        <option value="">Any day that suits it</option>
-                        {days.filter((d) => !(p.mealType === 'dinner' && noDinner.has(d))).map((d) => <option key={d} value={d}>{fmtDate(d)}</option>)}
-                      </select>
-                    </label>
                   </li>
                 );
               })}
@@ -339,7 +328,7 @@ function ReviewStep({ settings, today, start, notes, busy, run, made }: {
   if (!made || !r || !recipes) return null;
   return (
     <>
-      <p className="mt-0 text-[15px] text-muted">Tap a meal to swap it, keep it or see the recipe. Shuffle re-plans everything you haven’t kept.</p>
+      <p className="mt-0 text-[15px] text-muted">The week’s meals, to make in any order. Tap one to swap it, keep it or see the recipe; Shuffle changes the rest.</p>
       {notes.length > 0 && (
         <div className="mb-3">
           <Banner tone="info" title="About the dishes you picked">
@@ -347,7 +336,7 @@ function ReviewStep({ settings, today, start, notes, busy, run, made }: {
           </Banner>
         </div>
       )}
-      <PlanEditor r={r} recipes={recipes} settings={settings} today={today} busy={busy} run={run} />
+      <PlanEditor r={r} recipes={recipes} settings={settings} today={today} busy={busy} run={run} layout="list" />
     </>
   );
 }

@@ -35,23 +35,22 @@ test('plan a week with the walkthrough: answers, a picked dish, the plan, then t
   const title = (await first.getAttribute('aria-label'))!.replace(/^Add /, '');
   await first.click();
   await expect(page.getByRole('list', { name: 'Your picks' })).toContainText(title);
-  const day = page.getByRole('combobox', { name: `Day for ${title}` });
-  await day.selectOption({ index: 2 });       // the plan's second day
+  await expect(page.getByRole('combobox')).toHaveCount(0);          // no day to choose: it just joins the week
   await page.getByRole('button', { name: 'Make my plan' }).click();
 
-  // 3. Your plan: the pick is that day's dinner, kept
+  // 3. Your plan: a list of the week's meals, no days; the pick is one of the dinners, kept
   await expect(page.getByTestId('plan-cash')).toContainText(/\$\d+\.\d\d groceries/, { timeout: 30_000 });
   await expect(page.getByRole('heading', { level: 1, name: 'Your plan' })).toBeVisible();
-  await expect(page.getByTestId('meal-1:dinner')).toHaveCount(0);   // collapsed day
-  await page.getByRole('main').locator('button[aria-expanded]').nth(1).click();
-  await expect(page.getByTestId('meal-1:dinner')).toContainText(title);
-  await expect(page.getByTestId('meal-1:dinner')).toContainText('Kept');
-  const dayCards = page.getByRole('main').locator('button[aria-expanded]');
-  await expect(dayCards).toHaveCount(6);                            // a 6-day plan
-  await dayCards.nth(5).click();
-  await expect(page.getByTestId('meal-5:dinner')).toHaveCount(0);   // the night off
-  await expect(page.getByTestId('meal-5:breakfast')).toHaveCount(1);
-  await expect(page.getByTestId('meal-5:snack')).toHaveCount(0);
+  await expect(page.getByRole('main').locator('button[aria-expanded]')).toHaveCount(0);
+  const dinners = page.getByRole('region', { name: 'Dinners' });
+  await expect(dinners.getByRole('heading')).toHaveText('Dinners · 5');   // 6 days, one night off
+  await expect(page.getByRole('region', { name: 'Breakfasts' }).getByRole('heading')).toHaveText('Breakfasts · 6');
+  await expect(page.getByRole('region', { name: 'Snacks' })).toHaveCount(0);
+  const pick = dinners.getByRole('button').filter({ hasText: title });
+  await expect(pick).toContainText('Kept');
+  await pick.click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: title })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
 
   // Back and forward with the same answers keeps the plan (no re-making)
   await page.getByRole('button', { name: 'Back' }).click();
@@ -85,7 +84,7 @@ test('start over from a draft opens the walkthrough with its answers', async ({ 
   await expect(page.getByTestId('guests')).toHaveText('2');
 });
 
-test('a two-week plan: 14 day cards, a top-up note, and the list for the whole fortnight', async ({ page }) => {
+test('a two-week plan: 14 dinners on the list, a top-up note, the list for the fortnight, then 14 days on the Plan tab', async ({ page }) => {
   test.setTimeout(90_000);
   await completeSetup(page);
   await page.getByRole('link', { name: 'Plan' }).click();
@@ -96,10 +95,13 @@ test('a two-week plan: 14 day cards, a top-up note, and the list for the whole f
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Skip · make my plan' }).click();
   await expect(page.getByTestId('plan-cash')).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole('main').locator('button[aria-expanded]')).toHaveCount(14);
+  await expect(page.getByRole('region', { name: 'Dinners' }).getByRole('heading')).toHaveText('Dinners · 14');
   await expect(page.getByText(/^Top up .* by \w+day \d+\/\d+/)).toBeVisible();
   await page.getByRole('button', { name: 'Looks good' }).click();
   await expect(page.getByTestId('list-total')).toBeVisible();
   await page.getByRole('button', { name: 'Start shopping' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Shopping' })).toBeVisible();
+  // the Plan tab still lays the plan out by day, with a suggested day for each meal
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
+  await expect(page.getByRole('main').locator('button[aria-expanded]')).toHaveCount(14);
 });

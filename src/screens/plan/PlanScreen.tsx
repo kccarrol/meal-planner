@@ -21,6 +21,7 @@ import { changeLunches } from '../../planner/week';
 import { planLastDay } from '../../planner/weekPrefs';
 import { fmtDate, mealOrder, servingsText } from '../mealText';
 import { DayCard } from './DayCard';
+import { MealList } from './MealList';
 import { MealSheet, personNames, SwapSheet } from './MealSheets';
 
 export function PlanScreen() {
@@ -102,9 +103,11 @@ export function ShuffleButton({ disabled, onClick }: { disabled: boolean; onClic
  * A week's plan with everything that changes it in place: open a meal (Swap · Keep this · Recipe), tight week and a
  * day's lunches. Used by the Plan screen and the "Plan a week" walkthrough; the caller owns the action bar.
  */
-export function PlanEditor({ r, recipes, settings, today, busy, run }: {
+export function PlanEditor({ r, recipes, settings, today, busy, run, layout = 'days' }: {
   r: PlanRecords; recipes: Map<string, Recipe>; settings: Settings; today: ISODate; busy: string | null;
   run: (what: string, f: () => Promise<unknown>) => Promise<void>;
+  /** 'days': a card per day (Plan screen). 'list': the week's meals by kind, in no order of days (walkthrough). */
+  layout?: 'days' | 'list';
 }) {
   const [openMeal, setOpenMeal] = useState<string | null>(null);   // meal id
   const [swapFor, setSwapFor] = useState<string | null>(null);     // meal id
@@ -114,7 +117,7 @@ export function PlanEditor({ r, recipes, settings, today, busy, run }: {
   return (
     <>
       <PlanView
-        r={r} recipes={recipes} settings={settings} today={today} busy={!!busy}
+        r={r} recipes={recipes} settings={settings} today={today} busy={!!busy} layout={layout}
         onOpen={setOpenMeal}
         onTight={(v) => void run('Re-planning for a tight week', () => setTightWeek(db, planId, v, today))}
         onLunches={(date, l) => void run('Re-planning that day’s lunches', () => changeLunches(db, planId, date, l, today))}
@@ -148,8 +151,8 @@ export function Making() {
   );
 }
 
-function PlanView({ r, recipes, settings, today, busy, onOpen, onTight, onLunches }: {
-  r: PlanRecords; recipes: Map<string, Recipe>; settings: Settings; today: ISODate; busy: boolean;
+function PlanView({ r, recipes, settings, today, busy, layout, onOpen, onTight, onLunches }: {
+  r: PlanRecords; recipes: Map<string, Recipe>; settings: Settings; today: ISODate; busy: boolean; layout: 'days' | 'list';
   onOpen: (mealId: string) => void; onTight: (v: boolean) => void; onLunches: (date: ISODate, l: LunchOverride | null) => void;
 }) {
   const days = useMemo(() => {
@@ -178,6 +181,7 @@ function PlanView({ r, recipes, settings, today, busy, onOpen, onTight, onLunche
           checked={!!r.plan.tightWeek} onChange={(v) => !busy && onTight(v)} />
       </Card>
 
+      {layout === 'list' ? <MealList meals={r.meals} recipes={recipes} onOpen={onOpen} /> : (<>
       <SectionTitle>The week</SectionTitle>
       <div className="flex flex-col gap-2.5">
         {days.map(([date, meals]) => (
@@ -189,6 +193,7 @@ function PlanView({ r, recipes, settings, today, busy, onOpen, onTight, onLunche
       </div>
 
       <SundayPrep meals={r.meals} recipes={recipes} startDate={r.plan.startDate} lastDay={planLastDay(r.plan)} />
+      </>)}
     </div>
   );
 }
