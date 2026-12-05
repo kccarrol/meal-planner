@@ -57,6 +57,6 @@ export function tidyWeek(w: WeekPrefs): WeekPrefs {
     ...(w.guests ? { guests: w.guests } : {}),
     ...(w.mealsOff?.length ? { mealsOff: w.mealsOff } : {}),
     ...(w.noDinner?.length ? { noDinner: [...w.noDinner].sort() } : {}),
-    ...(planDays(w) < WEEK_DAYS ? { days: planDays(w) } : {})
+    ...(planDays(w) !== WEEK_DAYS ? { days: planDays(w) } : {})
   };
 }

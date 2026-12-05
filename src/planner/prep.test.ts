@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlannedMeal, Recipe } from '../data/schema';
-import { dayList, sundayPrep } from './prep';
+import { dayList, sundayPrep, sundayPreps } from './prep';
 import { library } from './fixtures';
 
 const recipes = new Map<string, Recipe>(library.recipes.map((r) => [r.id, r]));
@@ -43,5 +43,18 @@ describe('Sunday prep', () => {
     expect(dayList(['2026-12-07'])).toBe('Mon');
     expect(dayList(['2026-12-08', '2026-12-07'])).toBe('Mon and Tue');
     expect(dayList(['2026-12-07', '2026-12-09', '2026-12-11'])).toBe('Mon, Wed and Fri');
+  });
+
+  it('a two-week plan has a prep session each Sunday, each for its own weekdays', () => {
+    const meals = [
+      meal('2026-12-08', 'bananaOatSmoothie', { smoothie: true, slot: 'snack' }),
+      meal('2026-12-15', 'bananaOatSmoothie', { smoothie: true, slot: 'snack' }),
+      meal('2026-12-16', 'bananaOatSmoothie', { smoothie: true, slot: 'snack' })
+    ];
+    const preps = sundayPreps(meals, recipes, '2026-12-05', '2026-12-18');
+    expect(preps.map((p) => [p.sunday, p.items[0]!.dates])).toEqual([
+      ['2026-12-06', ['2026-12-08']], ['2026-12-13', ['2026-12-15', '2026-12-16']]
+    ]);
+    expect(sundayPreps(meals, recipes, '2026-12-05', '2026-12-11')).toHaveLength(1);
   });
 });

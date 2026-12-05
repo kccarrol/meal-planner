@@ -9,8 +9,9 @@ import { cheapestMix, type PackageMix } from '../domain/packages';
 import { isYoung, servingsFor, TODDLER_MILK_ML, withinCalorieBand } from '../domain/portions';
 import type { Evaluation, PersonDay, ShoppingLine, Side, Violation } from './types';
 import { varietyAndRules } from './variety';
+import { WEEK_DAYS } from './weekPrefs';
 import {
-  HARD, PRE_SHOP_TOPUP, SAFETY_REASONS, SIDES, SIDE_MIN_GAP_KCAL, SNACK_MIN_FACTOR, SNACK_SKIP_ABOVE, VEG_SIDE_BELOW, VEG_SIDE_G, UNSAFE,
+  HARD, MID_PLAN_TOPUP, PRE_SHOP_TOPUP, SAFETY_REASONS, SIDES, SIDE_MIN_GAP_KCAL, SNACK_MIN_FACTOR, SNACK_SKIP_ABOVE, VEG_SIDE_BELOW, VEG_SIDE_G, UNSAFE,
   ineligibleReason, recipeOf, rootSlot, slotName, slotServings, wantedServings, type Assignment, type Ctx
 } from './context';
 
@@ -259,10 +260,15 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   // 5. purchases: cheapest mix per store, second store only if it saves enough
   let credit = 0;
   const perIng: { ingId: string; qty: number; byStore: Map<string, PackageMix> }[] = [];
+  const topUps: { name: string; by: ISODate }[] = [];
   const addPurchase = (ingId: string, qty: number, lastDate: ISODate) => {
     const ing = ctx.ingredients.get(ingId)!;
     const { expires, daysLeft } = ctx.bought.get(ingId)!;
-    if (lastDate > expires) violations.push({ rule: 'keeps', message: `${ing.name} bought on ${dayAt(0)} won’t keep until ${dayName(lastDate)}` });
+    if (lastDate > expires) {
+      // over a week, some fresh food can't last from one trip (the toddler's milk): it's bought again partway through
+      if (ctx.days > WEEK_DAYS) { topUps.push({ name: ing.name, by: expires }); topUp += MID_PLAN_TOPUP; }
+      else violations.push({ rule: 'keeps', message: `${ing.name} bought on ${dayAt(0)} won’t keep until ${dayName(lastDate)}` });
+    }
     const byStore = new Map<string, PackageMix>();
     const q = Math.ceil(qty * 100) / 100; // 0.01 base-unit resolution keeps the cache effective
     for (const [store, opts] of ctx.priceOptions.get(ingId) ?? []) {
@@ -280,6 +286,12 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   };
   for (const [id, b] of buy) addPurchase(id, b.qty, b.lastDate);
   for (const id of statusNeeds) addPurchase(id, 1, ctx.input.startDate);
+  if (topUps.length) {
+    const by = topUps.reduce((m, x) => (x.by < m ? x.by : m), topUps[0]!.by);
+    const names = topUps.map((x) => x.name);
+    const list = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+    warnings.push(`Top up ${list} by ${dayName(by)} ${Number(by.slice(5, 7))}/${Number(by.slice(8))}: ${names.length === 1 ? 'it won’t' : 'they won’t'} keep from the shopping trip to the end of the plan`);
+  }
 
   const storeIds = ctx.input.stores.map((x) => x.id);
   const pickAt = (store: string | undefined) =>

@@ -18,9 +18,24 @@ export function sundayPrep(meals: PlannedMeal[], recipes: Map<string, Recipe>, s
   // the plan's Sunday: the first one on or after the start of the week
   let sunday = startDate;
   while (weekdayOf(sunday) !== 'sun') sunday = addDays(sunday, 1);
+  return { sunday, items: prepFor(meals, recipes, sunday) };
+}
+
+/** One prep session for each Sunday in the plan (a two-week plan has two), each for the Mon–Fri after it. */
+export function sundayPreps(meals: PlannedMeal[], recipes: Map<string, Recipe>, startDate: ISODate, lastDay: ISODate): { sunday: ISODate; items: PrepItem[] }[] {
+  const out: { sunday: ISODate; items: PrepItem[] }[] = [];
+  for (let { sunday } = sundayPrep([], recipes, startDate); sunday < lastDay; sunday = addDays(sunday, 7)) {
+    const items = prepFor(meals, recipes, sunday);
+    if (items.length) out.push({ sunday, items });
+  }
+  return out;
+}
+
+function prepFor(meals: PlannedMeal[], recipes: Map<string, Recipe>, sunday: ISODate): PrepItem[] {
+  const friday = addDays(sunday, 5);
   const items = new Map<string, PrepItem>();
   for (const m of meals) {
-    if (m.kind !== 'recipe' || !m.recipeId || !WEEKDAYS.has(weekdayOf(m.date)) || m.date < sunday) continue;
+    if (m.kind !== 'recipe' || !m.recipeId || !WEEKDAYS.has(weekdayOf(m.date)) || m.date < sunday || m.date > friday) continue;
     const r = recipes.get(m.recipeId);
     if (!r) continue;
     const why: PrepItem['why'] | undefined = m.smoothie || r.tags.includes('smoothie') ? 'smoothie packs'
@@ -34,7 +49,7 @@ export function sundayPrep(meals: PlannedMeal[], recipes: Map<string, Recipe>, s
     it.servings += m.servings;
     items.set(r.id, it);
   }
-  return { sunday, items: [...items.values()].sort((a, b) => a.dates[0]!.localeCompare(b.dates[0]!) || a.title.localeCompare(b.title)) };
+  return [...items.values()].sort((a, b) => a.dates[0]!.localeCompare(b.dates[0]!) || a.title.localeCompare(b.title));
 }
 
 /** "Mon", "Mon and Tue", "Mon, Wed and Fri". */

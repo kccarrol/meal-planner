@@ -6,7 +6,9 @@ import { shuffleRest, swapChoices } from './edits';
 import { plan, _prepareForTests as prepare } from './engine';
 import { realInput } from './fixtures';
 import { placePicks } from './picks';
-import { planForWeek } from './plans';
+import { nextPlanStart, planForWeek, plansAround } from './plans';
+import { perPlan } from './context';
+import type { MealPlan } from '../data/schema';
 import { answersFromPlan, planFromAnswers, tidyWeek, type WeekAnswers } from './walkthrough';
 import { isUsualWeek, planDays, planLastDay, weekPeople } from './weekPrefs';
 import { weekToCheck } from './week';
@@ -56,14 +58,57 @@ describe('shorter plans', () => {
     expect(prepare(realInput({ week: { days: 5 } })).planEnd).toBe('2026-12-09');
   });
 
-  it('plan length is clamped to 2–7 days and stored only when shorter than a week', () => {
+  it('plan length is clamped to 2–14 days and stored only when it isn’t a week', () => {
     expect(planDays()).toBe(7);
     expect(planDays({ days: 1 })).toBe(2);
-    expect(planDays({ days: 12 })).toBe(7);
+    expect(planDays({ days: 12 })).toBe(12);
+    expect(planDays({ days: 30 })).toBe(14);
+    expect(tidyWeek({ days: 10 })).toEqual({ days: 10 });
     expect(tidyWeek({ days: 7 })).toEqual({});
     expect(tidyWeek({ days: 4 })).toEqual({ days: 4 });
     expect(isUsualWeek({ days: 4 })).toBe(false);
     expect(planLastDay({ startDate: week, week: { days: 3 } })).toBe('2026-12-07');
+  });
+});
+
+describe('longer plans', () => {
+  it('a two-week plan keeps every rule, with weekly limits doubled and a top-up for fresh food that won’t last', () => {
+    const r = plan(realInput({ week: { days: 14 }, timeBudgetMs: 1500 }));
+    expect(r.evaluation.violations).toEqual([]);
+    expect(Math.max(...r.meals.map((m) => m.slot.day))).toBe(13);
+    expect(r.evaluation.dayScores).toHaveLength(14);
+    const dinners = new Map<string, number>();
+    for (const m of r.meals) if (m.slot.mealType === 'dinner' && m.option.type === 'recipe') dinners.set(m.recipeId, (dinners.get(m.recipeId) ?? 0) + 1);
+    expect(Math.max(...dinners.values())).toBeLessThanOrEqual(4);
+    expect(r.evaluation.warnings.some((w) => /^Top up .*whole milk.* by \w+day \d+\/\d+: /.test(w))).toBe(true);
+  });
+
+  it('weekly limits stay as they are up to a week and scale beyond it', () => {
+    expect([2, 7, 10, 14].map((days) => perPlan({ days }, 2))).toEqual([2, 2, 3, 4]);
+    expect(perPlan({ days: 14 }, 1)).toBe(2);
+    expect(perPlan({ days: 10 }, 1)).toBe(1);
+  });
+
+  it('a week or less still treats fresh food that won’t keep as a broken rule', () => {
+    const shortLived = realInput().ingredients.map((i) => (i.name === 'whole milk' ? { ...i, shelfLifeDays: { fridge: 3 } } : i));
+    const r = plan(realInput({ ingredients: shortLived }));
+    expect(r.evaluation.violations.some((v) => v.rule === 'keeps')).toBe(true);
+  });
+});
+
+describe('where the next plan starts', () => {
+  const p = (startDate: string, days?: number, status: MealPlan['status'] = 'active'): MealPlan =>
+    ({ id: startDate, startDate, shoppingDate: startDate, status, seed: 1, overrides: {}, ...(days ? { week: { days } } : {}) });
+  it('on shopping day, or the next one', () => {
+    expect(nextPlanStart('2026-12-05', 'sat')).toBe('2026-12-05');
+    expect(nextPlanStart('2026-12-08', 'sat')).toBe('2026-12-12');
+    expect(nextPlanStart('2026-12-08', 'sat', p('2026-12-05'))).toBe('2026-12-12');
+    expect(nextPlanStart('2026-12-08', 'sat', p('2026-12-05', 4))).toBe('2026-12-12');
+  });
+  it('after a plan that runs past the shopping day, the day after it ends', () => {
+    expect(nextPlanStart('2026-12-08', 'sat', p('2026-12-05', 10))).toBe('2026-12-15');
+    expect(nextPlanStart('2026-12-15', 'sat', p('2026-12-05', 10))).toBe('2026-12-15');
+    expect(nextPlanStart('2026-12-18', 'sat', p('2026-12-05', 10))).toBe('2026-12-19');
   });
 });
 
@@ -184,6 +229,18 @@ describe('planning from the walkthrough', () => {
     expect((await weekToCheck(d, '2026-12-09'))?.plan.id).toBe(records.plan.id);
     const shuffled = await shuffleRest(d, records.plan.id, week, 3);
     expect(shuffled.meals.every((m) => m.date <= '2026-12-08')).toBe(true);
+  });
+
+  it('a 10-day plan is found as today’s plan in its second week, and checked the day after it ends', async () => {
+    const d = await ready();
+    const { records } = await planFromAnswers(d, answers({ week: { days: 10 } }), { seed: 1, timeBudgetMs: 300 });
+    await acceptPlan(d, records.plan.id);
+    expect(records.meals.some((m) => m.date === '2026-12-14')).toBe(true);
+    expect((await plansAround(d, '2026-12-13')).now?.plan.id).toBe(records.plan.id);
+    expect((await plansAround(d, '2026-12-15')).now).toBeUndefined();
+    expect((await plansAround(d, '2026-12-15')).latest?.id).toBe(records.plan.id);
+    expect(await weekToCheck(d, '2026-12-14')).toBeUndefined();
+    expect((await weekToCheck(d, '2026-12-15'))?.plan.id).toBe(records.plan.id);
   });
 
   it('refuses a week with nobody eating', async () => {

@@ -9,13 +9,13 @@ import { db } from '../../data/db';
 import { todayISO, useIngredients, useSettings } from '../../data/hooks';
 import type { ISODate, MealType, Recipe, Settings } from '../../data/schema';
 import { listText, storeLists } from '../../data/shopping';
-import { addDays, shortDay, weekStart, weekdayOf } from '../../domain/dates';
+import { addDays, shortDay, weekdayOf } from '../../domain/dates';
 import { formatCents } from '../../domain/money';
 import { acceptPlan, shuffleRest, underWay } from '../../planner/edits';
 import type { Pick } from '../../planner/picks';
-import { planForWeek, type PlanRecords } from '../../planner/plans';
+import { nextPlanStart, planForWeek, plansAround } from '../../planner/plans';
 import { answersFromPlan, planFromAnswers, tidyWeek, type WeekAnswers } from '../../planner/walkthrough';
-import { MAX_GUESTS, MIN_PLAN_DAYS, planDays, WEEK_DAYS, weekPeople } from '../../planner/weekPrefs';
+import { MAX_GUESTS, MAX_PLAN_DAYS, MIN_PLAN_DAYS, planDays, WEEK_DAYS, weekPeople } from '../../planner/weekPrefs';
 import { useRecipeCards } from '../recipes/useRecipes';
 import { fmtDate } from '../mealText';
 import { personNames } from './MealSheets';
@@ -34,19 +34,17 @@ const hasDaycare = (s: Settings, d: ISODate) => (s.lunchSchedule[weekdayOf(d)] ?
 export function PlanWizard() {
   const settings = useSettings();
   const today = todayISO();
-  const thisWeek = weekStart(today, settings?.shoppingDay ?? 'sat');
-  const nextWeek = addDays(thisWeek, 7);
-  const newStart = today === thisWeek ? today : nextWeek;
-  // the week's existing plan, if any: a draft not yet under way is where "Start over" picks up
-  const existing = useLiveQuery(async () => (await planForWeek(db, thisWeek)) ?? (await planForWeek(db, nextWeek)) ?? null, [thisWeek, nextWeek]);
-  if (!settings || existing === undefined) return null;
+  const around = useLiveQuery(() => plansAround(db, today), [today]);
+  if (!settings || !around) return null;
+  // a draft not yet under way is where "Start over" picks up; otherwise the next plan starts after any plan there is
+  const existing = around.now ?? around.upcoming;
   const resume = existing && existing.plan.status === 'draft' && !underWay(existing, today) ? existing : undefined;
-  return <Wizard settings={settings} today={today} existing={existing} initial={resume ? answersFromPlan(resume) : blank(newStart)} />;
+  return <Wizard settings={settings} today={today} initial={resume ? answersFromPlan(resume) : blank(nextPlanStart(today, settings.shoppingDay, around.latest))} />;
 }
 
 const blank = (startDate: ISODate): WeekAnswers => ({ startDate, week: {}, picks: [], daycareClosed: [], tightWeek: false });
 
-function Wizard({ settings, today, existing, initial }: { settings: Settings; today: ISODate; existing: PlanRecords | null; initial: WeekAnswers }) {
+function Wizard({ settings, today, initial }: { settings: Settings; today: ISODate; initial: WeekAnswers }) {
   const nav = useNavigate();
   const [step, setStep] = useState(0);
   const [a, setA] = useState<WeekAnswers>(initial);
@@ -72,7 +70,6 @@ function Wizard({ settings, today, existing, initial }: { settings: Settings; to
     picks: a.picks.filter((p) => !off.has(p.mealType)).map(({ date, ...p }) => (date && inPlan.has(date) ? { ...p, date } : p))
   };
   const key = JSON.stringify(final);
-  const replaces = existing?.plan.status === 'active' && existing.plan.startDate === a.startDate;
 
   const make = () => run('Making your plan', async () => {
     const r = await planFromAnswers(db, final);
@@ -92,14 +89,14 @@ function Wizard({ settings, today, existing, initial }: { settings: Settings; to
           {step < 3 && <LinkButton to="/plan" variant="quiet" className="!min-h-9 !px-2 text-sm">Cancel</LinkButton>}
         </div>
         <h1 className="m-0 font-display text-[28px] font-bold leading-tight">{STEPS[step]}</h1>
-        <span className="text-[13px] text-muted">{fmtDate(a.startDate)} – {fmtDate(days[days.length - 1]!)}{length < WEEK_DAYS ? ` · ${length} days` : ''}</span>
+        <span className="text-[13px] text-muted">{fmtDate(a.startDate)} – {fmtDate(days[days.length - 1]!)}{length !== WEEK_DAYS ? ` · ${length} days` : ''}</span>
         <div className="mt-2 grid grid-cols-4 gap-1.5" aria-hidden>
           {STEPS.map((s, i) => <span key={s} className={`h-1.5 rounded-full ${i <= step ? 'bg-brand' : 'bg-line'}`} />)}
         </div>
       </header>
 
       <div className="flex-1">
-        {step === 0 && <WeekStep a={a} setA={setA} settings={settings} days={days} daycareDays={showDaycare ? daycareDays : []} replaces={replaces} />}
+        {step === 0 && <WeekStep a={a} setA={setA} settings={settings} days={days} daycareDays={showDaycare ? daycareDays : []} />}
         {step === 1 && <PicksStep a={a} setA={setA} days={days} />}
         {step === 2 && <ReviewStep settings={settings} today={today} start={a.startDate} notes={notes} busy={busy} run={run} made={madeKey === key} />}
         {step === 3 && <ListStep start={a.startDate} end={days[days.length - 1]!} />}
@@ -138,8 +135,8 @@ function Wizard({ settings, today, existing, initial }: { settings: Settings; to
 
 // ---------------------------------------------------------------- step 1: this week
 
-function WeekStep({ a, setA, settings, days, daycareDays, replaces }: {
-  a: WeekAnswers; setA: (f: (x: WeekAnswers) => WeekAnswers) => void; settings: Settings; days: ISODate[]; daycareDays: ISODate[]; replaces: boolean;
+function WeekStep({ a, setA, settings, days, daycareDays }: {
+  a: WeekAnswers; setA: (f: (x: WeekAnswers) => WeekAnswers) => void; settings: Settings; days: ISODate[]; daycareDays: ISODate[];
 }) {
   const names = personNames(settings);
   const household = weekPeople(settings);
@@ -156,21 +153,18 @@ function WeekStep({ a, setA, settings, days, daycareDays, replaces }: {
   return (
     <>
       <p className="mt-0 text-[15px] text-muted">Just for this week. Your usual week stays as it is in Settings.</p>
-      {replaces && (
-        <Banner tone="orange" title="This week already has a plan">You approved it already. A new plan replaces it and its shopping list.</Banner>
-      )}
 
       <SectionTitle>How long</SectionTitle>
       <label className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-line bg-surface px-3.5 py-2 shadow-card">
         <span className="flex flex-col">
           <span className="text-[15px]">Plan through</span>
-          <span className="text-[13px] text-muted">Away for the end of the week? Plan fewer days.</span>
+          <span className="text-[13px] text-muted">Fewer days if you’re away; up to two weeks if you shop less often.</span>
         </span>
         <select value={days.length} aria-label="Plan through"
           onChange={(e) => setWeek({ days: Number(e.target.value) })}
           className="min-h-11 rounded-2xl border border-control bg-surface px-3 text-[16px] text-ink">
-          {Array.from({ length: WEEK_DAYS - MIN_PLAN_DAYS + 1 }, (_, i) => WEEK_DAYS - i).map((n) => (
-            <option key={n} value={n}>{fmtDate(addDays(a.startDate, n - 1))} · {n} days</option>
+          {Array.from({ length: MAX_PLAN_DAYS - MIN_PLAN_DAYS + 1 }, (_, i) => MIN_PLAN_DAYS + i).map((n) => (
+            <option key={n} value={n}>{fmtDate(addDays(a.startDate, n - 1))} · {n === WEEK_DAYS ? 'a week' : n === MAX_PLAN_DAYS ? 'two weeks' : `${n} days`}</option>
           ))}
         </select>
       </label>

@@ -14,8 +14,9 @@ import { guestNames, mealOff, partOfDayOff, planDays, weekPeople } from './weekP
 export const HARD = 10_000;                 // cents per broken hard rule during search
 export const UNSAFE = 100_000;              // a leftover that isn't safe where it's eaten: worse than breaking any other rule
 export const PRE_SHOP_TOPUP = 300;          // soft: Saturday breakfast needs something before the morning trip
-/** Longest plan, in days. A plan's own length is `Ctx.days` (the walkthrough can make it shorter). */
-export const DAYS = 7;
+export const MID_PLAN_TOPUP = 150;          // soft: a plan over a week needs this fresh food bought again partway through
+/** Longest plan, in days. A plan's own length is `Ctx.days` (a week unless the walkthrough said otherwise). */
+export const DAYS = 14;
 const SLOT_RANK: Record<MealType, number> = { breakfast: 0, lunch: 1, dinner: 2, snack: 3 };
 export const VEG_SIDE_G = { adult: 80, young: 40 };  // one fruit/veg serving (PLAN §4.2)
 export const VEG_SIDE_BELOW = 1;            // a dinner with under 1 produce serving per serving gets a side
@@ -43,6 +44,14 @@ export const GREEDY_RANDOM = 6;
 export const GREEDY_PRUNE_ABOVE = 40;
 
 
+
+/**
+ * A weekly limit for this plan: the same for a week or less, scaled up for a longer plan (tuna once a week is twice in
+ * a 14-day plan; a dinner twice a week is 3 times in 10 days).
+ */
+export function perPlan(ctx: Pick<Ctx, 'days'>, weekly: number): number {
+  return ctx.days <= 7 ? weekly : Math.round((weekly * ctx.days) / 7);
+}
 
 /** Servings a person would need from this recipe to reach their share of the day. */
 export function wantedServings(p: Person, slot: SlotDef, kcalPerServing: number): number {

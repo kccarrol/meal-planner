@@ -12,8 +12,7 @@ import { db } from '../data/db';
 import { todayISO, useIngredients, useSettings } from '../data/hooks';
 import { pantryRows } from '../data/inventory';
 import type { Id, ISODate, PlannedMeal, Recipe } from '../data/schema';
-import { addDays, weekStart, weekdayOf } from '../domain/dates';
-import { planForWeek } from '../planner/plans';
+import { nextPlanStart, plansAround } from '../planner/plans';
 import { planLastDay } from '../planner/weekPrefs';
 import { confirmWeek, isMade, OUTCOME_LABEL, outcomeOf, replanFromToday, setOutcome, weekToCheck, type Outcome } from '../planner/week';
 import { fmtDate, mealOrder, OutcomeTag, slotLabel } from './mealText';
@@ -24,15 +23,13 @@ export function TodayScreen() {
   const settings = useSettings();
   const ings = useIngredients();
   const today = todayISO();
-  const thisWeek = weekStart(today, settings?.shoppingDay ?? 'sat');
   const data = useLiveQuery(async () => {
-    const [r, next, check, lots] = await Promise.all([
-      planForWeek(db, thisWeek), planForWeek(db, addDays(thisWeek, 7)), weekToCheck(db, today), db.inventoryLots.toArray()
-    ]);
+    const [around, check, lots] = await Promise.all([plansAround(db, today), weekToCheck(db, today), db.inventoryLots.toArray()]);
+    const { now: r, upcoming: next, latest } = around;
     const ids = new Set([...(r?.meals ?? []), ...(next?.meals ?? []), ...(check?.meals ?? [])].map((m) => m.recipeId).filter((x): x is Id => !!x));
     const recipes = new Map((await db.recipes.bulkGet([...ids])).filter((x): x is Recipe => !!x).map((x) => [x.id, x]));
-    return { r, next, check, lots, recipes };
-  }, [thisWeek, today]);
+    return { r, next, latest, check, lots, recipes };
+  }, [today]);
   const [more, setMore] = useState<PlannedMeal | null>(null);
   const [checking, setChecking] = useState(false);
   const [missed, setMissed] = useState<PlannedMeal | null>(null);   // a meal just skipped: offer a replan
@@ -53,9 +50,12 @@ export function TodayScreen() {
     setMissed(o === 'skipped' || o === 'ateOut' ? m : null);
   });
 
-  // Shopping day: the plan for the week starting today (or this week's, if it's still to be bought).
-  const shopPlan = weekdayOf(today) === settings?.shoppingDay ? (r?.plan.startDate === today ? r : data.next) : undefined;
-  const shoppingDay = weekdayOf(today) === settings?.shoppingDay && !(shopPlan?.plan.doneShoppingAt);
+  // Shopping day: a plan starts today, or it's the usual shopping day and no plan already running covers today
+  // (a two-week plan skips a shopping day; the day after it ends is the next trip).
+  const nextStart = settings ? nextPlanStart(today, settings.shoppingDay, data.latest) : today;
+  const shopPlan = r?.plan.startDate === today ? r : undefined;
+  const running = !!r && r.plan.startDate < today;
+  const shoppingDay = !!settings && (!!shopPlan || (!running && nextStart === today)) && !(shopPlan?.plan.doneShoppingAt);
   const planned = !!shopPlan && shopPlan.plan.status !== 'draft';
 
   return (
@@ -109,9 +109,7 @@ export function TodayScreen() {
             </section>
           ) : (
             <EmptyState title="Nothing planned today">
-              {today > planLastDay(active.plan)
-                ? `This week’s plan ended ${fmtDate(planLastDay(active.plan))}. The next one starts on shopping day, ${fmtDate(addDays(thisWeek, 7))}.`
-                : today < active.plan.startDate ? `The week’s plan starts ${fmtDate(active.plan.startDate)}.` : 'No meals are planned for today.'}
+              {today < active.plan.startDate ? `The next plan starts ${fmtDate(active.plan.startDate)}.` : 'No meals are planned for today.'}
             </EmptyState>
           )
         ) : !shoppingDay && (

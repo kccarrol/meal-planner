@@ -84,3 +84,22 @@ test('start over from a draft opens the walkthrough with its answers', async ({ 
   await expect(page.getByRole('heading', { level: 1, name: 'This week' })).toBeVisible();
   await expect(page.getByTestId('guests')).toHaveText('2');
 });
+
+test('a two-week plan: 14 day cards, a top-up note, and the list for the whole fortnight', async ({ page }) => {
+  test.setTimeout(90_000);
+  await completeSetup(page);
+  await page.getByRole('link', { name: 'Plan' }).click();
+  await page.getByRole('link', { name: /^Plan the week from/ }).click();
+  await page.getByRole('combobox', { name: 'Plan through' }).selectOption('14');
+  await expect(page.getByTestId('week-summary')).toContainText('14 days');
+  await expect(page.getByText(/· 14 days$/)).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Skip · make my plan' }).click();
+  await expect(page.getByTestId('plan-cash')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('main').locator('button[aria-expanded]')).toHaveCount(14);
+  await expect(page.getByText(/^Top up .* by \w+day \d+\/\d+/)).toBeVisible();
+  await page.getByRole('button', { name: 'Looks good' }).click();
+  await expect(page.getByTestId('list-total')).toBeVisible();
+  await page.getByRole('button', { name: 'Start shopping' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Shopping' })).toBeVisible();
+});

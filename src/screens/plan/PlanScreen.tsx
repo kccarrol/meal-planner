@@ -10,13 +10,13 @@ import { Banner, Button, Card, LinkButton, SectionTitle, StickyBar, Switch, useB
 import { db } from '../../data/db';
 import { todayISO, useSettings } from '../../data/hooks';
 import type { ISODate, PlannedMeal, PlanTotals, Recipe, Settings } from '../../data/schema';
-import { addDays, weekStart, weekdayOf } from '../../domain/dates';
+import { weekdayOf } from '../../domain/dates';
 import { healthWord } from '../../domain/health';
 import { formatCents } from '../../domain/money';
 import { acceptPlan, setKept, setTightWeek, shuffleRest, swapMeal } from '../../planner/edits';
 import type { LunchOverride } from '../../planner/engine';
-import { generatePlan, planForWeek, type PlanRecords } from '../../planner/plans';
-import { dayList, sundayPrep } from '../../planner/prep';
+import { generatePlan, nextPlanStart, plansAround, type PlanRecords } from '../../planner/plans';
+import { dayList, sundayPreps } from '../../planner/prep';
 import { changeLunches } from '../../planner/week';
 import { planLastDay } from '../../planner/weekPrefs';
 import { fmtDate, mealOrder, servingsText } from '../mealText';
@@ -27,10 +27,9 @@ export function PlanScreen() {
   const settings = useSettings();
   const nav = useNavigate();
   const today = todayISO();
-  const thisWeek = weekStart(today, settings?.shoppingDay ?? 'sat');
-  const nextWeek = addDays(thisWeek, 7);
-  const newStart = today === thisWeek ? today : nextWeek;
-  const current = useLiveQuery(async () => (await planForWeek(db, thisWeek)) ?? (await planForWeek(db, nextWeek)) ?? null, [thisWeek, nextWeek]);
+  const around = useLiveQuery(() => plansAround(db, today), [today]);
+  const current = around ? (around.now ?? around.upcoming ?? null) : undefined;
+  const newStart = nextPlanStart(today, settings?.shoppingDay ?? 'sat', around?.latest);
   const recipes = useLiveQuery(async () => new Map((await db.recipes.toArray()).map((r) => [r.id, r])));
   const { busy, error, run } = useBusy();
 
@@ -173,7 +172,7 @@ function PlanView({ r, recipes, settings, today, busy, onOpen, onTight, onLunche
         </Banner>
       )}
       {r.plan.totals && <WeekCost totals={r.plan.totals} healthWeightCentsPerDay={settings.healthWeightCentsPerDay} />}
-      {(r.plan.warnings ?? []).map((w) => <Banner key={w} tone="info" title="Before you shop">{w}.</Banner>)}
+      {(r.plan.warnings ?? []).map((w) => <Banner key={w} tone="info" title={w.startsWith('Top up') ? 'Partway through' : 'Before you shop'}>{w}.</Banner>)}
       <Card className="px-4 py-1.5">
         <Switch label="Tight week" hint="Spend the least at the till, even if bigger packs would save later"
           checked={!!r.plan.tightWeek} onChange={(v) => !busy && onTight(v)} />
@@ -189,7 +188,7 @@ function PlanView({ r, recipes, settings, today, busy, onOpen, onTight, onLunche
         ))}
       </div>
 
-      <SundayPrep meals={r.meals} recipes={recipes} startDate={r.plan.startDate} />
+      <SundayPrep meals={r.meals} recipes={recipes} startDate={r.plan.startDate} lastDay={planLastDay(r.plan)} />
     </div>
   );
 }
@@ -222,15 +221,17 @@ function WeekCost({ totals: t, healthWeightCentsPerDay }: { totals: PlanTotals; 
 }
 
 /** What to make ahead on Sunday (smoothie packs, packed lunches, batch dishes). Nothing shows when there's nothing to prep. */
-function SundayPrep({ meals, recipes, startDate }: { meals: PlannedMeal[]; recipes: Map<string, Recipe>; startDate: ISODate }) {
-  const prep = useMemo(() => sundayPrep(meals, recipes, startDate), [meals, recipes, startDate]);
-  if (!prep.items.length) return null;
+function SundayPrep({ meals, recipes, startDate, lastDay }: { meals: PlannedMeal[]; recipes: Map<string, Recipe>; startDate: ISODate; lastDay: ISODate }) {
+  const preps = useMemo(() => sundayPreps(meals, recipes, startDate, lastDay), [meals, recipes, startDate, lastDay]);
+  if (!preps.length) return null;
   return (
     <>
       <SectionTitle>Sunday prep</SectionTitle>
-      <Card className="divide-y divide-line-soft">
+      <div className="flex flex-col gap-2.5">
+      {preps.map((prep) => (
+      <Card key={prep.sunday} className="divide-y divide-line-soft">
         <p className="m-0 px-4 py-3 text-sm text-muted">Make these on {fmtDate(prep.sunday)} so weekday mornings and packed lunches are quick.</p>
-        <ul className="m-0 list-none p-0" aria-label="Sunday prep">
+        <ul className="m-0 list-none p-0" aria-label={preps.length > 1 ? `Sunday prep, ${fmtDate(prep.sunday)}` : 'Sunday prep'}>
           {prep.items.map((it) => (
             <li key={it.recipeId} className="flex min-h-14 items-center justify-between gap-3 border-t border-line-soft px-4 py-2.5">
               <span className="flex min-w-0 flex-col">
@@ -244,6 +245,8 @@ function SundayPrep({ meals, recipes, startDate }: { meals: PlannedMeal[]; recip
           ))}
         </ul>
       </Card>
+      ))}
+      </div>
     </>
   );
 }

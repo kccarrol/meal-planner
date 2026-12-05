@@ -10,9 +10,8 @@ import { db } from '../data/db';
 import { todayISO, useIngredients, useSettings } from '../data/hooks';
 import type { Id, ShoppingItem } from '../data/schema';
 import { addExtra, doneShopping, lastUses, removeItem, setPrice, storageFor, storeLists, toggleBought, type ListRow, type StoreList } from '../data/shopping';
-import { addDays, weekStart } from '../domain/dates';
 import { formatCents } from '../domain/money';
-import { planForWeek } from '../planner/plans';
+import { plansAround } from '../planner/plans';
 import { refreshList, replanFromToday } from '../planner/week';
 import { planLastDay } from '../planner/weekPrefs';
 import { fmtDate } from './mealText';
@@ -27,14 +26,14 @@ export function ShopScreen() {
   const settings = useSettings();
   const ings = useIngredients();
   const today = todayISO();
-  const thisWeek = weekStart(today, settings?.shoppingDay ?? 'sat');
   const data = useLiveQuery(async () => {
-    const r = (await planForWeek(db, thisWeek)) ?? (await planForWeek(db, addDays(thisWeek, 7)));
+    const around = await plansAround(db, today);
+    const r = around.now ?? around.upcoming;
     if (!r) return null;
     const ids = [...new Set(r.meals.map((m) => m.recipeId).filter((x): x is Id => !!x))];
     const [stores, lines] = await Promise.all([db.stores.orderBy('sortOrder').toArray(), db.recipeIngredients.where('recipeId').anyOf(ids).toArray()]);
     return { r, stores, lines };
-  }, [thisWeek]);
+  }, [today]);
   const [storeIdx, setStoreIdx] = useState(0);
   const [priceFor, setPriceFor] = useState<ShoppingItem | null>(null);
   const [extra, setExtra] = useState('');

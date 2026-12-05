@@ -1,11 +1,11 @@
 // Making a week's plan from the database and saving it (PLAN §4, M5a). The search runs in a Web Worker (worker.ts)
 // so the screen stays responsive; where workers aren't available (tests), it runs in place.
 import type { MealPlannerDB } from '../data/db';
-import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem, WeekPrefs } from '../data/schema';
+import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem, Weekday, WeekPrefs } from '../data/schema';
 import { newId } from '../data/ids';
-import { addDays } from '../domain/dates';
+import { addDays, weekStart, weekdayOf } from '../domain/dates';
 import { withSettingsDefaults } from './defaults';
-import { isUsualWeek } from './weekPrefs';
+import { isUsualWeek, planDays, planLastDay, WEEK_DAYS } from './weekPrefs';
 import { plan, type LunchOverride, type Option, type PlannerInput, type PlanResult } from './engine';
 
 export interface PlanOptions {
@@ -30,10 +30,13 @@ export async function buildPlannerInput(db: MealPlannerDB, o: PlanOptions): Prom
       db.ingredients.toArray(), db.recipes.toArray(), db.recipeIngredients.toArray(), db.inventoryLots.toArray(),
       db.prices.toArray(), db.stores.orderBy('sortOrder').toArray(), db.ratings.toArray()
     ]);
-    // last week's dinners, so this week leans away from them
-    const lastWeek = await db.mealPlans.where('startDate').equals(addDays(o.startDate, -7)).first();
+    // the last week of dinners before this plan (from the plan before it, however long), so this one leans away from them
+    const before = (await db.mealPlans.where('startDate').below(o.startDate).toArray()).sort((a, b) => b.startDate.localeCompare(a.startDate));
+    const lastWeek = before.find((p) => p.status !== 'draft') ?? before[0];
+    const weekBefore = addDays(o.startDate, -7);
     const lastWeekDinners = lastWeek
-      ? (await db.plannedMeals.where('planId').equals(lastWeek.id).toArray()).filter((m) => m.slot === 'dinner' && m.recipeId).map((m) => m.recipeId!)
+      ? (await db.plannedMeals.where('planId').equals(lastWeek.id).toArray())
+        .filter((m) => m.slot === 'dinner' && m.recipeId && m.date >= weekBefore).map((m) => m.recipeId!)
       : [];
     return {
       startDate: o.startDate,
@@ -189,4 +192,38 @@ export async function loadPlan(db: MealPlannerDB, planId: Id): Promise<PlanRecor
     db.plannedMeals.where('planId').equals(planId).toArray(), db.shoppingItems.where('planId').equals(planId).toArray()
   ]);
   return { plan: p, meals, shopping };
+}
+
+/**
+ * The plans around today, whatever their length: `now` covers today; `upcoming` is the next to start after today.
+ * A date with several plans uses the active one, else its latest draft (as `planForWeek`).
+ */
+export async function plansAround(db: MealPlannerDB, today: ISODate): Promise<{ now?: PlanRecords; upcoming?: PlanRecords; latest?: MealPlan }> {
+  const all = await db.mealPlans.toArray();
+  const byStart = new Map<ISODate, MealPlan>();
+  for (const p of all.sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? ''))) {
+    const had = byStart.get(p.startDate);
+    if (!had || had.status !== 'active' || p.status === 'active') byStart.set(p.startDate, p);
+  }
+  const plans = [...byStart.values()].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const nowPlan = plans.filter((p) => p.startDate <= today && planLastDay(p) >= today).pop();
+  const upcomingPlan = plans.find((p) => p.startDate > today);
+  const records = async (p?: MealPlan) => (p ? loadPlan(db, p.id) : undefined);
+  const latest = plans.filter((p) => p.status !== 'draft' || p.startDate <= today).reduce<MealPlan | undefined>(
+    (m, p) => (!m || planLastDay(p) > planLastDay(m) ? p : m), undefined);
+  return { now: await records(nowPlan), upcoming: await records(upcomingPlan), ...(latest ? { latest } : {}) };
+}
+
+/**
+ * Where the next plan starts. Normally the shopping day (today, if it is one). A plan that runs past that day pushes
+ * the next one to the day after it ends, and so does a plan longer than a week that ends around now: its end is the
+ * household's next shopping trip.
+ */
+export function nextPlanStart(today: ISODate, shoppingDay: Weekday, latest?: MealPlan): ISODate {
+  const base = weekdayOf(today) === shoppingDay ? today : addDays(weekStart(today, shoppingDay), 7);
+  if (!latest) return base;
+  const after = addDays(planLastDay(latest), 1);
+  if (after > base) return after;
+  if (planDays(latest.week) > WEEK_DAYS && after >= today) return after;
+  return base;
 }

@@ -5,11 +5,13 @@ import { plannedPeople, type Person } from '../domain/portions';
 
 export const WEEK_DAYS = 7;
 export const MIN_PLAN_DAYS = 2;
+/** Longest plan: two weeks, for a household that shops less often than weekly. */
+export const MAX_PLAN_DAYS = 14;
 
-/** How many days the plan covers, from its first day: the whole week unless the walkthrough said fewer. */
+/** How many days the plan covers, from its first day: a week unless the walkthrough said otherwise (2–14). */
 export function planDays(w?: WeekPrefs): number {
   const n = Math.round(w?.days ?? WEEK_DAYS);
-  return Number.isFinite(n) ? Math.min(WEEK_DAYS, Math.max(MIN_PLAN_DAYS, n)) : WEEK_DAYS;
+  return Number.isFinite(n) ? Math.min(MAX_PLAN_DAYS, Math.max(MIN_PLAN_DAYS, n)) : WEEK_DAYS;
 }
 
 /** The last day a plan covers. */
