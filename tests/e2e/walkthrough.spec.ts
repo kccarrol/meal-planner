@@ -14,13 +14,18 @@ test('plan a week with the walkthrough: answers, a picked dish, the plan, then t
   await page.getByRole('group', { name: 'Meals to plan' }).getByRole('button', { name: 'Snacks' }).click();
   const nights = page.getByRole('group', { name: 'Nights off from cooking' }).getByRole('button');
   await nights.last().click();
-  await expect(page.getByTestId('week-summary')).toHaveText('4 people · breakfast, lunch, dinner · 6 dinners to cook');
+  await expect(page.getByTestId('week-summary')).toHaveText('7 days · 4 people · breakfast, lunch, dinner · 6 dinners to cook');
   // nobody eating blocks the next step
   for (const chip of await page.getByRole('group', { name: 'Who’s eating' }).getByRole('button').all()) await chip.click();
   await page.getByRole('button', { name: 'Fewer guests' }).click();
   await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
   for (const chip of await page.getByRole('group', { name: 'Who’s eating' }).getByRole('button').all()) await chip.click();
   await page.getByRole('button', { name: 'More guests' }).click();
+  // a 6-day plan: the night off was its last day, so it drops out
+  await page.getByRole('combobox', { name: 'Plan through' }).selectOption('6');
+  await expect(page.getByTestId('week-summary')).toHaveText('6 days · 4 people · breakfast, lunch, dinner · 6 dinners to cook');
+  await nights.last().click();
+  await expect(page.getByTestId('week-summary')).toHaveText('6 days · 4 people · breakfast, lunch, dinner · 5 dinners to cook');
   await page.getByRole('button', { name: 'Next' }).click();
 
   // 2. Dishes you want
@@ -41,10 +46,12 @@ test('plan a week with the walkthrough: answers, a picked dish, the plan, then t
   await page.getByRole('main').locator('button[aria-expanded]').nth(1).click();
   await expect(page.getByTestId('meal-1:dinner')).toContainText(title);
   await expect(page.getByTestId('meal-1:dinner')).toContainText('Kept');
-  await expect(page.getByTestId('meal-6:dinner')).toHaveCount(0);
-  await page.getByRole('main').locator('button[aria-expanded]').nth(6).click();
-  await expect(page.getByTestId('meal-6:dinner')).toHaveCount(0);   // the night off
-  await expect(page.getByTestId('meal-6:snack')).toHaveCount(0);
+  const dayCards = page.getByRole('main').locator('button[aria-expanded]');
+  await expect(dayCards).toHaveCount(6);                            // a 6-day plan
+  await dayCards.nth(5).click();
+  await expect(page.getByTestId('meal-5:dinner')).toHaveCount(0);   // the night off
+  await expect(page.getByTestId('meal-5:breakfast')).toHaveCount(1);
+  await expect(page.getByTestId('meal-5:snack')).toHaveCount(0);
 
   // Back and forward with the same answers keeps the plan (no re-making)
   await page.getByRole('button', { name: 'Back' }).click();

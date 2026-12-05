@@ -2,9 +2,8 @@
 // PLAN-15, PLAN-22, PLAN-23, INV-5.
 import type { MealPlannerDB } from '../data/db';
 import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem } from '../data/schema';
-import { addDays } from '../domain/dates';
 import { isYoung, STAPLE, TODDLER_MILK_ML } from '../domain/portions';
-import { weekPeople } from './weekPrefs';
+import { planLastDay, weekPeople } from './weekPrefs';
 import type { LunchOverride, Option, PlannerInput, PlanResult } from './engine';
 import { planFixed } from './engine';
 import { assignmentOf, buildPlannerInput, loadPlan, runPlanner, toRecords, type PlanRecords } from './plans';
@@ -131,7 +130,7 @@ export async function autoComplete(db: MealPlannerDB, today: ISODate): Promise<n
 /** A finished week with meals assumed made, waiting for "How did last week go?". */
 export async function weekToCheck(db: MealPlannerDB, today: ISODate): Promise<{ plan: MealPlan; meals: PlannedMeal[] } | undefined> {
   const plans = (await db.mealPlans.where('status').equals('active').toArray())
-    .filter((p) => addDays(p.startDate, 6) < today).sort((a, b) => a.startDate.localeCompare(b.startDate));
+    .filter((p) => planLastDay(p) < today).sort((a, b) => a.startDate.localeCompare(b.startDate));
   for (const p of plans) {
     const meals = (await db.plannedMeals.where('planId').equals(p.id).toArray()).filter((m) => m.outcome === 'unknown' || m.outcome === 'planned');
     return { plan: p, meals: meals.sort((a, b) => a.date.localeCompare(b.date) || a.slotKey.localeCompare(b.slotKey)) };

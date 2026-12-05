@@ -18,6 +18,7 @@ import type { LunchOverride } from '../../planner/engine';
 import { generatePlan, planForWeek, type PlanRecords } from '../../planner/plans';
 import { dayList, sundayPrep } from '../../planner/prep';
 import { changeLunches } from '../../planner/week';
+import { planLastDay } from '../../planner/weekPrefs';
 import { fmtDate, mealOrder, servingsText } from '../mealText';
 import { DayCard } from './DayCard';
 import { MealSheet, personNames, SwapSheet } from './MealSheets';
@@ -66,7 +67,7 @@ export function PlanScreen() {
   const planId = current.plan.id;
   return (
     <>
-      <ScreenHeader eyebrow={`${fmtDate(current.plan.startDate)} – ${fmtDate(addDays(current.plan.startDate, 6))}`} title="Week plan"
+      <ScreenHeader eyebrow={`${fmtDate(current.plan.startDate)} – ${fmtDate(planLastDay(current.plan))}`} title="Week plan"
         action={current.plan.status === 'draft' && !busy ? <LinkButton to="/plan/new" variant="quiet" className="!px-3">Start over</LinkButton> : undefined} />
       <PlanEditor r={current} recipes={recipes} settings={settings} today={today} busy={busy} run={run} />
       {error && <div className="mt-3"><Banner tone="orange" title="That didn’t work">{error}</Banner></div>}

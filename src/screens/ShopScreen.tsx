@@ -14,6 +14,7 @@ import { addDays, weekStart } from '../domain/dates';
 import { formatCents } from '../domain/money';
 import { planForWeek } from '../planner/plans';
 import { refreshList, replanFromToday } from '../planner/week';
+import { planLastDay } from '../planner/weekPrefs';
 import { fmtDate } from './mealText';
 
 /** Share of this store's rows that are in the cart. */
@@ -76,7 +77,7 @@ export function ShopScreen() {
 
   return (
     <>
-      <ScreenHeader eyebrow={`For ${fmtDate(r.plan.startDate)} – ${fmtDate(addDays(r.plan.startDate, 6))}`} title="Shopping" />
+      <ScreenHeader eyebrow={`For ${fmtDate(r.plan.startDate)} – ${fmtDate(planLastDay(r.plan))}`} title="Shopping" />
       {lists.length > 1 && (
         <div role="tablist" aria-label="Stores" className="mb-3 flex gap-2">
           {lists.map((l, i) => (

@@ -1,6 +1,19 @@
 // This week's answers from the "Plan a week" walkthrough (PLAN-25): who's eating and which meals are planned.
 import type { ISODate, MealType, Settings, WeekPrefs } from '../data/schema';
+import { addDays } from '../domain/dates';
 import { plannedPeople, type Person } from '../domain/portions';
+
+export const WEEK_DAYS = 7;
+export const MIN_PLAN_DAYS = 2;
+
+/** How many days the plan covers, from its first day: the whole week unless the walkthrough said fewer. */
+export function planDays(w?: WeekPrefs): number {
+  const n = Math.round(w?.days ?? WEEK_DAYS);
+  return Number.isFinite(n) ? Math.min(WEEK_DAYS, Math.max(MIN_PLAN_DAYS, n)) : WEEK_DAYS;
+}
+
+/** The last day a plan covers. */
+export const planLastDay = (p: { startDate: ISODate; week?: WeekPrefs }) => addDays(p.startDate, planDays(p.week) - 1);
 
 /** A guest is planned as an adult with a middle-of-the-range calorie reference. */
 export const GUEST_KCAL = 2200;
@@ -39,5 +52,5 @@ export function partOfDayOff(w: WeekPrefs | undefined, date: ISODate): boolean {
 
 /** True when the answers change nothing, so the plan needn't store them. */
 export function isUsualWeek(w?: WeekPrefs): boolean {
-  return !w || (!w.away?.length && !w.guests && !w.mealsOff?.length && !w.noDinner?.length);
+  return !w || (!w.away?.length && !w.guests && !w.mealsOff?.length && !w.noDinner?.length && planDays(w) === WEEK_DAYS);
 }

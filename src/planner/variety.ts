@@ -1,7 +1,7 @@
 // Variety, favorites and house rules (PLAN §4.9, DESIGN §4a): the part of a plan's score that is about which dishes
 // appear how often, not about cost or nutrition.
 import type { SlotDef, Violation } from './types';
-import { type Assignment, type Ctx, DAYS, EASY_NIGHT_MAX_MIN, recipeOf } from './context';
+import { type Assignment, type Ctx, EASY_NIGHT_MAX_MIN, recipeOf } from './context';
 
 /** Cents added for repetition (less for favorites), and the house rules a plan breaks. */
 export function varietyAndRules(ctx: Ctx, a: Assignment, complete: boolean): { cents: number; violations: Violation[] } {
@@ -36,7 +36,7 @@ export function varietyAndRules(ctx: Ctx, a: Assignment, complete: boolean): { c
     variety += (v.recipeAppearancePenaltyCents * extra * (extra + 1)) / 2;
   }
   // the same dish twice in one day (leftovers included), e.g. fried rice for lunch and dinner
-  for (let d = 0; d < DAYS; d++) {
+  for (let d = 0; d < ctx.days; d++) {
     const seen = new Map<string, number>();
     for (const slot of ctx.slots) {
       if (slot.day !== d) continue;

@@ -8,7 +8,9 @@ import { realInput } from './fixtures';
 import { placePicks } from './picks';
 import { planForWeek } from './plans';
 import { answersFromPlan, planFromAnswers, tidyWeek, type WeekAnswers } from './walkthrough';
-import { isUsualWeek, weekPeople } from './weekPrefs';
+import { isUsualWeek, planDays, planLastDay, weekPeople } from './weekPrefs';
+import { weekToCheck } from './week';
+import { acceptPlan } from './edits';
 
 const week = '2026-12-05';  // a Saturday: day 2 is Monday
 const recipe = (title: string) => realInput().recipes.find((r) => r.title === title)!;
@@ -39,6 +41,29 @@ describe('week answers in the planner', () => {
     const dinner = r.meals.find((m) => m.slot.key === '0:dinner')!;
     expect(dinner.portions.map((p) => p.personId).sort()).toEqual(['adult1', 'adult2', 'guest1']);
     expect(r.evaluation.violations.filter((v) => v.rule === 'calories')).toEqual([]);
+  });
+});
+
+describe('shorter plans', () => {
+  it('a 5-day plan has meals only for those days, keeps the rules, and costs less than the whole week', () => {
+    const full = plan(realInput());
+    const short = plan(realInput({ week: { days: 5 } }));
+    expect(Math.max(...short.meals.map((m) => m.slot.day))).toBe(4);
+    expect(short.meals.filter((m) => m.slot.mealType === 'dinner')).toHaveLength(5);
+    expect(short.evaluation.violations).toEqual([]);
+    expect(short.evaluation.dayScores).toHaveLength(5);
+    expect(short.evaluation.cashCents).toBeLessThan(full.evaluation.cashCents);
+    expect(prepare(realInput({ week: { days: 5 } })).planEnd).toBe('2026-12-09');
+  });
+
+  it('plan length is clamped to 2–7 days and stored only when shorter than a week', () => {
+    expect(planDays()).toBe(7);
+    expect(planDays({ days: 1 })).toBe(2);
+    expect(planDays({ days: 12 })).toBe(7);
+    expect(tidyWeek({ days: 7 })).toEqual({});
+    expect(tidyWeek({ days: 4 })).toEqual({ days: 4 });
+    expect(isUsualWeek({ days: 4 })).toBe(false);
+    expect(planLastDay({ startDate: week, week: { days: 3 } })).toBe('2026-12-07');
   });
 });
 
@@ -141,12 +166,24 @@ describe('planning from the walkthrough', () => {
     const d = await ready();
     const pick = anyDinner(1);
     const a = answers({
-      week: tidyWeek({ away: [], guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'] }), tightWeek: true,
+      week: tidyWeek({ away: [], guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'], days: 6 }), tightWeek: true,
       picks: [{ recipeId: pick.id, mealType: 'dinner', date: '2026-12-09' }], daycareClosed: ['2026-12-08']
     });
-    expect(a.week).toEqual({ guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'] });
+    expect(a.week).toEqual({ guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'], days: 6 });
     await planFromAnswers(d, a, { seed: 1, timeBudgetMs: 150 });
     expect(answersFromPlan((await planForWeek(d, week))!)).toEqual(a);
+  });
+
+  it('a short plan is saved with its length; its end-of-week check comes the day after it ends', async () => {
+    const d = await ready();
+    const { records } = await planFromAnswers(d, answers({ week: { days: 4 } }), { seed: 1, timeBudgetMs: 150 });
+    expect(records.plan.week).toEqual({ days: 4 });
+    expect(records.meals.every((m) => m.date <= '2026-12-08')).toBe(true);
+    await acceptPlan(d, records.plan.id);
+    expect(await weekToCheck(d, '2026-12-08')).toBeUndefined();
+    expect((await weekToCheck(d, '2026-12-09'))?.plan.id).toBe(records.plan.id);
+    const shuffled = await shuffleRest(d, records.plan.id, week, 3);
+    expect(shuffled.meals.every((m) => m.date <= '2026-12-08')).toBe(true);
   });
 
   it('refuses a week with nobody eating', async () => {

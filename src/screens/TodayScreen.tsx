@@ -14,6 +14,7 @@ import { pantryRows } from '../data/inventory';
 import type { Id, ISODate, PlannedMeal, Recipe } from '../data/schema';
 import { addDays, weekStart, weekdayOf } from '../domain/dates';
 import { planForWeek } from '../planner/plans';
+import { planLastDay } from '../planner/weekPrefs';
 import { confirmWeek, isMade, OUTCOME_LABEL, outcomeOf, replanFromToday, setOutcome, weekToCheck, type Outcome } from '../planner/week';
 import { fmtDate, mealOrder, OutcomeTag, slotLabel } from './mealText';
 
@@ -70,7 +71,7 @@ export function TodayScreen() {
         {check && (
           <Banner tone="brand" title="How did last week go?"
             action={<Button variant="secondary" onClick={() => setChecking(true)}>Check</Button>}>
-            {`${fmtDate(check.plan.startDate)} – ${fmtDate(addDays(check.plan.startDate, 6))}: we counted every meal as made. Fix any that weren’t.`}
+            {`${fmtDate(check.plan.startDate)} – ${fmtDate(planLastDay(check.plan))}: we counted every meal as made. Fix any that weren’t.`}
           </Banner>
         )}
 
@@ -107,7 +108,11 @@ export function TodayScreen() {
               </Card>
             </section>
           ) : (
-            <EmptyState title="Nothing planned today">The week’s plan starts {fmtDate(active.plan.startDate)}.</EmptyState>
+            <EmptyState title="Nothing planned today">
+              {today > planLastDay(active.plan)
+                ? `This week’s plan ended ${fmtDate(planLastDay(active.plan))}. The next one starts on shopping day, ${fmtDate(addDays(thisWeek, 7))}.`
+                : today < active.plan.startDate ? `The week’s plan starts ${fmtDate(active.plan.startDate)}.` : 'No meals are planned for today.'}
+            </EmptyState>
           )
         ) : !shoppingDay && (
           <EmptyState title="No plan for this week">

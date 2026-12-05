@@ -195,6 +195,8 @@ export interface WeekPrefs {
   mealsOff?: MealType[];
   /** Eating out or not cooking: no dinner planned on these dates. */
   noDinner?: ISODate[];
+  /** How many days the plan covers, from shopping day (2–7). Missing = the whole week. */
+  days?: number;
 }
 
 export interface MealPlan {

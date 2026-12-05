@@ -4,7 +4,7 @@ import type { ISODate, WeekPrefs } from '../data/schema';
 import { newId } from '../data/ids';
 import type { LunchOverride } from './engine';
 import { placePicks, type Pick } from './picks';
-import { weekPeople } from './weekPrefs';
+import { planDays, WEEK_DAYS, weekPeople } from './weekPrefs';
 import { buildPlannerInput, runPlanner, savePlan, toRecords, type PlanRecords } from './plans';
 
 export interface WeekAnswers {
@@ -56,6 +56,7 @@ export function tidyWeek(w: WeekPrefs): WeekPrefs {
     ...(w.away?.length ? { away: w.away } : {}),
     ...(w.guests ? { guests: w.guests } : {}),
     ...(w.mealsOff?.length ? { mealsOff: w.mealsOff } : {}),
-    ...(w.noDinner?.length ? { noDinner: [...w.noDinner].sort() } : {})
+    ...(w.noDinner?.length ? { noDinner: [...w.noDinner].sort() } : {}),
+    ...(planDays(w) < WEEK_DAYS ? { days: planDays(w) } : {})
   };
 }

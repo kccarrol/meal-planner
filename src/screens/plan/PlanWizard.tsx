@@ -15,7 +15,7 @@ import { acceptPlan, shuffleRest, underWay } from '../../planner/edits';
 import type { Pick } from '../../planner/picks';
 import { planForWeek, type PlanRecords } from '../../planner/plans';
 import { answersFromPlan, planFromAnswers, tidyWeek, type WeekAnswers } from '../../planner/walkthrough';
-import { MAX_GUESTS, weekPeople } from '../../planner/weekPrefs';
+import { MAX_GUESTS, MIN_PLAN_DAYS, planDays, WEEK_DAYS, weekPeople } from '../../planner/weekPrefs';
 import { useRecipeCards } from '../recipes/useRecipes';
 import { fmtDate } from '../mealText';
 import { personNames } from './MealSheets';
@@ -56,17 +56,20 @@ function Wizard({ settings, today, existing, initial }: { settings: Settings; to
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => { top.current?.closest('main')?.scrollTo(0, 0); }, [step]);
 
-  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(a.startDate, i)), [a.startDate]);
+  const length = planDays(a.week);
+  const days = useMemo(() => Array.from({ length }, (_, i) => addDays(a.startDate, i)), [a.startDate, length]);
   const people = weekPeople(settings, a.week);
   const off = new Set(a.week.mealsOff ?? []);
   const daycareDays = days.filter((d) => hasDaycare(settings, d) && d >= today);
   const kidsHome = weekPeople(settings, { away: a.week.away }).some((p) => p.kind === 'child');
   const showDaycare = daycareDays.length > 0 && kidsHome && !off.has('lunch');
   /** What the planner gets: tidy answers, no daycare-closed days that can't matter. */
+  const inPlan = new Set(days);
   const final: WeekAnswers = {
-    ...a, week: tidyWeek(a.week),
+    ...a, week: tidyWeek({ ...a.week, noDinner: a.week.noDinner?.filter((d) => inPlan.has(d)) }),
     daycareClosed: showDaycare ? a.daycareClosed.filter((d) => daycareDays.includes(d)) : [],
-    picks: a.picks.filter((p) => !off.has(p.mealType))
+    // a pick for a day the plan no longer covers goes on any day that suits it
+    picks: a.picks.filter((p) => !off.has(p.mealType)).map(({ date, ...p }) => (date && inPlan.has(date) ? { ...p, date } : p))
   };
   const key = JSON.stringify(final);
   const replaces = existing?.plan.status === 'active' && existing.plan.startDate === a.startDate;
@@ -89,7 +92,7 @@ function Wizard({ settings, today, existing, initial }: { settings: Settings; to
           {step < 3 && <LinkButton to="/plan" variant="quiet" className="!min-h-9 !px-2 text-sm">Cancel</LinkButton>}
         </div>
         <h1 className="m-0 font-display text-[28px] font-bold leading-tight">{STEPS[step]}</h1>
-        <span className="text-[13px] text-muted">{fmtDate(a.startDate)} – {fmtDate(addDays(a.startDate, 6))}</span>
+        <span className="text-[13px] text-muted">{fmtDate(a.startDate)} – {fmtDate(days[days.length - 1]!)}{length < WEEK_DAYS ? ` · ${length} days` : ''}</span>
         <div className="mt-2 grid grid-cols-4 gap-1.5" aria-hidden>
           {STEPS.map((s, i) => <span key={s} className={`h-1.5 rounded-full ${i <= step ? 'bg-brand' : 'bg-line'}`} />)}
         </div>
@@ -99,7 +102,7 @@ function Wizard({ settings, today, existing, initial }: { settings: Settings; to
         {step === 0 && <WeekStep a={a} setA={setA} settings={settings} days={days} daycareDays={showDaycare ? daycareDays : []} replaces={replaces} />}
         {step === 1 && <PicksStep a={a} setA={setA} days={days} />}
         {step === 2 && <ReviewStep settings={settings} today={today} start={a.startDate} notes={notes} busy={busy} run={run} made={madeKey === key} />}
-        {step === 3 && <ListStep start={a.startDate} />}
+        {step === 3 && <ListStep start={a.startDate} end={days[days.length - 1]!} />}
       </div>
 
       {error && <div className="mt-4"><Banner tone="orange" title={step === 2 ? 'The plan couldn’t be made' : 'That didn’t work'}>{error}</Banner></div>}
@@ -147,7 +150,7 @@ function WeekStep({ a, setA, settings, days, daycareDays, replaces }: {
   const setWeek = (p: Partial<WeekAnswers['week']>) => setA((x) => ({ ...x, week: { ...x.week, ...p } }));
   const toggle = <T,>(arr: T[] | undefined, v: T) => (arr ?? []).includes(v) ? (arr ?? []).filter((y) => y !== v) : [...(arr ?? []), v];
   const eating = household.filter((p) => !away.has(p.id)).length + guests;
-  const dinners = off.has('dinner') ? 0 : 7 - noDinner.size;
+  const dinners = off.has('dinner') ? 0 : days.filter((d) => !noDinner.has(d)).length;
   const planned = MEALS.filter((m) => !off.has(m.value)).map((m) => m.label.toLowerCase());
 
   return (
@@ -156,6 +159,21 @@ function WeekStep({ a, setA, settings, days, daycareDays, replaces }: {
       {replaces && (
         <Banner tone="orange" title="This week already has a plan">You approved it already. A new plan replaces it and its shopping list.</Banner>
       )}
+
+      <SectionTitle>How long</SectionTitle>
+      <label className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-line bg-surface px-3.5 py-2 shadow-card">
+        <span className="flex flex-col">
+          <span className="text-[15px]">Plan through</span>
+          <span className="text-[13px] text-muted">Away for the end of the week? Plan fewer days.</span>
+        </span>
+        <select value={days.length} aria-label="Plan through"
+          onChange={(e) => setWeek({ days: Number(e.target.value) })}
+          className="min-h-11 rounded-2xl border border-control bg-surface px-3 text-[16px] text-ink">
+          {Array.from({ length: WEEK_DAYS - MIN_PLAN_DAYS + 1 }, (_, i) => WEEK_DAYS - i).map((n) => (
+            <option key={n} value={n}>{fmtDate(addDays(a.startDate, n - 1))} · {n} days</option>
+          ))}
+        </select>
+      </label>
 
       <SectionTitle>Who’s eating</SectionTitle>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Who’s eating">
@@ -217,7 +235,7 @@ function WeekStep({ a, setA, settings, days, daycareDays, replaces }: {
 
       <p className="mb-0 mt-4 text-[13px] text-muted" data-testid="week-summary">
         {eating === 0 ? 'Nobody is eating yet.'
-          : `${eating} ${eating === 1 ? 'person' : 'people'} · ${planned.length ? planned.join(', ') : 'no meals'}${planned.includes('dinner') ? ` · ${dinners} ${dinners === 1 ? 'dinner' : 'dinners'} to cook` : ''}`}
+          : `${days.length} days · ${eating} ${eating === 1 ? 'person' : 'people'} · ${planned.length ? planned.join(', ') : 'no meals'}${planned.includes('dinner') ? ` · ${dinners} ${dinners === 1 ? 'dinner' : 'dinners'} to cook` : ''}`}
       </p>
     </>
   );
@@ -362,7 +380,7 @@ function ReviewBar({ start, today, busy, made, onBack, run, onDone }: {
 
 // ---------------------------------------------------------------- step 4: the shopping list
 
-function ListStep({ start }: { start: ISODate }) {
+function ListStep({ start, end }: { start: ISODate; end: ISODate }) {
   const ings = useIngredients();
   const data = useLiveQuery(async () => ({ r: await planForWeek(db, start), stores: await db.stores.orderBy('sortOrder').toArray() }), [start]);
   const [copied, setCopied] = useState<string | null>(null);
@@ -374,7 +392,7 @@ function ListStep({ start }: { start: ISODate }) {
   if (!data.r) return <Banner tone="orange" title="The plan is gone">Go back to the week plan and make a new one.</Banner>;
   const total = lists.reduce((t, l) => t + l.totalCents, 0);
   const count = lists.reduce((t, l) => t + l.aisles.reduce((n, x) => n + x.rows.length, 0), 0);
-  const text = listText(lists, `Groceries for ${fmtDate(start)} – ${fmtDate(addDays(start, 6))}`);
+  const text = listText(lists, `Groceries for ${fmtDate(start)} – ${fmtDate(end)}`);
   const share = async () => {
     try {
       if (navigator.share) { await navigator.share({ title: 'Shopping list', text }); setCopied('Shared'); return; }

@@ -8,7 +8,7 @@ import type { Person } from '../domain/portions';
 export type LunchOverride = { group: Group; mode: LunchMode | 'none' }[];
 
 export interface PlannerInput {
-  startDate: ISODate;                 // shopping day; the plan runs 7 days from here
+  startDate: ISODate;                 // shopping day; the plan runs 7 days from here (fewer when week.days says so)
   seed: number;
   settings: Settings;
   ingredients: Ingredient[];

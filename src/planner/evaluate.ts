@@ -10,7 +10,7 @@ import { isYoung, servingsFor, TODDLER_MILK_ML, withinCalorieBand } from '../dom
 import type { Evaluation, PersonDay, ShoppingLine, Side, Violation } from './types';
 import { varietyAndRules } from './variety';
 import {
-  DAYS, HARD, PRE_SHOP_TOPUP, SAFETY_REASONS, SIDES, SIDE_MIN_GAP_KCAL, SNACK_MIN_FACTOR, SNACK_SKIP_ABOVE, VEG_SIDE_BELOW, VEG_SIDE_G, UNSAFE,
+  HARD, PRE_SHOP_TOPUP, SAFETY_REASONS, SIDES, SIDE_MIN_GAP_KCAL, SNACK_MIN_FACTOR, SNACK_SKIP_ABOVE, VEG_SIDE_BELOW, VEG_SIDE_G, UNSAFE,
   ineligibleReason, recipeOf, rootSlot, slotName, slotServings, wantedServings, type Assignment, type Ctx
 } from './context';
 
@@ -58,7 +58,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   // toddler milk (a daily staple, counted in intake and cost)
   const milk = ctx.milkId ? ctx.ingredients.get(ctx.milkId) : undefined;
   const toddlers = ctx.people.filter(isYoung);
-  if (milk) for (let d = ctx.fromDay; d < DAYS; d++) for (const t of toddlers) addFood(d, t.id, milk, TODDLER_MILK_ML);
+  if (milk) for (let d = ctx.fromDay; d < ctx.days; d++) for (const t of toddlers) addFood(d, t.id, milk, TODDLER_MILK_ML);
 
   const cooked = new Map<string, number>(); // recipe slot → servings cooked
   const portions = new Map<string, Map<string, number>>();
@@ -187,7 +187,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   for (const x of sideDemand) push(x.key, x.ing.id, x.qty);
   for (const [key, grams] of vegSides) push(key, vegSide!.id, grams);
   if (milk && toddlers.length) {
-    for (let d = ctx.fromDay; d < DAYS; d++) {
+    for (let d = ctx.fromDay; d < ctx.days; d++) {
       demands.push({ ingredientId: milk.id, qty: TODDLER_MILK_ML * toddlers.length, order: d * 10, date: ctx.dates[d]!, slotKey: `${d}:milk`, day: d, mealType: 'breakfast' });
     }
   }
@@ -318,7 +318,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   const dayScores: number[] = [];
   const personDays: PersonDay[] = [];
   let healthPen = 0;
-  for (let d = 0; d < DAYS; d++) {
+  for (let d = 0; d < ctx.days; d++) {
     const ppl: { kcalRef: number; score: number }[] = [];
     for (const p of ctx.people) {
       const it = intake.get(intakeKey(d, p.id));
