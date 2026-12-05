@@ -4,17 +4,17 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRightIcon } from '../../components/icons';
-import { Banner, Button, Card, Chip, LinkButton, SectionTitle, SegmentedControl, StickyBar, Switch, Tag, TextField, useBusy } from '../../components/ui';
+import { Banner, Button, Card, ChoiceCard, Chip, LinkButton, SectionTitle, SegmentedControl, StickyBar, Switch, Tag, TextField, useBusy } from '../../components/ui';
 import { db } from '../../data/db';
 import { todayISO, useIngredients, useSettings } from '../../data/hooks';
 import type { ISODate, MealType, Recipe, Settings } from '../../data/schema';
 import { listText, storeLists } from '../../data/shopping';
-import { addDays, shortDay, weekdayOf } from '../../domain/dates';
+import { addDays, daysBetween, shortDay, weekdayOf } from '../../domain/dates';
 import { formatCents } from '../../domain/money';
-import { acceptPlan, shuffleRest, underWay } from '../../planner/edits';
+import { acceptPlan, shuffleRest } from '../../planner/edits';
 import type { Pick } from '../../planner/picks';
-import { nextPlanStart, planForWeek, plansAround } from '../../planner/plans';
-import { answersFromPlan, planFromAnswers, tidyWeek, type WeekAnswers } from '../../planner/walkthrough';
+import { planForWeek, plansAround, type PlanRecords } from '../../planner/plans';
+import { answersFromPlan, planFromAnswers, planTargets, tidyWeek, type PlanTarget, type WeekAnswers } from '../../planner/walkthrough';
 import { MAX_GUESTS, MAX_PLAN_DAYS, MIN_PLAN_DAYS, planDays, WEEK_DAYS, weekPeople } from '../../planner/weekPrefs';
 import { useRecipeCards } from '../recipes/useRecipes';
 import { fmtDate } from '../mealText';
@@ -34,20 +34,44 @@ const hasDaycare = (s: Settings, d: ISODate) => (s.lunchSchedule[weekdayOf(d)] ?
 export function PlanWizard() {
   const settings = useSettings();
   const today = todayISO();
-  const around = useLiveQuery(() => plansAround(db, today), [today]);
+  // read once: the choices are what there was when the walkthrough opened, not what it makes along the way
+  const [around, setAround] = useState<Awaited<ReturnType<typeof plansAround>>>();
+  useEffect(() => { void plansAround(db, today).then(setAround); }, [today]);
   if (!settings || !around) return null;
-  // a draft not yet under way is where "Start over" picks up; otherwise the next plan starts after any plan there is
-  const existing = around.now ?? around.upcoming;
-  const resume = existing && existing.plan.status === 'draft' && !underWay(existing, today) ? existing : undefined;
-  return <Wizard settings={settings} today={today} initial={resume ? answersFromPlan(resume) : blank(nextPlanStart(today, settings.shoppingDay, around.latest))} />;
+  const targets = planTargets(today, settings.shoppingDay, around);
+  const plans = new Map([around.now, around.upcoming].filter((r): r is PlanRecords => !!r).map((r) => [r.plan.id, r]));
+  // a draft not yet under way is where the walkthrough picks up; otherwise a new plan after every plan there is
+  const draft = targets.findIndex((t) => t.kind === 'redo' && t.status === 'draft' && !t.underWay);
+  const first = draft >= 0 ? draft : 0;
+  return <Wizard settings={settings} today={today} targets={targets} startAt={first} initial={answersFor(targets[first]!, plans)} plans={plans} />;
 }
 
 const blank = (startDate: ISODate): WeekAnswers => ({ startDate, week: {}, picks: [], daycareClosed: [], tightWeek: false });
 
-function Wizard({ settings, today, initial }: { settings: Settings; today: ISODate; initial: WeekAnswers }) {
+/** Starting answers for a choice: blank for a new plan; a redo starts from that plan's answers, for the days it still covers. */
+function answersFor(t: PlanTarget, plans: Map<string, PlanRecords>): WeekAnswers {
+  const r = t.kind === 'redo' ? plans.get(t.planId) : undefined;
+  if (t.kind === 'next' || !r) return blank(t.startDate);
+  const a = answersFromPlan(r);
+  if (!t.underWay) return a;
+  const left = daysBetween(t.startDate, t.end) + 1;
+  return {
+    ...a, startDate: t.startDate, picks: [],
+    week: tidyWeek({ ...a.week, days: Math.max(MIN_PLAN_DAYS, left), noDinner: a.week.noDinner?.filter((d) => d >= t.startDate) }),
+    daycareClosed: a.daycareClosed.filter((d) => d >= t.startDate)
+  };
+}
+
+function Wizard({ settings, today, targets, startAt, initial, plans }: {
+  settings: Settings; today: ISODate; targets: PlanTarget[]; startAt: number; initial: WeekAnswers; plans: Map<string, PlanRecords>;
+}) {
   const nav = useNavigate();
   const [step, setStep] = useState(0);
   const [a, setA] = useState<WeekAnswers>(initial);
+  const [ti, setTi] = useState(startAt);
+  const target = targets[ti]!;
+  const choose = (i: number) => { setTi(i); setA(answersFor(targets[i]!, plans)); };
+  const endBefore = target.kind === 'redo' && target.underWay ? target.planId : undefined;
   const [notes, setNotes] = useState<string[]>([]);
   const [madeKey, setMadeKey] = useState<string | null>(null);
   const { busy, error, run } = useBusy();
@@ -69,10 +93,10 @@ function Wizard({ settings, today, initial }: { settings: Settings; today: ISODa
     // a pick for a day the plan no longer covers goes on any day that suits it
     picks: a.picks.filter((p) => !off.has(p.mealType)).map(({ date: _date, ...p }) => p)
   };
-  const key = JSON.stringify(final);
+  const key = JSON.stringify({ final, endBefore });
 
   const make = () => run('Making your plan', async () => {
-    const r = await planFromAnswers(db, final);
+    const r = await planFromAnswers(db, final, endBefore ? { endBefore } : {});
     setNotes(r.notes);
     setMadeKey(key);
   });
@@ -96,7 +120,12 @@ function Wizard({ settings, today, initial }: { settings: Settings; today: ISODa
       </header>
 
       <div className="flex-1">
-        {step === 0 && <WeekStep a={a} setA={setA} settings={settings} days={days} daycareDays={showDaycare ? daycareDays : []} />}
+        {step === 0 && (
+          <>
+            {targets.length > 1 && <WhichPlan targets={targets} chosen={ti} onChoose={choose} />}
+            <WeekStep a={a} setA={setA} settings={settings} days={days} daycareDays={showDaycare ? daycareDays : []} />
+          </>
+        )}
         {step === 1 && <PicksStep a={a} setA={setA} />}
         {step === 2 && <ReviewStep settings={settings} today={today} start={a.startDate} notes={notes} busy={busy} run={run} made={madeKey === key} />}
         {step === 3 && <ListStep start={a.startDate} end={days[days.length - 1]!} />}
@@ -134,6 +163,28 @@ function Wizard({ settings, today, initial }: { settings: Settings; today: ISODa
 }
 
 // ---------------------------------------------------------------- step 1: this week
+
+/** A new plan after every plan there is, or a redo of one: shown only when there's already a plan. */
+function WhichPlan({ targets, chosen, onChoose }: { targets: PlanTarget[]; chosen: number; onChoose: (i: number) => void }) {
+  return (
+    <>
+      <SectionTitle className="mb-2 mt-0">Which plan</SectionTitle>
+      <div role="radiogroup" aria-label="Which plan" className="mb-4 flex flex-col gap-2">
+        {targets.map((t, i) => (
+          <ChoiceCard key={t.kind === 'next' ? 'next' : t.planId} checked={i === chosen} onClick={() => onChoose(i)}
+            label={t.kind === 'next' ? 'A new plan' : `Redo ${fmtDate(t.oldStart)} – ${fmtDate(t.end)}`}>
+            <span className="text-[13px] text-muted">
+              {t.kind === 'next' ? `Starts ${fmtDate(t.startDate)}, after the plans you have`
+                : t.underWay ? `Keeps what’s been made and bought; plans again from ${fmtDate(t.startDate)}`
+                : t.status === 'draft' ? 'Replaces this draft'
+                : 'Replaces it and its shopping list'}
+            </span>
+          </ChoiceCard>
+        ))}
+      </div>
+    </>
+  );
+}
 
 function WeekStep({ a, setA, settings, days, daycareDays }: {
   a: WeekAnswers; setA: (f: (x: WeekAnswers) => WeekAnswers) => void; settings: Settings; days: ISODate[]; daycareDays: ISODate[];
