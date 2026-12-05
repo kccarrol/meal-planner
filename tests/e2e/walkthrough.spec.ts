@@ -4,7 +4,7 @@ import { completeSetup } from './helpers';
 test('plan a week with the walkthrough: answers, a picked dish, the plan, then the list', async ({ page }) => {
   test.setTimeout(90_000);
   await completeSetup(page);
-  await page.getByRole('link', { name: 'Plan' }).click();
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await page.getByRole('link', { name: /^Plan the week from/ }).click();
 
   // 1. This week
@@ -70,7 +70,7 @@ test('plan a week with the walkthrough: answers, a picked dish, the plan, then t
 test('New plan on a draft opens the walkthrough with its answers; on an approved plan it offers a new plan or a redo', async ({ page }) => {
   test.setTimeout(90_000);
   await completeSetup(page);
-  await page.getByRole('link', { name: 'Plan' }).click();
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await page.getByRole('link', { name: /^Plan the week from/ }).click();
   await page.getByRole('button', { name: 'More guests' }).click();
   await page.getByRole('button', { name: 'More guests' }).click();
@@ -102,7 +102,7 @@ test('New plan on a draft opens the walkthrough with its answers; on an approved
 test('a two-week plan: 14 dinners on the list, a top-up note, the list for the fortnight, then 14 days on the Plan tab', async ({ page }) => {
   test.setTimeout(90_000);
   await completeSetup(page);
-  await page.getByRole('link', { name: 'Plan' }).click();
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await page.getByRole('link', { name: /^Plan the week from/ }).click();
   await page.getByRole('combobox', { name: 'Plan through' }).selectOption('14');
   await expect(page.getByTestId('week-summary')).toContainText('14 days');

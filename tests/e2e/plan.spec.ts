@@ -8,7 +8,7 @@ const mealTitle = async (page: Page, key: string) =>
 test('plan a week, keep and swap meals, shuffle the rest, and approve it', async ({ page }) => {
   test.setTimeout(90_000);
   await completeSetup(page);
-  await page.getByRole('link', { name: 'Plan' }).click();
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await expect(page.getByText('No plan yet')).toBeVisible();
   await page.getByRole('button', { name: 'Skip the questions · plan my usual week' }).click();
   await expect(page.getByTestId('plan-cash')).toContainText(/\$\d+\.\d\d groceries/, { timeout: 30_000 });
@@ -59,7 +59,7 @@ test('plan a week, keep and swap meals, shuffle the rest, and approve it', async
   // Approve
   await page.getByRole('button', { name: 'Looks good · make my list' }).click();
   await expect(page).toHaveURL(/\/shop$/);
-  await page.getByRole('link', { name: 'Plan' }).click();
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Go to the shopping list' })).toBeVisible();
 });
 
