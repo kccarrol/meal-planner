@@ -47,7 +47,7 @@ export function PlanScreen() {
   if (!current) {
     return (
       <>
-        <ScreenHeader eyebrow={`From ${fmtDate(newStart)}`} title="Week plan" />
+        <ScreenHeader eyebrow={`From ${fmtDate(newStart)}`} title="Week plan" action={busy ? undefined : <NewPlanLink />} />
         {busy ? <Making /> : (
           <EmptyState title="No plan yet">
             <p className="m-0 mb-3">A few quick questions about this week (who’s home, nights out, dishes you want), then the planner picks the rest from your recipes, using what you have first and spending as little as it can.</p>
@@ -68,7 +68,7 @@ export function PlanScreen() {
   return (
     <>
       <ScreenHeader eyebrow={`${fmtDate(current.plan.startDate)} – ${fmtDate(planLastDay(current.plan))}`} title="Week plan"
-        action={current.plan.status === 'draft' && !busy ? <LinkButton to="/plan/new" variant="quiet" className="!px-3">Start over</LinkButton> : undefined} />
+        action={busy ? undefined : <NewPlanLink />} />
       <PlanEditor r={current} recipes={recipes} settings={settings} today={today} busy={busy} run={run} />
       {error && <div className="mt-3"><Banner tone="orange" title="That didn’t work">{error}</Banner></div>}
 
@@ -89,6 +89,11 @@ export function PlanScreen() {
       </StickyBar>
     </>
   );
+}
+
+/** Always on the Plan screen: the walkthrough, for a new plan or a redo of one there is. */
+function NewPlanLink() {
+  return <LinkButton to="/plan/new" variant="quiet" className="!px-3">+ New plan</LinkButton>;
 }
 
 export function ShuffleButton({ disabled, onClick }: { disabled: boolean; onClick: () => void }) {

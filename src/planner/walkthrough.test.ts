@@ -9,7 +9,8 @@ import { placePicks } from './picks';
 import { nextPlanStart, planForWeek, plansAround } from './plans';
 import { perPlan } from './context';
 import type { MealPlan } from '../data/schema';
-import { answersFromPlan, planFromAnswers, tidyWeek, type WeekAnswers } from './walkthrough';
+import { answersFromPlan, planFromAnswers, planTargets, tidyWeek, type WeekAnswers } from './walkthrough';
+import { setOutcome } from './week';
 import { isUsualWeek, planDays, planLastDay, weekPeople } from './weekPrefs';
 import { weekToCheck } from './week';
 import { acceptPlan } from './edits';
@@ -60,7 +61,7 @@ describe('shorter plans', () => {
 
   it('plan length is clamped to 2–14 days and stored only when it isn’t a week', () => {
     expect(planDays()).toBe(7);
-    expect(planDays({ days: 1 })).toBe(2);
+    expect(planDays({ days: 1 })).toBe(1);   // only a plan ended early by a redo; the walkthrough offers 2 at least
     expect(planDays({ days: 12 })).toBe(12);
     expect(planDays({ days: 30 })).toBe(14);
     expect(tidyWeek({ days: 10 })).toEqual({ days: 10 });
@@ -241,6 +242,48 @@ describe('planning from the walkthrough', () => {
     expect((await plansAround(d, '2026-12-15')).latest?.id).toBe(records.plan.id);
     expect(await weekToCheck(d, '2026-12-14')).toBeUndefined();
     expect((await weekToCheck(d, '2026-12-15'))?.plan.id).toBe(records.plan.id);
+  });
+
+  it('New plan offers a plan after the last one, and a redo of each plan there is', async () => {
+    const d = await ready();
+    expect(planTargets(week, 'sat', await plansAround(d, week))).toEqual([{ kind: 'next', startDate: week }]);
+    const { records } = await planFromAnswers(d, answers(), { seed: 1, timeBudgetMs: 150 });
+    const t = planTargets(week, 'sat', await plansAround(d, week));
+    expect(t).toEqual([
+      { kind: 'next', startDate: '2026-12-12' },
+      { kind: 'redo', planId: records.plan.id, startDate: week, oldStart: week, end: '2026-12-11', status: 'draft', underWay: false }
+    ]);
+  });
+
+  it('a redo of a plan under way keeps what was made and starts again today; the old plan ends yesterday', async () => {
+    const d = await ready();
+    const { records } = await planFromAnswers(d, answers({ week: { guests: 1 } }), { seed: 1, timeBudgetMs: 150 });
+    await acceptPlan(d, records.plan.id);
+    const made = records.meals.find((m) => m.slotKey === '0:dinner')!;
+    await setOutcome(d, made.id, 'made', '2026-12-05');
+    const today = '2026-12-08';
+    const redo = planTargets(today, 'sat', await plansAround(d, today)).find((x) => x.kind === 'redo')!;
+    expect(redo).toMatchObject({ startDate: today, underWay: true, end: '2026-12-11' });
+    const fresh = await planFromAnswers(d, answers({ startDate: today, week: { days: 4 } }), { seed: 2, timeBudgetMs: 150, endBefore: records.plan.id });
+    const old = (await planForWeek(d, week))!;
+    expect(old.plan.week).toEqual({ guests: 1, days: 3 });
+    expect(old.meals.every((m) => m.date < today)).toBe(true);
+    expect(old.meals.find((m) => m.id === made.id)!.outcome).toBe('cooked');
+    expect(old.shopping.filter((i) => i.state === 'open')).toEqual([]);
+    const around = await plansAround(d, today);
+    expect(around.now?.plan.id).toBe(fresh.records.plan.id);
+    expect(planLastDay(around.now!.plan)).toBe('2026-12-11');
+    expect((await weekToCheck(d, today))?.plan.id).toBe(records.plan.id);   // the cut plan's past days come up for checking
+  });
+
+  it('a redo on the day something was already made starts tomorrow', async () => {
+    const d = await ready();
+    const { records } = await planFromAnswers(d, answers(), { seed: 1, timeBudgetMs: 150 });
+    await acceptPlan(d, records.plan.id);
+    const breakfast = records.meals.find((m) => m.slotKey === '3:breakfast')!;
+    await setOutcome(d, breakfast.id, 'made', '2026-12-08');
+    const redo = planTargets('2026-12-08', 'sat', await plansAround(d, '2026-12-08')).find((x) => x.kind === 'redo')!;
+    expect(redo.startDate).toBe('2026-12-09');
   });
 
   it('refuses a week with nobody eating', async () => {
