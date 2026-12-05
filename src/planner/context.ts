@@ -1,14 +1,15 @@
 // The prepared week: constants, who eats which meal, eligible recipes for each slot, and lookups the scoring uses.
 import type {
-  Allergen, Group, HouseRules, ISODate, Ingredient, MealType, Price, Recipe, RecipeFacts, RecipeIngredient, Settings
+  Allergen, Group, HouseRules, ISODate, Ingredient, MealType, Price, Recipe, RecipeFacts, RecipeIngredient, Settings, WeekPrefs
 } from '../data/schema';
 import { defaultHouseRules, defaultVariety } from './defaults';
 import type { CostSettings } from '../domain/cost';
 import { addDays, dayName, daysBetween, weekdayOf } from '../domain/dates';
 import { hazardsForAge, recipeFacts } from '../domain/nutrition';
 import type { PackageMix } from '../domain/packages';
-import { isYoung, plannedPeople, servingsFor, STAPLE, type Person } from '../domain/portions';
+import { isYoung, servingsFor, STAPLE, type Person } from '../domain/portions';
 import type { LunchOverride, Option, PlannerInput, SlotDef } from './types';
+import { guestNames, mealOff, partOfDayOff, weekPeople } from './weekPrefs';
 
 export const HARD = 10_000;                 // cents per broken hard rule during search
 export const UNSAFE = 100_000;              // a leftover that isn't safe where it's eaten: worse than breaking any other rule
@@ -95,7 +96,7 @@ function preferredShelf(ing: Ingredient): number {
   return v.length ? Math.max(...v) : 180;
 }
 
-function buildSlots(s: Settings, people: Person[], start: ISODate, overrides: Record<ISODate, LunchOverride>): SlotDef[] {
+function buildSlots(s: Settings, people: Person[], start: ISODate, overrides: Record<ISODate, LunchOverride>, week?: WeekPrefs): SlotDef[] {
   const slots: SlotDef[] = [];
   const kids = people.filter((p) => p.kind === 'child');
   const adults = people.filter((p) => p.kind === 'adult');
@@ -104,7 +105,7 @@ function buildSlots(s: Settings, people: Person[], start: ISODate, overrides: Re
     const wd = weekdayOf(date);
     const weekday = wd !== 'sat' && wd !== 'sun';
     const add = (mealType: MealType, group: Group, who: Person[], extra: Partial<SlotDef> = {}) => {
-      if (!who.length) return;
+      if (!who.length || mealOff(week, mealType, date)) return;
       const key = `${day}:${mealType}${group === 'all' ? '' : ':' + group}`;
       slots.push({ key, day, date, mealType, group, people: who, daycare: false, order: day * 10 + SLOT_RANK[mealType], ...extra });
     };
@@ -176,7 +177,7 @@ function emptySlotMessage(ctx: Ctx, slot: SlotDef, recipesOfType: Recipe[], disl
 
 export function prepare(input: PlannerInput): Ctx {
   const s = input.settings;
-  const people = plannedPeople(s);
+  const people = weekPeople(s, input.week);
   const ingredients = new Map(input.ingredients.map((i) => [i.id, i]));
   const recipes = new Map(input.recipes.map((r) => [r.id, r]));
   const lines = new Map<string, RecipeIngredient[]>();
@@ -192,7 +193,8 @@ export function prepare(input: PlannerInput): Ctx {
   const favorites = new Set(input.ratings.filter((x) => x.rating === 'fav').map((x) => x.recipeId));
   const personLabel = new Map<string, string>([
     ...s.adults.map((a, i): [string, string] => [a.id, a.name ?? `Adult ${i + 1}`]),
-    ...s.kids.map((k): [string, string] => [k.id, `the ${k.ageYears}-year-old`])
+    ...s.kids.map((k): [string, string] => [k.id, `the ${k.ageYears}-year-old`]),
+    ...guestNames(input.week)
   ]);
 
   // latest price per ingredient + store + package size
@@ -219,8 +221,10 @@ export function prepare(input: PlannerInput): Ctx {
   const planEnd = addDays(input.startDate, DAYS - 1);
   const skip = new Set(input.skipSlots ?? []);
   const fromDay = input.fromDate ? Math.max(0, daysBetween(input.startDate, input.fromDate)) : 0;
-  const slots = buildSlots(s, people, input.startDate, input.lunchOverrides ?? {}).filter((x) => x.day >= fromDay && !skip.has(x.key));
+  const slots = buildSlots(s, people, input.startDate, input.lunchOverrides ?? {}, input.week).filter((x) => x.day >= fromDay && !skip.has(x.key));
   const partialDays = new Set(input.skipSlots?.map((k) => Number(k.split(':')[0])).filter((d) => d >= fromDay) ?? []);
+  // a meal off or a night out: the planner can't see what's eaten instead, so the day isn't checked as a whole
+  for (let d = fromDay; d < DAYS; d++) if (partOfDayOff(input.week, addDays(input.startDate, d))) partialDays.add(d);
   const rules = s.houseRules ?? defaultHouseRules();
   const ctx: Ctx = {
     input, s, v: { ...defaultVariety(), ...s.variety }, people, personLabel, ingredients, recipes, lines, facts, slots,

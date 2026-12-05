@@ -1,0 +1,43 @@
+// This week's answers from the "Plan a week" walkthrough (PLAN-25): who's eating and which meals are planned.
+import type { ISODate, MealType, Settings, WeekPrefs } from '../data/schema';
+import { plannedPeople, type Person } from '../domain/portions';
+
+/** A guest is planned as an adult with a middle-of-the-range calorie reference. */
+export const GUEST_KCAL = 2200;
+export const MAX_GUESTS = 8;
+
+export const guestId = (i: number) => `guest${i + 1}`;
+
+/** The people planned for this week: the household's usual eaters minus anyone away, plus guests. */
+export function weekPeople(s: Pick<Settings, 'adults' | 'kids'>, w?: WeekPrefs): Person[] {
+  const away = new Set(w?.away ?? []);
+  const guests = Array.from({ length: Math.min(MAX_GUESTS, Math.max(0, w?.guests ?? 0)) }, (_, i): Person => ({
+    id: guestId(i), kind: 'adult', kcalRef: GUEST_KCAL
+  }));
+  return [...plannedPeople(s).filter((p) => !away.has(p.id)), ...guests];
+}
+
+/** Names for everyone who can appear in a plan, guests included. */
+export function guestNames(w?: WeekPrefs): [string, string][] {
+  return Array.from({ length: Math.min(MAX_GUESTS, w?.guests ?? 0) }, (_, i) => [guestId(i), `Guest ${i + 1}`]);
+}
+
+/** Is this meal left out of the plan this week? */
+export function mealOff(w: WeekPrefs | undefined, mealType: MealType, date: ISODate): boolean {
+  if (!w) return false;
+  if (w.mealsOff?.includes(mealType)) return true;
+  return mealType === 'dinner' && !!w.noDinner?.includes(date);
+}
+
+/**
+ * Is part of this day's food left to the household (a meal off, a night out)? Then the day's calorie and produce
+ * checks are skipped: the planner can't see what's eaten elsewhere.
+ */
+export function partOfDayOff(w: WeekPrefs | undefined, date: ISODate): boolean {
+  return !!w && (!!w.mealsOff?.length || !!w.noDinner?.includes(date));
+}
+
+/** True when the answers change nothing, so the plan needn't store them. */
+export function isUsualWeek(w?: WeekPrefs): boolean {
+  return !w || (!w.away?.length && !w.guests && !w.mealsOff?.length && !w.noDinner?.length);
+}

@@ -3,7 +3,8 @@
 import type { MealPlannerDB } from '../data/db';
 import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem } from '../data/schema';
 import { addDays } from '../domain/dates';
-import { isYoung, plannedPeople, STAPLE, TODDLER_MILK_ML } from '../domain/portions';
+import { isYoung, STAPLE, TODDLER_MILK_ML } from '../domain/portions';
+import { weekPeople } from './weekPrefs';
 import type { LunchOverride, Option, PlannerInput, PlanResult } from './engine';
 import { planFixed } from './engine';
 import { assignmentOf, buildPlannerInput, loadPlan, runPlanner, toRecords, type PlanRecords } from './plans';
@@ -51,7 +52,8 @@ async function mealNeeds(db: MealPlannerDB, meal: PlannedMeal, all: PlannedMeal[
   // the toddler's daily milk goes with breakfast
   if (meal.slot === 'breakfast') {
     const settings = (await db.settings.get('settings'))?.value;
-    const toddlers = settings ? plannedPeople(settings).filter(isYoung).length : 0;
+    const week = (await db.mealPlans.get(meal.planId))?.week;
+    const toddlers = settings ? weekPeople(settings, week).filter(isYoung).length : 0;
     const milk = toddlers ? await db.ingredients.where('name').equals(STAPLE.milk).first() : undefined;
     if (milk) need.set(milk.id, (need.get(milk.id) ?? 0) + TODDLER_MILK_ML * toddlers);
   }
@@ -183,7 +185,7 @@ export async function remainingInput(
     if (m.locked) kept.add(m.slotKey);
   }
   const input = await buildPlannerInput(db, {
-    startDate: r.plan.startDate, seed: seed ?? r.plan.seed + 1, lunchOverrides: r.plan.overrides, tightWeek: r.plan.tightWeek, timeBudgetMs
+    startDate: r.plan.startDate, seed: seed ?? r.plan.seed + 1, lunchOverrides: r.plan.overrides, tightWeek: r.plan.tightWeek, week: r.plan.week, timeBudgetMs
   });
   input.fromDate = from;
   input.skipSlots = done.filter((m) => m.date >= from).map((m) => m.slotKey);

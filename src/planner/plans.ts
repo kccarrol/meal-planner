@@ -1,10 +1,11 @@
 // Making a week's plan from the database and saving it (PLAN §4, M5a). The search runs in a Web Worker (worker.ts)
 // so the screen stays responsive; where workers aren't available (tests), it runs in place.
 import type { MealPlannerDB } from '../data/db';
-import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem } from '../data/schema';
+import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem, WeekPrefs } from '../data/schema';
 import { newId } from '../data/ids';
 import { addDays } from '../domain/dates';
 import { withSettingsDefaults } from './defaults';
+import { isUsualWeek } from './weekPrefs';
 import { plan, type LunchOverride, type Option, type PlannerInput, type PlanResult } from './engine';
 
 export interface PlanOptions {
@@ -14,6 +15,8 @@ export interface PlanOptions {
   locked?: PlannedMeal[];
   lunchOverrides?: Record<ISODate, LunchOverride>;
   tightWeek?: boolean;
+  /** This week's answers from the walkthrough (PLAN-25). */
+  week?: WeekPrefs;
   timeBudgetMs?: number;
 }
 
@@ -41,6 +44,7 @@ export async function buildPlannerInput(db: MealPlannerDB, o: PlanOptions): Prom
       prices, stores: stores.length ? stores : [{ id: 'store', name: 'Store', sortOrder: 0 }], ratings,
       locked: lockedOptions(o.locked ?? []),
       lunchOverrides: o.lunchOverrides ?? {},
+      ...(isUsualWeek(o.week) ? {} : { week: o.week }),
       lastWeekDinners,
       timeBudgetMs: o.timeBudgetMs ?? 2000
     };
@@ -114,6 +118,7 @@ export function toRecords(
   const plan: MealPlan = {
     id: planId, startDate: input.startDate, shoppingDate: input.startDate, status: 'draft', seed: input.seed,
     overrides: input.lunchOverrides ?? {},
+    ...(input.week ? { week: input.week } : {}),
     totals: {
       cashCents: e.cashCents, trueCostCents: e.trueCostCents, pantryUsedCents: e.pantryValueUsedCents, creditCents: e.creditCents,
       wastePenaltyCents: e.wastePenaltyCents, healthPenaltyCents: e.healthPenaltyCents, healthAvg, score: e.score

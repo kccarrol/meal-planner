@@ -32,8 +32,6 @@ export function PlanScreen() {
   const current = useLiveQuery(async () => (await planForWeek(db, thisWeek)) ?? (await planForWeek(db, nextWeek)) ?? null, [thisWeek, nextWeek]);
   const recipes = useLiveQuery(async () => new Map((await db.recipes.toArray()).map((r) => [r.id, r])));
   const { busy, error, run } = useBusy();
-  const [openMeal, setOpenMeal] = useState<string | null>(null);   // meal id
-  const [swapFor, setSwapFor] = useState<string | null>(null);     // meal id
 
   if (settings === undefined || current === undefined || !recipes) return null;
   if (settings === null) {
@@ -51,10 +49,13 @@ export function PlanScreen() {
         <ScreenHeader eyebrow={`From ${fmtDate(newStart)}`} title="Week plan" />
         {busy ? <Making /> : (
           <EmptyState title="No plan yet">
-            <p className="m-0 mb-3">The planner picks a week of meals from your recipes, using what you have first and spending as little as it can.</p>
-            <Button variant="primary" block onClick={() => void run('Making your plan', () => generatePlan(db, { startDate: newStart }))}>
-              Plan the week from {fmtDate(newStart)}
-            </Button>
+            <p className="m-0 mb-3">A few quick questions about this week (who’s home, nights out, dishes you want), then the planner picks the rest from your recipes, using what you have first and spending as little as it can.</p>
+            <div className="flex flex-col gap-2">
+              <LinkButton to="/plan/new" variant="primary" block>Plan the week from {fmtDate(newStart)}</LinkButton>
+              <Button block onClick={() => void run('Making your plan', () => generatePlan(db, { startDate: newStart }))}>
+                Skip the questions · plan my usual week
+              </Button>
+            </div>
           </EmptyState>
         )}
         {error && <div className="mt-3"><Banner tone="orange" title="The plan couldn’t be made">{error}</Banner></div>}
@@ -63,24 +64,16 @@ export function PlanScreen() {
   }
 
   const planId = current.plan.id;
-  const meal = openMeal ? current.meals.find((m) => m.id === openMeal) : undefined;
-  const swapping = swapFor ? current.meals.find((m) => m.id === swapFor) : undefined;
   return (
     <>
-      <ScreenHeader eyebrow={`${fmtDate(current.plan.startDate)} – ${fmtDate(addDays(current.plan.startDate, 6))}`} title="Week plan" />
-      <PlanView
-        r={current} recipes={recipes} settings={settings} today={today} busy={!!busy}
-        onOpen={setOpenMeal}
-        onTight={(v) => void run('Re-planning for a tight week', () => setTightWeek(db, planId, v, today))}
-        onLunches={(date, l) => void run('Re-planning that day’s lunches', () => changeLunches(db, planId, date, l, today))}
-      />
+      <ScreenHeader eyebrow={`${fmtDate(current.plan.startDate)} – ${fmtDate(addDays(current.plan.startDate, 6))}`} title="Week plan"
+        action={current.plan.status === 'draft' && !busy ? <LinkButton to="/plan/new" variant="quiet" className="!px-3">Start over</LinkButton> : undefined} />
+      <PlanEditor r={current} recipes={recipes} settings={settings} today={today} busy={busy} run={run} />
       {error && <div className="mt-3"><Banner tone="orange" title="That didn’t work">{error}</Banner></div>}
 
       <StickyBar status={busy}>
         <div className="flex gap-2.5">
-          <Button aria-label="Shuffle the rest" className="h-12 shrink-0 !px-4" disabled={!!busy} onClick={() => void run('Shuffling', () => shuffleRest(db, planId, today))}>
-            <ShuffleIcon />Shuffle
-          </Button>
+          <ShuffleButton disabled={!!busy} onClick={() => void run('Shuffling', () => shuffleRest(db, planId, today))} />
           {current.plan.status === 'active' ? (
             <LinkButton to="/shop" variant="primary" className="h-12 min-w-0 flex-1 !px-4">
               <span className="truncate">Go to the shopping list</span><ArrowRightIcon />
@@ -93,10 +86,42 @@ export function PlanScreen() {
           )}
         </div>
       </StickyBar>
+    </>
+  );
+}
 
+export function ShuffleButton({ disabled, onClick }: { disabled: boolean; onClick: () => void }) {
+  return (
+    <Button aria-label="Shuffle the rest" className="h-12 shrink-0 !px-4" disabled={disabled} onClick={onClick}>
+      <ShuffleIcon />Shuffle
+    </Button>
+  );
+}
+
+/**
+ * A week's plan with everything that changes it in place: open a meal (Swap · Keep this · Recipe), tight week and a
+ * day's lunches. Used by the Plan screen and the "Plan a week" walkthrough; the caller owns the action bar.
+ */
+export function PlanEditor({ r, recipes, settings, today, busy, run }: {
+  r: PlanRecords; recipes: Map<string, Recipe>; settings: Settings; today: ISODate; busy: string | null;
+  run: (what: string, f: () => Promise<unknown>) => Promise<void>;
+}) {
+  const [openMeal, setOpenMeal] = useState<string | null>(null);   // meal id
+  const [swapFor, setSwapFor] = useState<string | null>(null);     // meal id
+  const planId = r.plan.id;
+  const meal = openMeal ? r.meals.find((m) => m.id === openMeal) : undefined;
+  const swapping = swapFor ? r.meals.find((m) => m.id === swapFor) : undefined;
+  return (
+    <>
+      <PlanView
+        r={r} recipes={recipes} settings={settings} today={today} busy={!!busy}
+        onOpen={setOpenMeal}
+        onTight={(v) => void run('Re-planning for a tight week', () => setTightWeek(db, planId, v, today))}
+        onLunches={(date, l) => void run('Re-planning that day’s lunches', () => changeLunches(db, planId, date, l, today))}
+      />
       <MealSheet
-        meal={meal} recipe={meal?.recipeId ? recipes.get(meal.recipeId) : undefined} names={personNames(settings)}
-        source={meal?.leftoverOfMealId ? current.meals.find((m) => m.id === meal.leftoverOfMealId) : undefined}
+        meal={meal} recipe={meal?.recipeId ? recipes.get(meal.recipeId) : undefined} names={personNames(settings, r.plan.week)}
+        source={meal?.leftoverOfMealId ? r.meals.find((m) => m.id === meal.leftoverOfMealId) : undefined}
         onClose={() => setOpenMeal(null)}
         onSwap={() => { setSwapFor(openMeal); setOpenMeal(null); }}
         onKeep={(v) => meal && void setKept(db, meal.id, v)}
@@ -114,7 +139,7 @@ export function PlanScreen() {
   );
 }
 
-function Making() {
+export function Making() {
   return (
     <Card className="p-5">
       <p role="status" className="m-0 font-display text-lg font-semibold">Making your plan…</p>
