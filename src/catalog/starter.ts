@@ -4,10 +4,10 @@
 //
 // Tags: 'leftovers' = a dinner that keeps and reheats well for lunches; 'protein:<x>' drives the variety rules;
 // 'weekend' = longer cook, best when someone is home. Spicy extras are always optional lines.
-// 'smoothie' = a daily-smoothie recipe: fruit bagged into freezer packs on prep day, blended fresh each morning.
-import type { MealType, Recipe } from '../data/schema';
+// Smoothie recipes (meal 'smoothie', their own kind, not snacks) are the daily smoothies: fruit bagged into freezer packs on prep day, blended fresh each morning.
+import type { Recipe, RecipeMeal } from '../data/schema';
 
-export const STARTER_VERSION = 3; // 2: three daily smoothies (Settings › Daily smoothie). 3: smoothie steps per serving
+export const STARTER_VERSION = 4; // 2: three daily smoothies (Settings › Daily smoothie). 3: smoothie steps per serving. 4: smoothies are their own meal, not snacks
 
 export interface StarterRecipe extends Omit<Recipe, 'source' | 'starterId' | 'starterVersion' | 'tags' | 'packable' | 'freezable' | 'leftoverShelfLifeDays'> {
   lines: string[];
@@ -19,7 +19,7 @@ export interface StarterRecipe extends Omit<Recipe, 'source' | 'starterId' | 'st
 
 type Extra = Partial<Pick<StarterRecipe, 'packable' | 'freezable' | 'leftoverShelfLifeDays' | 'toddlerPrepNote'>> & { tags?: string[] };
 const rec = (
-  id: string, title: string, cuisine: NonNullable<Recipe['cuisine']>, mealTypes: MealType[], servings: number,
+  id: string, title: string, cuisine: NonNullable<Recipe['cuisine']>, mealTypes: RecipeMeal[], servings: number,
   [activeMin, totalMin]: [number, number], lines: string[], steps: string[], x: Extra = {}
 ): StarterRecipe => ({
   id, title, cuisine, mealTypes, servings, activeMin, totalMin, lines, steps,
@@ -284,16 +284,16 @@ export const STARTER: StarterRecipe[] = [
     { packable: true, leftoverShelfLifeDays: 2, tags: ['protein:dairy'] }),
 
   // =============== Daily smoothies (3): nut-free, so the toddler can share ===============
-  rec('berryBananaSmoothie', 'Berry banana smoothie', 'american', ['snack'], 4, [5, 5],
+  rec('berryBananaSmoothie', 'Berry banana smoothie', 'american', ['smoothie'], 4, [5, 5],
     ['2 cups frozen mixed berries', '2 bananas', '1 cup plain yogurt', '2 cups whole milk'],
     ['Prep day: divide the berries and sliced bananas into freezer bags, one bag per serving. The plan says how many servings each morning needs.', 'Each morning: blend that day’s bags with 1/4 cup yogurt and 1/2 cup milk per bag until smooth.'],
-    { tags: ['protein:dairy', 'smoothie'], toddlerPrepNote: 'A small portion in an open cup or with a straw.' }),
-  rec('bananaOatSmoothie', 'Banana oat smoothie', 'american', ['snack'], 4, [5, 5],
+    { tags: ['protein:dairy'], toddlerPrepNote: 'A small portion in an open cup or with a straw.' }),
+  rec('bananaOatSmoothie', 'Banana oat smoothie', 'american', ['smoothie'], 4, [5, 5],
     ['3 bananas', '1/2 cup rolled oats', '1 cup plain yogurt', '2 cups whole milk', '1 tsp ground cinnamon'],
     ['Prep day: divide the sliced bananas, oats and cinnamon into freezer bags, one bag per serving. The plan says how many servings each morning needs.', 'Each morning: blend that day’s bags with 1/4 cup yogurt and 1/2 cup milk per bag until smooth.'],
-    { tags: ['protein:dairy', 'smoothie'], toddlerPrepNote: 'A small portion in an open cup or with a straw.' }),
-  rec('mangoSpinachSmoothie', 'Mango spinach smoothie', 'american', ['snack'], 4, [5, 5],
+    { tags: ['protein:dairy'], toddlerPrepNote: 'A small portion in an open cup or with a straw.' }),
+  rec('mangoSpinachSmoothie', 'Mango spinach smoothie', 'american', ['smoothie'], 4, [5, 5],
     ['2 cups frozen mango chunks', '2 cups baby spinach', '1 banana', '1 cup plain yogurt', '2 cups whole milk'],
     ['Prep day: divide the mango, spinach and sliced banana into freezer bags, one bag per serving. The plan says how many servings each morning needs.', 'Each morning: blend that day’s bags with 1/4 cup yogurt and 1/2 cup milk per bag until smooth.'],
-    { tags: ['protein:dairy', 'smoothie'], toddlerPrepNote: 'A small portion in an open cup or with a straw.' })
+    { tags: ['protein:dairy'], toddlerPrepNote: 'A small portion in an open cup or with a straw.' })
 ];

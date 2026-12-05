@@ -27,7 +27,7 @@
 Unique ids, names and aliases (so recipe matching is unambiguous); finite, non-negative nutrition; calories within 25% of 4/4/9 (fiber 2); added sugar ≤ carbs; count items have a weight; a shelf life, a package and a positive whole-cent price for every ingredient, within a plausible price per 100 g; allergen words tagged; hazard notes present. The test also confirms all 106 spike recipe lines resolve against the real catalog.
 
 ## Starter library (M2b)
-63 original recipes, all tagged mild: 12 breakfasts, 12 lunches, 26 dinners, 13 snacks (3 of them daily smoothies, tagged `smoothie`, nut-free; added in library version 2). By cuisine: American 29, Mexican 10, Asian-inspired 10, Italian & Mediterranean 14. Lines are written as plain text and read by the same parser as user recipes, so the library also tests the parser and matcher.
+63 original recipes, all tagged mild: 12 breakfasts, 12 lunches, 26 dinners, 10 snacks and 3 daily smoothies (nut-free; added in library version 2). Smoothie is its own meal, not a kind of snack (library version 4; earlier it was a snack tagged `smoothie`, and the user's own copies of those are converted on update). By cuisine: American 29, Mexican 10, Asian-inspired 10, Italian & Mediterranean 14. Lines are written as plain text and read by the same parser as user recipes, so the library also tests the parser and matcher.
 
 | Target (PLAN M2b) | Result |
 |---|---|

@@ -294,12 +294,10 @@ export function prepare(input: PlannerInput): Ctx {
     ctx.sideChoices.set(slot.key, opts.slice(0, SIDE_ROTATION));
   }
 
-  const isSmoothie = (r: Recipe) => r.tags.includes('smoothie');
   for (const slot of slots) {
     // deleted starter recipes stay in the input (a locked meal may still name one) but are never picked
-    const ofType = input.recipes.filter((r) => !r.deletedAt && r.mealTypes.includes(slot.mealType))
-      // smoothie slots take only smoothies; with a daily smoothie on, the regular snack is something else
-      .filter((r) => slot.smoothie ? isSmoothie(r) : !(s.dailySmoothie && slot.mealType === 'snack' && isSmoothie(r)));
+    // smoothie slots take only smoothies; smoothies are never snacks
+    const ofType = input.recipes.filter((r) => !r.deletedAt && r.mealTypes.includes(slot.smoothie ? 'smoothie' : slot.mealType));
     const opts: Option[] = ofType
       .filter((r) => !disliked.has(r.id) && eligible(ctx, r, slot, false))
       .map((r) => ({ type: 'recipe', recipeId: r.id }));

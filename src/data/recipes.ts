@@ -7,39 +7,25 @@ import type { Library } from '../catalog/library';
 import type { MealPlannerDB } from './db';
 import { newId } from './ids';
 import type {
-  Id, ISODate, Ingredient, InventoryLot, MealType, Nutrition, Price, Rating, Recipe, RecipeFacts, RecipeIngredient
+  Id, ISODate, Ingredient, InventoryLot, Nutrition, Price, Rating, Recipe, RecipeFacts, RecipeIngredient, RecipeMeal
 } from './schema';
 
-export const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
-export const MEAL_LABEL: Record<MealType, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' };
+export const MEAL_TYPES: RecipeMeal[] = ['breakfast', 'lunch', 'dinner', 'snack', 'smoothie'];
+export const MEAL_LABEL: Record<RecipeMeal, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack', smoothie: 'Smoothie' };
 export type Cuisine = NonNullable<Recipe['cuisine']>;
 export const CUISINES: Cuisine[] = ['american', 'mexican', 'asian', 'italian-med', 'other'];
 export const CUISINE_LABEL: Record<Cuisine, string> = {
   american: 'American', mexican: 'Mexican', asian: 'Asian', 'italian-med': 'Italian & Med', other: 'Other'
 };
-/** The recipe list's sections: the meal types, with the daily smoothies (snack recipes tagged 'smoothie') on their own. */
-export type RecipeCategory = MealType | 'smoothie';
-export const RECIPE_CATEGORIES: RecipeCategory[] = ['breakfast', 'lunch', 'dinner', 'snack', 'smoothie'];
-export const CATEGORY_LABEL: Record<RecipeCategory, string> = { ...MEAL_LABEL, smoothie: 'Smoothie' };
-export const isSmoothie = (r: Pick<Recipe, 'tags'>) => r.tags.includes('smoothie');
-
-/** Every category a recipe belongs to: a smoothie is only a smoothie; anything else, each of its meal types. */
-export function recipeCategories(r: Pick<Recipe, 'tags' | 'mealTypes'>): RecipeCategory[] {
-  return isSmoothie(r) ? ['smoothie'] : MEAL_TYPES.filter((m) => r.mealTypes.includes(m));
-}
 
 /**
- * Cards split into sections, in category order, empty sections left out. A recipe is listed once,
- * under `within` when given (the category being filtered to), else under its first category.
+ * The recipe list's sections, in meal order, empty ones left out. A recipe is listed under every meal it's for
+ * (a lunch-or-dinner recipe under both), or, with `only`, just in that one section.
  */
-export function groupByCategory(cards: RecipeCard[], within?: RecipeCategory): { category: RecipeCategory; cards: RecipeCard[] }[] {
-  const groups = new Map<RecipeCategory, RecipeCard[]>();
-  for (const c of cards) {
-    const cats = recipeCategories(c.recipe);
-    const cat = within && cats.includes(within) ? within : cats[0] ?? 'dinner';
-    groups.set(cat, [...(groups.get(cat) ?? []), c]);
-  }
-  return RECIPE_CATEGORIES.filter((cat) => groups.has(cat)).map((category) => ({ category, cards: groups.get(category)! }));
+export function groupByMeal(cards: RecipeCard[], only?: RecipeMeal): { meal: RecipeMeal; cards: RecipeCard[] }[] {
+  return MEAL_TYPES.filter((m) => !only || m === only)
+    .map((meal) => ({ meal, cards: cards.filter((c) => c.recipe.mealTypes.includes(meal)) }))
+    .filter((g) => g.cards.length > 0);
 }
 
 export const RATING_LABEL: Record<Rating['rating'], string> = { fav: 'Favorite', neutral: 'It’s fine', dislike: 'Don’t plan this' };
@@ -101,8 +87,7 @@ export function recipeCards(
 
 export interface RecipeFilter {
   q?: string;
-  mealType?: MealType;
-  category?: RecipeCategory;   // like mealType, but 'snack' leaves out smoothies and 'smoothie' is only them
+  mealType?: RecipeMeal;
   cuisine?: Cuisine;
   favorites?: boolean;
   packable?: boolean;
@@ -116,7 +101,6 @@ export function filterRecipes(cards: RecipeCard[], f: RecipeFilter): RecipeCard[
   return cards.filter(({ recipe: r, facts, rating }) =>
     (!q || normalizeName([r.title, ...r.tags].join(' ')).includes(q))
     && (!f.mealType || r.mealTypes.includes(f.mealType))
-    && (!f.category || recipeCategories(r).includes(f.category))
     && (!f.cuisine || r.cuisine === f.cuisine)
     && (!f.favorites || rating === 'fav')
     && (!f.packable || r.packable)
@@ -160,7 +144,7 @@ export function pantryMarks(lots: InventoryLot[], today: ISODate, soonDays = 3):
 
 export interface RecipeDraft {
   title: string;
-  mealTypes: MealType[];
+  mealTypes: RecipeMeal[];
   servings: number;
   activeMin: number;
   totalMin: number;

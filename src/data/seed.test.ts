@@ -25,4 +25,17 @@ describe('seeding the catalog and starter library', () => {
     expect((await d.prices.get('rice#1'))!.priceCents).toBe(199);
     expect((await d.ingredients.get('oats'))!.name).toBe('rolled oats');
   });
+
+  it('a library update turns the user’s old smoothie copies (snacks tagged smoothie) into smoothie recipes', async () => {
+    const d = await seededDb();
+    const old = (await d.recipes.get('berryBananaSmoothie'))!;
+    await d.recipes.put({ ...old, id: 'mine', source: 'user', mealTypes: ['snack'], tags: [...old.tags, 'smoothie'] });
+    await d.recipes.put({ ...old, id: 'snackOnly', title: 'A snack', source: 'user', mealTypes: ['snack'], tags: ['protein:dairy'] });
+    await d.meta.update('meta', { starterLibraryVersion: 0 });
+    await seedDatabase(d, async () => seed, { catalog: 1, library: 1 });
+    const mine = (await d.recipes.get('mine'))!;
+    expect(mine.mealTypes).toEqual(['smoothie']);
+    expect(mine.tags).not.toContain('smoothie');
+    expect((await d.recipes.get('snackOnly'))!.mealTypes).toEqual(['snack']);
+  });
 });

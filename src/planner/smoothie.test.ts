@@ -38,9 +38,9 @@ describe('daily smoothie', () => {
   });
 
   it('uses only smoothie recipes there, and keeps them out of the regular snack', () => {
-    for (const m of smoothies) expect(recipe(m.recipeId).tags).toContain('smoothie');
+    for (const m of smoothies) expect(recipe(m.recipeId).mealTypes).toEqual(['smoothie']);
     for (const m of on.meals.filter((x) => x.slot.mealType === 'snack' && !x.slot.smoothie)) {
-      expect(recipe(m.recipeId).tags).not.toContain('smoothie');
+      expect(recipe(m.recipeId).mealTypes).not.toContain('smoothie');
     }
   });
 
@@ -59,14 +59,15 @@ describe('daily smoothie', () => {
     for (const seed of [2, 3]) expect(run(true, seed).evaluation.violations).toEqual([]);
   });
 
-  it('turned off, there are no smoothie slots and the regular snack may still be any snack', () => {
+  it('turned off, there are no smoothie slots, and smoothies are still never the snack', () => {
     const off = run(false);
     expect(off.meals.some((m) => m.slot.smoothie)).toBe(false);
+    expect(off.meals.some((m) => recipe(m.recipeId).mealTypes.includes('smoothie'))).toBe(false);
     expect(off.evaluation.violations).toEqual([]);
   });
 
   it('smoothies are never daycare lunches', () => {
-    for (const r of library.recipes.filter((x) => x.tags.includes('smoothie'))) {
+    for (const r of library.recipes.filter((x) => x.mealTypes.includes('smoothie'))) {
       expect(isDaycareLunch(r, facts.get(r.id)!, byId)).toBe(false);
     }
   });
@@ -76,7 +77,7 @@ describe('smoothie recipe steps', () => {
   // The planner sizes the smoothie for the household (about 2½ servings a morning for this family), so the steps
   // must work per serving rather than name a fixed number of packs.
   it('are written per serving', () => {
-    for (const r of library.recipes.filter((x) => x.tags.includes('smoothie'))) {
+    for (const r of library.recipes.filter((x) => x.mealTypes.includes('smoothie'))) {
       const text = r.steps.join(' ');
       expect(text, r.id).toMatch(/one bag per serving/);
       expect(text, r.id).not.toMatch(/\d+ freezer packs|one pack/);

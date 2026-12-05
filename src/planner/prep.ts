@@ -38,7 +38,7 @@ function prepFor(meals: PlannedMeal[], recipes: Map<string, Recipe>, sunday: ISO
     if (m.kind !== 'recipe' || !m.recipeId || !WEEKDAYS.has(weekdayOf(m.date)) || m.date < sunday || m.date > friday) continue;
     const r = recipes.get(m.recipeId);
     if (!r) continue;
-    const why: PrepItem['why'] | undefined = m.smoothie || r.tags.includes('smoothie') ? 'smoothie packs'
+    const why: PrepItem['why'] | undefined = m.smoothie || r.mealTypes.includes('smoothie') ? 'smoothie packs'
       : r.tags.includes('make-ahead') || r.tags.includes('batch') ? 'make-ahead'
       : m.packed ? 'packed lunch' : undefined;
     if (!why) continue;

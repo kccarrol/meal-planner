@@ -4,7 +4,7 @@
 //  - Pasted text: works offline. Headings ("Ingredients", "Directions") are used when present; otherwise lines that
 //    start with an amount are ingredients and longer sentences are steps.
 // Everything here is pure and never throws on odd input: what can't be read is left for the person to fill in.
-import type { MealType } from '../data/schema';
+import type { RecipeMeal } from '../data/schema';
 import type { Cuisine, RecipeDraft } from '../data/recipes';
 
 export class ImportError extends Error {}
@@ -81,14 +81,15 @@ export function yieldServings(y: unknown): number | undefined {
 
 // ---------------------------------------------------------------- guessing meal type, cuisine, heat
 
-const MEAL_WORDS: [MealType, RegExp][] = [
+const MEAL_WORDS: [RecipeMeal, RegExp][] = [
   ['breakfast', /\b(breakfast|brunch|pancakes?|waffles?|oatmeal|porridge|granola|muffins?|french toast|frittata|scrambled)\b/i],
   ['lunch', /\b(lunch|sandwich(es)?|wraps?|soups?|salads?)\b/i],
   ['dinner', /\b(dinner|supper|main( course| dish)?|entr[eé]e|casserole|curry|stir[- ]?fry|tacos?|pasta|chili)\b/i],
+  ['smoothie', /\b(smoothies?|shakes?)\b/i],
   ['snack', /\b(snacks?|appetizers?|dips?|bites|bars?|energy balls?|cookies?|desserts?)\b/i]
 ];
 
-export function guessMealTypes(...texts: string[]): MealType[] {
+export function guessMealTypes(...texts: string[]): RecipeMeal[] {
   const text = texts.join(' · ');
   const found = MEAL_WORDS.filter(([, re]) => re.test(text)).map(([m]) => m);
   return found.length ? found : ['dinner'];

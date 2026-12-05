@@ -82,12 +82,14 @@ export interface Price {
 }
 
 // ---------- Recipes ----------
-export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';   // the planner's slots
+/** What a recipe is for: a meal slot, or a smoothie (its own kind, never a snack; the daily smoothie slot takes these). */
+export type RecipeMeal = MealType | 'smoothie';
 
 export interface Recipe {
   id: Id;
   title: string;
-  mealTypes: MealType[];
+  mealTypes: RecipeMeal[];
   servings: number;
   activeMin: number; totalMin: number;
   steps: string[];
@@ -174,7 +176,7 @@ export interface Settings {
   houseRules: HouseRules;
   /** Off: cooked food stays in the fridge and is eaten that week; only raw food is frozen. */
   freezeCookedMeals: boolean;              // false
-  /** A smoothie every morning from recipes tagged 'smoothie' (freezer packs made on prep day). */
+  /** A smoothie every morning from the smoothie recipes (freezer packs made on prep day). */
   dailySmoothie: boolean;                  // false
   importHelperUrl?: string;
   lastBackupAt?: ISODate;
