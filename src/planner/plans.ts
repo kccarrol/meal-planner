@@ -108,6 +108,7 @@ export function toRecords(
     portions: m.portions,
     ...(m.side ? { side: { ingredientId: m.side.ingredientId, qtyBase: m.side.qtyBase } } : {}),
     ...(e.vegSides.has(m.slot.key) ? { vegSideGrams: e.vegSides.get(m.slot.key) } : {}),
+    ...(m.swaps ? { swaps: m.swaps.map((x) => ({ lineId: x.lineId, ingredientId: x.ingredientId, qtyBase: x.qtyBase })) } : {}),
     ...(m.prepNotes.length ? { prepNotes: m.prepNotes } : {}),
     locked: lockedKeys.has(m.slot.key),
     outcome: 'planned',

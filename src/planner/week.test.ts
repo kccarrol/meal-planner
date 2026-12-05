@@ -114,6 +114,21 @@ describe('cooking', () => {
     expect((await d.plannedMeals.get(dinner.id))!.deducted).toBeUndefined();
   });
 
+  it('an "or any vegetable/fruit" line takes what was picked for the meal, not the recipe’s default', async () => {
+    const { d, planId } = await planned();
+    await buyEverything(d, planId);
+    const r = await loadPlan(d, planId);
+    const m = r.meals.find((x) => x.swaps?.some((s) => s.ingredientId !== library.recipeIngredients.find((l) => l.id === s.lineId)!.ingredientId));
+    expect(m, 'the plan swaps a vegetable or fruit somewhere').toBeDefined();
+    const pick = m!.swaps!.find((s) => s.ingredientId !== library.recipeIngredients.find((l) => l.id === s.lineId)!.ingredientId)!;
+    const def = library.recipeIngredients.find((l) => l.id === pick.lineId)!.ingredientId!;
+    const before = await stock(d);
+    await setOutcome(d, m!.id, 'made', week);
+    const after = await stock(d);
+    expect(after.get(pick.ingredientId)!).toBeLessThan(before.get(pick.ingredientId)!);
+    expect(after.get(def) ?? 0).toBeCloseTo(before.get(def) ?? 0, 6);
+  });
+
   it('a dinner cooked with extra for lunches uses enough for those lunches too', async () => {
     const { d, planId } = await planned();
     await buyEverything(d, planId);

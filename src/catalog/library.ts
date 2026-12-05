@@ -22,6 +22,7 @@ export function buildLibrary(starter: StarterRecipe[], ingredients: Ingredient[]
         rawText: raw, qtyBase: Math.round(res.qtyBase * 100) / 100, optional: res.parsed.optional
       };
       if (res.parsed.note) line.note = res.parsed.note;
+      if (res.parsed.swap) line.swap = res.parsed.swap;
       recipeIngredients.push(line);
     });
   }
@@ -89,6 +90,11 @@ export function validateLibrary(lib: Library, ingredients: Ingredient[]): { erro
     // Mild by default: anything hot must be an optional line.
     for (const l of lib.recipeIngredients.filter((x) => x.recipeId === r.id)) {
       if (l.ingredientId && SPICY.has(l.ingredientId) && !l.optional) e(`"${l.rawText}" is spicy; make it optional`);
+    }
+    // "Or any vegetable/fruit" lines start from an ingredient of that pool, so the default and the swaps are alike.
+    for (const l of lib.recipeIngredients.filter((x) => x.recipeId === r.id && x.swap)) {
+      if (l.optional) e(`"${l.rawText}" can't be both optional and swappable`);
+      else if (!l.ingredientId || byId.get(l.ingredientId)?.swapGroup !== l.swap) e(`"${l.rawText}" isn't in the ${l.swap === 'veg' ? 'vegetable' : 'fruit'} pool`);
     }
     // Packable recipes go in lunchboxes: no ingredient a toddler must avoid.
     if (r.packable && avoidsForAge(f, byId)) e(`packable but contains a food to avoid at age ${TODDLER_AGE}`);

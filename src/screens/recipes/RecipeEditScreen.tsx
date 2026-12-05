@@ -127,7 +127,7 @@ function Editor({ recipe, initial, ingredients, byId, prices }: {
           </select>
         </label>
 
-        <TextArea label="Ingredients" hint="One per line, with an amount: “2 cups rolled oats”, “1 lb ground turkey”." rows={7}
+        <TextArea label="Ingredients" hint="One per line, with an amount: “2 cups rolled oats”, “1 lb ground turkey”. Add “or any vegetable” or “or any fruit” to a side the planner can change each week: “12 oz frozen broccoli, or any vegetable”." rows={7}
           value={f.lines} onChange={(e) => set({ lines: e.target.value })} />
         {checks.length > 0 && <LineChecks checks={checks} picked={picked} onPick={setPickFor} />}
 

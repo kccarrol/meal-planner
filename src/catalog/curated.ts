@@ -659,4 +659,19 @@ export const CURATED: Curated[] = [
 ];
 
 // Sizes used by recipes that aren't obvious: kept here so the M2b library and receipts agree.
+/**
+ * The pools for recipe lines marked "or any vegetable" / "or any fruit": vegetables that cook into a dish or steam as a
+ * side, and fruit eaten as it is. Herbs, onions, salad leaves and starches stay out; so do dried fruit and juice.
+ */
+export const SWAP_GROUPS: Record<string, 'veg' | 'fruit'> = {
+  ...Object.fromEntries([
+    'broccoli', 'cauliflower', 'greenBeans', 'carrot', 'zucchini', 'yellowSquash', 'snapPeas', 'asparagus', 'brussels',
+    'peas', 'frozenCorn', 'mixedVeg', 'frozenBroccoli', 'frozenGreenBeans'
+  ].map((id) => [id, 'veg' as const])),
+  ...Object.fromEntries([
+    'banana', 'apple', 'orange', 'clementine', 'grapes', 'strawberries', 'blueberries', 'raspberries', 'pear', 'peach',
+    'mango', 'pineapple', 'cantaloupe', 'kiwi', 'cannedPeaches', 'cannedMandarins'
+  ].map((id) => [id, 'fruit' as const]))
+};
+
 export const COMMON_SIZES = { LB, OZ, FLOZ, GAL, QT, PT };

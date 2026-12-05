@@ -107,5 +107,6 @@ export function toRecipeIngredient(raw: string, index: IngredientIndex, recipeId
     optional: r.parsed.optional
   };
   if (r.parsed.note) row.note = r.parsed.note;
+  if (r.parsed.swap) row.swap = r.parsed.swap;
   return row;
 }

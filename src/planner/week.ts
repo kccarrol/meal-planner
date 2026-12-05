@@ -40,7 +40,13 @@ async function mealNeeds(db: MealPlannerDB, meal: PlannedMeal, all: PlannedMeal[
       }
       const servings = all.filter((m) => takers.has(m.id)).reduce((t, m) => t + m.servings, 0);
       const lines = await db.recipeIngredients.where('recipeId').equals(recipe.id).toArray();
-      for (const l of lines) if (l.ingredientId && !l.optional) add(l.ingredientId, (l.qtyBase * servings) / recipe.servings);
+      // an "or any vegetable/fruit" line uses what the planner picked for this meal
+      const picked = new Map((meal.swaps ?? []).map((x) => [x.lineId, x]));
+      for (const l of lines) {
+        if (!l.ingredientId || l.optional) continue;
+        const p = picked.get(l.id);
+        add(p?.ingredientId ?? l.ingredientId, ((p?.qtyBase ?? l.qtyBase) * servings) / recipe.servings);
+      }
     }
   }
   if (meal.side) add(meal.side.ingredientId, meal.side.qtyBase);

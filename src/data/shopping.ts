@@ -61,14 +61,17 @@ export function storeLists(items: ShoppingItem[], byId: Map<Id, Ingredient>, sto
 
 /** The last day the plan uses each ingredient (in a meal cooked from it, or as a staple side). */
 export function lastUses(meals: PlannedMeal[], lines: RecipeIngredient[]): Map<Id, ISODate> {
-  const byRecipe = new Map<Id, Id[]>();
-  for (const l of lines) if (l.ingredientId && !l.optional) byRecipe.set(l.recipeId, [...(byRecipe.get(l.recipeId) ?? []), l.ingredientId]);
+  const byRecipe = new Map<Id, RecipeIngredient[]>();
+  for (const l of lines) if (l.ingredientId && !l.optional) byRecipe.set(l.recipeId, [...(byRecipe.get(l.recipeId) ?? []), l]);
   const last = new Map<Id, ISODate>();
   const note = (id: Id, d: ISODate) => { if (!last.has(id) || d > last.get(id)!) last.set(id, d); };
   for (const m of meals) {
     if (m.outcome === 'skipped' || m.outcome === 'ateOut') continue;
     if (m.side) note(m.side.ingredientId, m.date);
-    if (m.kind === 'recipe' && m.recipeId) for (const id of byRecipe.get(m.recipeId) ?? []) note(id, m.date);
+    if (m.kind !== 'recipe' || !m.recipeId) continue;
+    // an "or any vegetable/fruit" line uses what was picked for this meal
+    const picked = new Map((m.swaps ?? []).map((x) => [x.lineId, x.ingredientId]));
+    for (const l of byRecipe.get(m.recipeId) ?? []) note(picked.get(l.id) ?? l.ingredientId!, m.date);
   }
   return last;
 }

@@ -9,6 +9,7 @@ import { cheapestMix, type PackageMix } from '../domain/packages';
 import { isYoung, servingsFor, TODDLER_MILK_ML, withinCalorieBand } from '../domain/portions';
 import type { Evaluation, PersonDay, ShoppingLine, Side, Violation } from './types';
 import { varietyAndRules } from './variety';
+import { pickSwaps } from './swaps';
 import { WEEK_DAYS } from './weekPrefs';
 import {
   HARD, MID_PLAN_TOPUP, PRE_SHOP_TOPUP, SAFETY_REASONS, SIDES, SIDE_MIN_GAP_KCAL, SNACK_MIN_FACTOR, SNACK_SKIP_ABOVE, VEG_SIDE_BELOW, VEG_SIDE_G, UNSAFE,
@@ -176,13 +177,17 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     const slot = ctx.slotByKey.get(key)!;
     demands.push({ ingredientId, qty, order: slot.order, date: slot.date, slotKey: key, day: slot.day, mealType: slot.mealType });
   };
+  // "or any vegetable/fruit" lines: the vegetable or fruit picked for each meal cooked
+  const picks = pickSwaps(ctx, a, cooked);
   for (const [key, servings] of cooked) {
     if (a.get(key)?.type === 'cooked') continue;     // already in the fridge: nothing to buy
     const rid = recipeOf(a, key)!;
     const r = ctx.recipes.get(rid)!;
+    const filled = new Map((picks.get(key) ?? []).map((p) => [p.lineId, p]));
     for (const l of ctx.lines.get(rid) ?? []) {
       if (!l.ingredientId || l.optional) continue;
-      push(key, l.ingredientId, (l.qtyBase * servings) / r.servings);
+      const p = filled.get(l.id);
+      push(key, p?.ingredientId ?? l.ingredientId, ((p?.qtyBase ?? l.qtyBase) * servings) / r.servings);
     }
   }
   for (const x of sideDemand) push(x.key, x.ing.id, x.qty);
@@ -363,6 +368,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   return {
     score, cashCents: cash, trueCostCents: trueCost, pantryUsedCents: pantryUsed, pantryValueUsedCents: pantryValue, creditCents: credit,
     wastePenaltyCents: waste, healthPenaltyCents: healthPen, varietyCents: variety, dayScores, personDays, violations,
-    warnings: [...new Set(warnings)], shopping, usedExpiring, vegSides, sides, portions
+    warnings: [...new Set(warnings)], shopping, usedExpiring, vegSides, sides, portions,
+    swaps: new Map([...picks].map(([k, ps]) => [k, ps.map((p) => ({ lineId: p.lineId, ingredientId: p.ingredientId, name: ctx.ingredients.get(p.ingredientId)!.name, qtyBase: p.qtyBase }))]))
   };
 }

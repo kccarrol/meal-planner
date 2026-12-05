@@ -10,6 +10,8 @@ export type Id = string;
 export type BaseUnit = 'g' | 'ml' | 'count';
 export type Location = 'pantry' | 'fridge' | 'freezer' | 'spice';
 export type Allergen = 'peanut' | 'treeNut' | 'milk' | 'egg' | 'wheat' | 'soy' | 'fish' | 'shellfish' | 'sesame';
+/** A recipe line that isn't tied to the dish: the planner picks the vegetable or fruit for the week. */
+export type SwapGroup = 'veg' | 'fruit';
 export type AisleCategory = 'produce' | 'dairy' | 'meat' | 'bakery' | 'pantry' | 'frozen' | 'spices' | 'other';
 
 // ---------- Catalog ----------
@@ -35,6 +37,8 @@ export interface Ingredient {
   isStarch?: boolean;                // potatoes etc. (not counted as veg)
   isJuice?: boolean;                 // juice counts as at most 1 produce serving a day
   gramsPerCount?: number;            // count-tracked items: edible grams in one (banana ≈ 118)
+  /** In the pool the planner picks from for a recipe line marked "or any vegetable" / "or any fruit". */
+  swapGroup?: SwapGroup;
   shelfLifeDays: Partial<Record<Location, number>>;
   trackMode: 'quantity' | 'status';
   catalogVersion: number;
@@ -111,6 +115,8 @@ export interface RecipeIngredient {
   qtyBase: number;
   optional: boolean;
   note?: string;
+  /** "12 oz frozen broccoli, or any vegetable": the ingredient is the default; the planner may use another from the pool. */
+  swap?: SwapGroup;
 }
 
 export interface Rating { recipeId: Id; rating: 'fav' | 'neutral' | 'dislike'; cookedCount: number; lastCookedAt?: ISODate; }
@@ -219,6 +225,9 @@ export interface MealPlan {
   replannedAt?: ISODate;
 }
 
+/** One flexible recipe line, filled for this meal: the ingredient and how much of it (base units, the whole batch). */
+export interface LineSwap { lineId: Id; ingredientId: Id; qtyBase: number }
+
 export interface PlanTotals {
   cashCents: Cents; trueCostCents: Cents;
   pantryUsedCents: Cents;                  // full value of owned food used (shown to the user)
@@ -237,6 +246,8 @@ export interface PlannedMeal {
   portions: { personId: Id; servings: number }[];
   side?: { ingredientId: Id; qtyBase: number };
   vegSideGrams?: number;                   // frozen-veg side (house rule: a vegetable with every dinner)
+  /** The vegetable or fruit picked for each "or any vegetable/fruit" line of the recipe (the meal it's cooked at). */
+  swaps?: LineSwap[];
   prepNotes?: string[];                    // for young children
   locked: boolean;
   /** planned → cooked (ticked or confirmed), skipped ("Didn't make it"), ateOut, or unknown (its day passed: assumed made). */

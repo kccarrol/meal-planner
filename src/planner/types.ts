@@ -53,6 +53,9 @@ export interface SlotDef {
 
 export interface Side { ingredientId: string; name: string; qtyBase: number }
 
+/** An "or any vegetable/fruit" line filled for a cooked meal: amount for the recipe as written (its full servings). */
+export interface LineSwap { lineId: string; ingredientId: string; name: string; qtyBase: number }
+
 export interface PlannedSlot {
   slot: SlotDef;
   option: Option;
@@ -60,6 +63,7 @@ export interface PlannedSlot {
   servings: number;                    // servings eaten at this meal (a cooked dinner's leftovers are counted where they're eaten)
   portions: { personId: string; servings: number }[];
   side?: Side;                         // staple side that tops the meal up (fruit, yogurt, milk, bread)
+  swaps?: LineSwap[];                  // the vegetable or fruit picked for the recipe's flexible lines (meals cooked here)
   prepNotes: string[];                 // for young children: "Grapes: quarter lengthwise", spicy food set aside
   explanation: string;
 }
@@ -102,6 +106,7 @@ export interface Evaluation {
   usedExpiring: Map<string, string[]>; // slot key → owned ingredient names expiring during the plan
   vegSides: Map<string, number>;       // dinner slot key → grams of frozen-veg side added (house rule)
   sides: Map<string, Side>;            // slot key → staple side
+  swaps: Map<string, LineSwap[]>;      // cook slot key → vegetable or fruit picked for each flexible line
   portions: Map<string, Map<string, number>>; // slot key → person → servings eaten (snacks sized to close the day)
 }
 

@@ -1,7 +1,8 @@
 // The prepared week: constants, who eats which meal, eligible recipes for each slot, and lookups the scoring uses.
 import type {
-  Allergen, Group, HouseRules, ISODate, Ingredient, MealType, Price, Recipe, RecipeFacts, RecipeIngredient, Settings, WeekPrefs
+  Allergen, Group, HouseRules, ISODate, Ingredient, MealType, Price, Recipe, RecipeFacts, RecipeIngredient, Settings, SwapGroup, WeekPrefs
 } from '../data/schema';
+import { swapPools, swapStock } from './swaps';
 import { defaultHouseRules, defaultVariety } from './defaults';
 import type { CostSettings } from '../domain/cost';
 import { addDays, dayName, daysBetween, weekdayOf } from '../domain/dates';
@@ -92,6 +93,9 @@ export interface Ctx {
   rules: HouseRules;
   vegSideId?: string;                              // frozen mixed vegetables, for the vegetable side
   sideChoices: Map<string, Ingredient[]>;          // slot key → staple sides that suit everyone there, best first
+  swapLines: Map<string, RecipeIngredient[]>;      // recipe → its "or any vegetable/fruit" lines
+  swapPools: Record<SwapGroup, Ingredient[]>;      // what those lines may use, cheapest per gram first
+  swapStock: Map<string, { grams: number; expires: ISODate }[]>; // owned vegetables and fruit, soonest use-by first
   capsByRecipe: Map<string, string[]>;             // recipe → capped ingredient ids it uses
   mixCache: Map<string, PackageMix | undefined>; // ing|store|qty → cheapest mix (pure, so safe to cache)
   dates: ISODate[];                                // day index → date
@@ -146,7 +150,9 @@ export function ineligibleReason(ctx: Ctx, r: Recipe, slot: SlotDef, asLeftover:
   const allergies = new Set<Allergen>(ctx.s.allergies);
   if (f.allergens.some((a) => allergies.has(a))) return 'allergy';
   const lines = ctx.lines.get(r.id) ?? [];
-  if (lines.some((l) => l.ingredientId && ctx.s.excludedIngredientIds.includes(l.ingredientId))) return 'excluded';
+  // an excluded vegetable or fruit on an "or any …" line is simply swapped for another one
+  if (lines.some((l) => l.ingredientId && ctx.s.excludedIngredientIds.includes(l.ingredientId)
+    && !(l.swap && !l.optional && ctx.swapPools[l.swap].length))) return 'excluded';
   for (const p of slot.people) {
     if (p.kind === 'child' && hazardsForAge(f, ctx.ingredients, p.ageYears ?? 99).some((h) => h.level === 'avoid')) return 'child';
   }
@@ -248,6 +254,9 @@ export function prepare(input: PlannerInput): Ctx {
     roughCost: new Map(),
     mixCache: new Map(),
     sideChoices: new Map(),
+    swapLines: new Map([...lines].map(([rid, ls]) => [rid, ls.filter((l) => l.swap && !l.optional && l.ingredientId)] as const).filter(([, ls]) => ls.length)),
+    swapPools: swapPools(input.ingredients, unitPrice, new Set(s.allergies), new Set(s.excludedIngredientIds)),
+    swapStock: swapStock(input.inventory, ingredients),
     dates: Array.from({ length: days }, (_, d) => addDays(input.startDate, d)),
     days,
     bought: new Map(input.ingredients.map((i) => {

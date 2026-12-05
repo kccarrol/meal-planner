@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "recipes": [
   {
    "id": "overnightOats",
@@ -27,11 +27,11 @@
    ],
    "source": "starter",
    "starterId": "overnightOats",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "cheesyEggs",
-   "title": "Cheesy scrambled eggs, toast & clementines",
+   "title": "Cheesy scrambled eggs, toast & fruit",
    "cuisine": "american",
    "mealTypes": [
     "breakfast"
@@ -42,7 +42,7 @@
    "steps": [
     "Whisk the eggs with a pinch of salt.",
     "Melt the butter over medium-low heat, add the eggs and stir slowly until just set; fold in the cheese.",
-    "Serve with toast and peeled clementines."
+    "Serve with toast and the fruit."
    ],
    "packable": false,
    "freezable": false,
@@ -52,10 +52,10 @@
     "american",
     "protein:egg"
    ],
-   "toddlerPrepNote": "Cut toast into strips; separate clementine segments and halve them.",
+   "toddlerPrepNote": "Cut toast into strips; cut the fruit small.",
    "source": "starter",
    "starterId": "cheesyEggs",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "bananaPancakes",
@@ -84,7 +84,7 @@
    ],
    "source": "starter",
    "starterId": "bananaPancakes",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "berryParfait",
@@ -112,7 +112,7 @@
    "toddlerPrepNote": "Squash the berries; no honey for babies under 1.",
    "source": "starter",
    "starterId": "berryParfait",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "breakfastBurritos",
@@ -142,7 +142,7 @@
    "toddlerPrepNote": "Cut into small pieces; skip the salsa if it is too tangy.",
    "source": "starter",
    "starterId": "breakfastBurritos",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "pbBananaToast",
@@ -170,7 +170,7 @@
    "toddlerPrepNote": "Spread the peanut butter very thinly; cut into strips. Not for daycare (nut-free).",
    "source": "starter",
    "starterId": "pbBananaToast",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "appleOatmeal",
@@ -198,7 +198,7 @@
    "toddlerPrepNote": "Let it cool; chop the raisins.",
    "source": "starter",
    "starterId": "appleOatmeal",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "breakfastTacos",
@@ -227,7 +227,7 @@
    "toddlerPrepNote": "Serve the fillings separately with torn tortilla.",
    "source": "starter",
    "starterId": "breakfastTacos",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "riceCongee",
@@ -256,7 +256,7 @@
    "toddlerPrepNote": "Chop the egg; skip the green onion.",
    "source": "starter",
    "starterId": "riceCongee",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "eggMuffins",
@@ -286,7 +286,7 @@
    ],
    "source": "starter",
    "starterId": "eggMuffins",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "berrySmoothie",
@@ -313,7 +313,7 @@
    "toddlerPrepNote": "Serve in an open cup or with a straw.",
    "source": "starter",
    "starterId": "berrySmoothie",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "muffinSandwich",
@@ -328,7 +328,7 @@
    "steps": [
     "Toast the muffins.",
     "Fry the eggs in the butter, breaking the yolks; top each with cheese for the last minute.",
-    "Sandwich in the muffins. Serve with orange wedges."
+    "Sandwich in the muffins. Serve with the fruit."
    ],
    "packable": false,
    "freezable": true,
@@ -341,7 +341,7 @@
    "toddlerPrepNote": "Cook the yolk through; cut into quarters.",
    "source": "starter",
    "starterId": "muffinSandwich",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "hummusPinwheels",
@@ -368,11 +368,11 @@
    ],
    "source": "starter",
    "starterId": "hummusPinwheels",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "turkeyRollups",
-   "title": "Turkey & Swiss roll-ups with apple",
+   "title": "Turkey & Swiss roll-ups with fruit",
    "cuisine": "american",
    "mealTypes": [
     "lunch"
@@ -382,7 +382,7 @@
    "totalMin": 10,
    "steps": [
     "Layer turkey, cheese and spinach on each tortilla; roll up and slice in half.",
-    "Pack with apple slices (a squeeze of lemon keeps them white)."
+    "Pack with the fruit, sliced (a squeeze of lemon keeps apple slices white)."
    ],
    "packable": true,
    "freezable": false,
@@ -392,10 +392,10 @@
     "american",
     "protein:turkey"
    ],
-   "toddlerPrepNote": "Cut into small rounds; thin apple slices.",
+   "toddlerPrepNote": "Cut into small rounds; slice the fruit thin.",
    "source": "starter",
    "starterId": "turkeyRollups",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "pastaSalad",
@@ -424,7 +424,7 @@
    "toddlerPrepNote": "Quarter the tomatoes lengthwise.",
    "source": "starter",
    "starterId": "pastaSalad",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "beanBurritos",
@@ -452,11 +452,11 @@
    ],
    "source": "starter",
    "starterId": "beanBurritos",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "sunButterSandwich",
-   "title": "Sunflower butter & jam sandwiches with strawberries",
+   "title": "Sunflower butter & jam sandwiches with fruit",
    "cuisine": "american",
    "mealTypes": [
     "lunch"
@@ -466,7 +466,7 @@
    "totalMin": 5,
    "steps": [
     "Spread four slices with sunflower butter and four with jam; sandwich together.",
-    "Cut into quarters and pack with sliced strawberries."
+    "Cut into quarters and pack with the fruit, sliced."
    ],
    "packable": true,
    "freezable": false,
@@ -476,10 +476,10 @@
     "american",
     "protein:seed"
    ],
-   "toddlerPrepNote": "Spread thinly; cut strawberries small. Nut-free for daycare.",
+   "toddlerPrepNote": "Spread thinly; cut the fruit small. Nut-free for daycare.",
    "source": "starter",
    "starterId": "sunButterSandwich",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "tunaCrackers",
@@ -507,7 +507,7 @@
    "toddlerPrepNote": "Light tuna, at most twice a week for little ones.",
    "source": "starter",
    "starterId": "tunaCrackers",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "riceBalls",
@@ -536,7 +536,7 @@
    "toddlerPrepNote": "Make small, flattened balls.",
    "source": "starter",
    "starterId": "riceBalls",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "quesadillas",
@@ -564,7 +564,7 @@
    ],
    "source": "starter",
    "starterId": "quesadillas",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "chickpeaPitas",
@@ -592,7 +592,7 @@
    "toddlerPrepNote": "Mash the chickpeas well; quarter the tomatoes.",
    "source": "starter",
    "starterId": "chickpeaPitas",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "eggSalad",
@@ -620,7 +620,7 @@
    "toddlerPrepNote": "Steam the carrots soft or cut into thin sticks.",
    "source": "starter",
    "starterId": "eggSalad",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "pitaPizzas",
@@ -647,7 +647,7 @@
    ],
    "source": "starter",
    "starterId": "pitaPizzas",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "minestrone",
@@ -678,11 +678,11 @@
    ],
    "source": "starter",
    "starterId": "minestrone",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "sheetPanChicken",
-   "title": "Sheet-pan chicken, potatoes & carrots",
+   "title": "Sheet-pan chicken, potatoes & veggies",
    "cuisine": "american",
    "mealTypes": [
     "dinner"
@@ -692,7 +692,7 @@
    "totalMin": 55,
    "steps": [
     "Heat the oven to 425°F.",
-    "Cut the potatoes and carrots into chunks; toss with 2 tbsp oil, half the seasoning, and spread on a large pan.",
+    "Cut the potatoes and vegetables into chunks; toss with 2 tbsp oil, half the seasoning, and spread on a large pan.",
     "Rub the chicken with the rest of the oil and seasoning; nestle it on the pan.",
     "Roast 35 minutes, turning the vegetables once, until the chicken reaches 165°F."
    ],
@@ -705,10 +705,10 @@
     "protein:chicken",
     "leftovers"
    ],
-   "toddlerPrepNote": "Shred the chicken; cut the carrots small and soft.",
+   "toddlerPrepNote": "Shred the chicken; cut the vegetables small and soft.",
    "source": "starter",
    "starterId": "sheetPanChicken",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "turkeyChili",
@@ -737,11 +737,11 @@
    "toddlerPrepNote": "Mash some of the beans.",
    "source": "starter",
    "starterId": "turkeyChili",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "meatloaf",
-   "title": "Meatloaf, mashed potatoes & green beans",
+   "title": "Meatloaf, mashed potatoes & a vegetable",
    "cuisine": "american",
    "mealTypes": [
     "dinner"
@@ -753,7 +753,7 @@
     "Heat the oven to 375°F. Grate the onion.",
     "Mix the beef, breadcrumbs, egg, onion, carrot and half the ketchup; shape into a loaf on a lined pan. Top with the rest of the ketchup.",
     "Bake 55–60 minutes to 160°F; rest 10 minutes.",
-    "Meanwhile boil the potatoes until soft and mash with the milk and butter. Steam the green beans."
+    "Meanwhile boil the potatoes until soft and mash with the milk and butter. Steam the vegetable."
    ],
    "packable": false,
    "freezable": true,
@@ -767,11 +767,11 @@
    ],
    "source": "starter",
    "starterId": "meatloaf",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "macCheeseBroccoli",
-   "title": "Mac & cheese with broccoli",
+   "title": "Mac & cheese with veggies",
    "cuisine": "american",
    "mealTypes": [
     "dinner"
@@ -780,9 +780,9 @@
    "activeMin": 25,
    "totalMin": 30,
    "steps": [
-    "Cook the pasta, adding the broccoli for the last 3 minutes; drain.",
+    "Cook the pasta, adding the vegetable for the last 3 minutes (fresh carrots or squash a few minutes earlier); drain.",
     "Melt the butter, whisk in the flour for 1 minute, then the milk; simmer, whisking, until thick.",
-    "Off the heat stir in the cheese and mustard, then the pasta and broccoli."
+    "Off the heat stir in the cheese and mustard, then the pasta and vegetable."
    ],
    "packable": false,
    "freezable": false,
@@ -793,10 +793,10 @@
     "protein:dairy",
     "leftovers"
    ],
-   "toddlerPrepNote": "Chop the broccoli small.",
+   "toddlerPrepNote": "Chop the vegetable small.",
    "source": "starter",
    "starterId": "macCheeseBroccoli",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "chickenNoodleSoup",
@@ -827,7 +827,7 @@
    "toddlerPrepNote": "Cut the noodles and vegetables small; cool well.",
    "source": "starter",
    "starterId": "chickenNoodleSoup",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "potRoast",
@@ -858,11 +858,11 @@
    "toddlerPrepNote": "Shred the beef finely.",
    "source": "starter",
    "starterId": "potRoast",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "crispyFish",
-   "title": "Crispy baked fish with rice & peas",
+   "title": "Crispy baked fish with rice & veggies",
    "cuisine": "american",
    "mealTypes": [
     "dinner"
@@ -874,7 +874,7 @@
     "Heat the oven to 425°F. Start the rice.",
     "Melt the butter and mix with the panko and lemon zest.",
     "Press the crumbs onto the fish on a lined pan; bake 12–15 minutes until it flakes.",
-    "Cook the peas. Serve with lemon wedges."
+    "Cook the vegetable. Serve with lemon wedges."
    ],
    "packable": false,
    "freezable": false,
@@ -887,7 +887,7 @@
    "toddlerPrepNote": "Flake and check for bones.",
    "source": "starter",
    "starterId": "crispyFish",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "sweetPotatoTacos",
@@ -916,7 +916,7 @@
    "toddlerPrepNote": "Serve as a deconstructed plate with soft tortilla pieces.",
    "source": "starter",
    "starterId": "sweetPotatoTacos",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "burritoBowls",
@@ -946,7 +946,7 @@
    "toddlerPrepNote": "Shred the chicken; serve salsa on the side.",
    "source": "starter",
    "starterId": "burritoBowls",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "enchiladaBake",
@@ -975,7 +975,7 @@
    ],
    "source": "starter",
    "starterId": "enchiladaBake",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "turkeyRiceSkillet",
@@ -1004,7 +1004,7 @@
    ],
    "source": "starter",
    "starterId": "turkeyRiceSkillet",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "tortillaSoup",
@@ -1036,7 +1036,7 @@
    "toddlerPrepNote": "Use soft tortilla pieces instead of crisp strips.",
    "source": "starter",
    "starterId": "tortillaSoup",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "friedRice",
@@ -1065,11 +1065,11 @@
    ],
    "source": "starter",
    "starterId": "friedRice",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "chickenStirFry",
-   "title": "Honey-garlic chicken & broccoli with rice",
+   "title": "Honey-garlic chicken & veggies with rice",
    "cuisine": "asian",
    "mealTypes": [
     "dinner"
@@ -1080,7 +1080,7 @@
    "steps": [
     "Cook the rice.",
     "Whisk the soy sauce, honey, cornstarch, garlic, ginger and 1/2 cup water.",
-    "Stir-fry the sliced chicken in the oil until cooked; remove. Stir-fry the broccoli and pepper 4 minutes with a splash of water.",
+    "Stir-fry the sliced chicken in the oil until cooked; remove. Stir-fry the vegetable and pepper 4 minutes with a splash of water.",
     "Return the chicken, add the sauce and stir until glossy."
    ],
    "packable": false,
@@ -1092,14 +1092,14 @@
     "protein:chicken",
     "leftovers"
    ],
-   "toddlerPrepNote": "Chop the chicken small; cook the broccoli soft.",
+   "toddlerPrepNote": "Chop the chicken small; cook the vegetables soft.",
    "source": "starter",
    "starterId": "chickenStirFry",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "teriyakiSalmon",
-   "title": "Teriyaki salmon, rice & green beans",
+   "title": "Teriyaki salmon with rice & veggies",
    "cuisine": "asian",
    "mealTypes": [
     "dinner"
@@ -1110,7 +1110,7 @@
    "steps": [
     "Cook the rice. Heat the oven to 400°F.",
     "Simmer the soy sauce, honey and vinegar 2 minutes to make a glaze.",
-    "Brush the salmon with glaze and bake 12–15 minutes. Steam the green beans.",
+    "Brush the salmon with glaze and bake 12–15 minutes. Steam the vegetable.",
     "Spoon the rest of the glaze over; sprinkle with sesame."
    ],
    "packable": false,
@@ -1124,11 +1124,11 @@
    "toddlerPrepNote": "Flake and check for bones.",
    "source": "starter",
    "starterId": "teriyakiSalmon",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "coconutCurry",
-   "title": "Mild coconut chicken curry with peas",
+   "title": "Mild coconut chicken curry with veggies",
    "cuisine": "asian",
    "mealTypes": [
     "dinner"
@@ -1140,7 +1140,7 @@
     "Cook the rice.",
     "Soften the onion in the oil; add the garlic, ginger and curry powder for a minute.",
     "Add the diced chicken, coconut milk and tomatoes; simmer 20 minutes.",
-    "Stir in the peas for the last 3 minutes."
+    "Stir in the vegetable for the last few minutes (fresh carrots or cauliflower go in with the chicken)."
    ],
    "packable": false,
    "freezable": true,
@@ -1153,7 +1153,7 @@
    ],
    "source": "starter",
    "starterId": "coconutCurry",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "lentilDal",
@@ -1183,7 +1183,7 @@
    ],
    "source": "starter",
    "starterId": "lentilDal",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "loMein",
@@ -1213,7 +1213,7 @@
    "toddlerPrepNote": "Cut the noodles short.",
    "source": "starter",
    "starterId": "loMein",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "tofuStirFry",
@@ -1243,7 +1243,7 @@
    "toddlerPrepNote": "Cut the tofu into small cubes.",
    "source": "starter",
    "starterId": "tofuStirFry",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "turkeyBolognese",
@@ -1272,7 +1272,7 @@
    "toddlerPrepNote": "Cut the spaghetti short.",
    "source": "starter",
    "starterId": "turkeyBolognese",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "spinachLasagna",
@@ -1303,7 +1303,7 @@
    ],
    "source": "starter",
    "starterId": "spinachLasagna",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "lemonChickenOrzo",
@@ -1333,7 +1333,7 @@
    ],
    "source": "starter",
    "starterId": "lemonChickenOrzo",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "sausageBeanSoup",
@@ -1364,7 +1364,7 @@
    "toddlerPrepNote": "Chop the kale and sausage finely.",
    "source": "starter",
    "starterId": "sausageBeanSoup",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "greekSheetPan",
@@ -1392,7 +1392,7 @@
    ],
    "source": "starter",
    "starterId": "greekSheetPan",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "shakshuka",
@@ -1423,7 +1423,7 @@
    "toddlerPrepNote": "Cook the toddler's egg until the yolk is firm.",
    "source": "starter",
    "starterId": "shakshuka",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "sheetPanPizza",
@@ -1452,7 +1452,7 @@
    ],
    "source": "starter",
    "starterId": "sheetPanPizza",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "appleCheddar",
@@ -1477,7 +1477,7 @@
    ],
    "source": "starter",
    "starterId": "appleCheddar",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "veggiesHummus",
@@ -1503,11 +1503,11 @@
    ],
    "source": "starter",
    "starterId": "veggiesHummus",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "yogurtBlueberries",
-   "title": "Yogurt with blueberries",
+   "title": "Yogurt with fruit",
    "cuisine": "american",
    "mealTypes": [
     "snack"
@@ -1516,7 +1516,7 @@
    "activeMin": 3,
    "totalMin": 3,
    "steps": [
-    "Spoon the yogurt into cups and top with the berries."
+    "Spoon the yogurt into cups and top with the fruit, cut small."
    ],
    "packable": true,
    "freezable": false,
@@ -1526,10 +1526,9 @@
     "american",
     "protein:dairy"
    ],
-   "toddlerPrepNote": "Halve the blueberries.",
    "source": "starter",
    "starterId": "yogurtBlueberries",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "bananaSunButter",
@@ -1554,11 +1553,11 @@
    ],
    "source": "starter",
    "starterId": "bananaSunButter",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "cheeseCrackersGrapes",
-   "title": "String cheese, crackers & grapes",
+   "title": "String cheese, crackers & fruit",
    "cuisine": "american",
    "mealTypes": [
     "snack"
@@ -1567,7 +1566,7 @@
    "activeMin": 5,
    "totalMin": 5,
    "steps": [
-    "Quarter the grapes; pack with the cheese and crackers."
+    "Cut the fruit small (grapes quartered lengthwise); pack with the cheese and crackers."
    ],
    "packable": true,
    "freezable": false,
@@ -1577,10 +1576,9 @@
     "american",
     "protein:dairy"
    ],
-   "toddlerPrepNote": "Quarter the grapes lengthwise.",
    "source": "starter",
    "starterId": "cheeseCrackersGrapes",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "oatBites",
@@ -1608,7 +1606,7 @@
    "toddlerPrepNote": "Flatten into discs for little ones.",
    "source": "starter",
    "starterId": "oatBites",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "bananaMuffins",
@@ -1638,7 +1636,7 @@
    ],
    "source": "starter",
    "starterId": "bananaMuffins",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "saltedEdamame",
@@ -1664,7 +1662,7 @@
    "toddlerPrepNote": "Mash or halve for under-4s.",
    "source": "starter",
    "starterId": "saltedEdamame",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "beanDip",
@@ -1691,11 +1689,11 @@
    "toddlerPrepNote": "Use soft tortilla pieces instead of chips.",
    "source": "starter",
    "starterId": "beanDip",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "cottagePeaches",
-   "title": "Cottage cheese & peaches",
+   "title": "Cottage cheese & fruit",
    "cuisine": "american",
    "mealTypes": [
     "snack"
@@ -1704,7 +1702,7 @@
    "activeMin": 3,
    "totalMin": 3,
    "steps": [
-    "Dice the peaches and spoon over the cottage cheese."
+    "Dice the fruit and spoon over the cottage cheese."
    ],
    "packable": true,
    "freezable": false,
@@ -1716,7 +1714,7 @@
    ],
    "source": "starter",
    "starterId": "cottagePeaches",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "berryBananaSmoothie",
@@ -1744,7 +1742,7 @@
    "toddlerPrepNote": "A small portion in an open cup or with a straw.",
    "source": "starter",
    "starterId": "berryBananaSmoothie",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "bananaOatSmoothie",
@@ -1772,7 +1770,7 @@
    "toddlerPrepNote": "A small portion in an open cup or with a straw.",
    "source": "starter",
    "starterId": "bananaOatSmoothie",
-   "starterVersion": 3
+   "starterVersion": 4
   },
   {
    "id": "mangoSpinachSmoothie",
@@ -1800,7 +1798,7 @@
    "toddlerPrepNote": "A small portion in an open cup or with a straw.",
    "source": "starter",
    "starterId": "mangoSpinachSmoothie",
-   "starterVersion": 3
+   "starterVersion": 4
   }
  ],
  "recipeIngredients": [
@@ -1888,9 +1886,10 @@
    "id": "cheesyEggs-5",
    "recipeId": "cheesyEggs",
    "ingredientId": "clementine",
-   "rawText": "4 clementines",
+   "rawText": "4 clementines, or any fruit",
    "qtyBase": 4,
-   "optional": false
+   "optional": false,
+   "swap": "fruit"
   },
   {
    "id": "bananaPancakes-1",
@@ -2354,9 +2353,10 @@
    "id": "muffinSandwich-5",
    "recipeId": "muffinSandwich",
    "ingredientId": "orange",
-   "rawText": "2 oranges",
+   "rawText": "2 oranges, or any fruit",
    "qtyBase": 2,
-   "optional": false
+   "optional": false,
+   "swap": "fruit"
   },
   {
    "id": "hummusPinwheels-1",
@@ -2434,9 +2434,10 @@
    "id": "turkeyRollups-5",
    "recipeId": "turkeyRollups",
    "ingredientId": "apple",
-   "rawText": "2 apples",
+   "rawText": "2 apples, or any fruit",
    "qtyBase": 2,
-   "optional": false
+   "optional": false,
+   "swap": "fruit"
   },
   {
    "id": "pastaSalad-1",
@@ -2563,9 +2564,10 @@
    "id": "sunButterSandwich-4",
    "recipeId": "sunButterSandwich",
    "ingredientId": "strawberries",
-   "rawText": "2 cups strawberries",
+   "rawText": "2 cups strawberries, or any fruit",
    "qtyBase": 304,
-   "optional": false
+   "optional": false,
+   "swap": "fruit"
   },
   {
    "id": "tunaCrackers-1",
@@ -2984,9 +2986,10 @@
    "id": "sheetPanChicken-3",
    "recipeId": "sheetPanChicken",
    "ingredientId": "carrot",
-   "rawText": "1 lb carrots",
+   "rawText": "1 lb carrots, or any vegetable",
    "qtyBase": 453.59,
-   "optional": false
+   "optional": false,
+   "swap": "veg"
   },
   {
    "id": "sheetPanChicken-4",
@@ -3195,9 +3198,10 @@
    "id": "meatloaf-10",
    "recipeId": "meatloaf",
    "ingredientId": "frozenGreenBeans",
-   "rawText": "12 oz frozen green beans",
+   "rawText": "12 oz frozen green beans, or any vegetable",
    "qtyBase": 340.19,
-   "optional": false
+   "optional": false,
+   "swap": "veg"
   },
   {
    "id": "macCheeseBroccoli-1",
@@ -3243,9 +3247,10 @@
    "id": "macCheeseBroccoli-6",
    "recipeId": "macCheeseBroccoli",
    "ingredientId": "frozenBroccoli",
-   "rawText": "12 oz frozen broccoli",
+   "rawText": "12 oz frozen broccoli, or any vegetable",
    "qtyBase": 340.19,
-   "optional": false
+   "optional": false,
+   "swap": "veg"
   },
   {
    "id": "macCheeseBroccoli-7",
@@ -3427,9 +3432,10 @@
    "id": "crispyFish-6",
    "recipeId": "crispyFish",
    "ingredientId": "peas",
-   "rawText": "2 cups frozen peas",
+   "rawText": "2 cups frozen peas, or any vegetable",
    "qtyBase": 268,
-   "optional": false
+   "optional": false,
+   "swap": "veg"
   },
   {
    "id": "sweetPotatoTacos-1",
@@ -3879,9 +3885,10 @@
    "id": "chickenStirFry-2",
    "recipeId": "chickenStirFry",
    "ingredientId": "broccoli",
-   "rawText": "1 lb broccoli",
+   "rawText": "1 lb broccoli, or any vegetable",
    "qtyBase": 453.59,
-   "optional": false
+   "optional": false,
+   "swap": "veg"
   },
   {
    "id": "chickenStirFry-3",
@@ -3992,9 +3999,10 @@
    "id": "teriyakiSalmon-6",
    "recipeId": "teriyakiSalmon",
    "ingredientId": "frozenGreenBeans",
-   "rawText": "12 oz frozen green beans",
+   "rawText": "12 oz frozen green beans, or any vegetable",
    "qtyBase": 340.19,
-   "optional": false
+   "optional": false,
+   "swap": "veg"
   },
   {
    "id": "teriyakiSalmon-7",
@@ -4065,9 +4073,10 @@
    "id": "coconutCurry-8",
    "recipeId": "coconutCurry",
    "ingredientId": "peas",
-   "rawText": "2 cups frozen peas",
+   "rawText": "2 cups frozen peas, or any vegetable",
    "qtyBase": 268,
-   "optional": false
+   "optional": false,
+   "swap": "veg"
   },
   {
    "id": "coconutCurry-9",
@@ -4842,9 +4851,10 @@
    "id": "yogurtBlueberries-2",
    "recipeId": "yogurtBlueberries",
    "ingredientId": "blueberries",
-   "rawText": "1 cup blueberries",
+   "rawText": "1 cup blueberries, or any fruit",
    "qtyBase": 148,
-   "optional": false
+   "optional": false,
+   "swap": "fruit"
   },
   {
    "id": "bananaSunButter-1",
@@ -4882,9 +4892,10 @@
    "id": "cheeseCrackersGrapes-3",
    "recipeId": "cheeseCrackersGrapes",
    "ingredientId": "grapes",
-   "rawText": "1 cup grapes",
+   "rawText": "1 cup grapes, or any fruit",
    "qtyBase": 151,
-   "optional": false
+   "optional": false,
+   "swap": "fruit"
   },
   {
    "id": "oatBites-1",
@@ -5083,10 +5094,11 @@
    "id": "cottagePeaches-2",
    "recipeId": "cottagePeaches",
    "ingredientId": "cannedPeaches",
-   "rawText": "1 can canned peaches in juice, drained",
+   "rawText": "1 can canned peaches in juice, drained, or any fruit",
    "qtyBase": 425,
    "optional": false,
-   "note": "drained"
+   "note": "drained",
+   "swap": "fruit"
   },
   {
    "id": "berryBananaSmoothie-1",

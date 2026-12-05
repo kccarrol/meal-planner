@@ -46,7 +46,14 @@ describe('every plan, whatever the seed', () => {
   it('gives the 2-year-old nothing to avoid, and always the prep note for what needs preparing', () => {
     for (const r of runs) {
       for (const m of r.meals.filter((x) => x.slot.people.some((p) => p.id === 'toddler'))) {
-        const hz = hazardsForAge(facts.get(m.recipeId)!, byId, 2);
+        // an "or any vegetable/fruit" line serves the picked one, not the recipe's default
+        const cookedAt = m.option.type === 'leftover' ? m.option.fromSlot : m.slot.key;
+        const swaps = r.evaluation.swaps.get(cookedAt) ?? [];
+        const defaults = new Set(swaps.map((x) => library.recipeIngredients.find((l) => l.id === x.lineId)!.ingredientId));
+        const hz = [
+          ...hazardsForAge(facts.get(m.recipeId)!, byId, 2).filter((h) => !defaults.has(h.ingredientId)),
+          ...swaps.map((x) => byId.get(x.ingredientId)!).filter((i) => i.youngChildHazard !== 'none').map((i) => ({ ingredientId: i.id, level: i.youngChildHazard }))
+        ];
         expect(hz.filter((h) => h.level === 'avoid')).toEqual([]);
         for (const h of hz.filter((x) => x.level === 'prepare')) {
           const name = byId.get(h.ingredientId)!.name.toLowerCase();
@@ -286,10 +293,12 @@ describe('properties', () => {
 });
 
 describe('a week with no fully legal plan', () => {
-  // Milk and egg allergies leave one daycare-safe lunch, and its strawberries won't keep from Saturday to Friday.
+  // Milk and egg allergies leave one daycare-safe lunch, and its strawberries won't keep from Saturday to Friday
+  // (with every other fruit ruled out, so the planner can't swap in one that keeps).
   it('says so, and breaks a logistics rule rather than a safety one', () => {
     const s = defaultSettings();
     s.allergies = ['milk', 'egg'];
+    s.excludedIngredientIds = catalog.ingredients.filter((i) => i.swapGroup === 'fruit' && i.id !== 'strawberries').map((i) => i.id);
     const r = plan(realInput({ seed: 1, timeBudgetMs: 120, now: fakeClock() }, s));
     expect(r.ok).toBe(false);
     expect(r.evaluation.violations.length).toBeGreaterThan(0);

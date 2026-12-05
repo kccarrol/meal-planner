@@ -144,6 +144,12 @@ export function RecipeScreen() {
           );
         })}
       </Card>
+      {lines.some((l) => l.swap) && (
+        <p className="mb-0 mt-2 text-[13px] text-muted">
+          The planner picks the {lines.some((l) => l.swap === 'veg') ? (lines.some((l) => l.swap === 'fruit') ? 'vegetable and fruit' : 'vegetable') : 'fruit'} each
+          time: something you already have first, otherwise a good buy that week.
+        </p>
+      )}
 
       <SectionTitle>Steps</SectionTitle>
       <ol className="m-0 flex list-none flex-col gap-3 p-0">

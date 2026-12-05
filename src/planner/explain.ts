@@ -39,6 +39,14 @@ export function describe(ctx: Ctx, a: Assignment, e: Evaluation): PlannedSlot[] 
     const takers = leftoverTakers.get(slot.key);
     if (takers?.length) parts.push(`makes ${takers.length} more lunch${takers.length > 1 ? 'es' : ''}`);
     parts.push(o.type !== 'recipe' ? (slot.packed ? 'pack it' : 'reheat') : `${r.activeMin} min`);
+    // the vegetable or fruit picked for "or any …" lines (leftovers have what the meal they came from had)
+    const swaps = e.swaps.get(root) ?? [];
+    const swapped = new Set<string>();
+    for (const x of swaps) {
+      const line = ctx.lines.get(rid)?.find((l) => l.id === x.lineId);
+      if (line?.ingredientId) swapped.add(line.ingredientId);
+      parts.push(`with ${x.name} as the ${line?.swap === 'fruit' ? 'fruit' : 'vegetable'}`);
+    }
     const side = e.sides.get(slot.key);
     if (side) parts.push(`with ${sideText(side, ctx.ingredients.get(side.ingredientId)!)}`);
     if (e.vegSides.has(slot.key)) parts.push('with a frozen-veg side');
@@ -46,7 +54,11 @@ export function describe(ctx: Ctx, a: Assignment, e: Evaluation): PlannedSlot[] 
 
     const prepNotes: string[] = [];
     for (const kid of slot.people.filter(isYoung)) {
-      for (const h of hazardsForAge(f, ctx.ingredients, kid.ageYears ?? 99)) {
+      // a flexible line's default isn't served; the picked vegetable or fruit is
+      const picked = swaps.map((x) => ctx.ingredients.get(x.ingredientId)!)
+        .filter((i) => i.youngChildHazard !== 'none').map((i) => ({ ingredientId: i.id, level: i.youngChildHazard, note: i.hazardNote }));
+      const kept = hazardsForAge(f, ctx.ingredients, kid.ageYears ?? 99).filter((h) => !swapped.has(h.ingredientId));
+      for (const h of [...kept, ...picked]) {
         if (h.level !== 'prepare') continue;
         const ing = ctx.ingredients.get(h.ingredientId)!;
         const note = `${ing.name[0]!.toUpperCase()}${ing.name.slice(1)}: ${(h.note ?? 'prepare it safely for small children').replace(/\.$/, '')}.`;
@@ -59,7 +71,8 @@ export function describe(ctx: Ctx, a: Assignment, e: Evaluation): PlannedSlot[] 
     }
     out.push({
       slot, option: o, recipeId: rid, servings: own, portions, prepNotes, explanation: parts.join(' · '),
-      ...(side ? { side } : {})
+      ...(side ? { side } : {}),
+      ...(o.type === 'recipe' && swaps.length ? { swaps } : {})
     });
   }
   return out;

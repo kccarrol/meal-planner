@@ -13,7 +13,11 @@ export interface ParsedLine {
   note?: string;
   optional: boolean;
   toTaste: boolean;
+  /** "…, or any vegetable" / "(or any fruit)": the planner may pick another vegetable or fruit. */
+  swap?: 'veg' | 'fruit';
 }
+
+const SWAP_RE = /\s*[,(]?\s*\bor (?:any|another|other) (vegetables?|veggies?|veg|fruits?)\b\s*\)?/i;
 
 const VULGAR: Record<string, number> = {
   '½': 1 / 2, '⅓': 1 / 3, '⅔': 2 / 3, '¼': 1 / 4, '¾': 3 / 4, '⅕': 1 / 5, '⅖': 2 / 5, '⅗': 3 / 5,
@@ -77,6 +81,11 @@ export function parseIngredientLine(raw: string): ParsedLine {
   if (/\(\s*optional\s*\)|,\s*optional\b|^optional:?\s*/i.test(s)) {
     out.optional = true;
     s = s.replace(/\(\s*optional\s*\)|,\s*optional\b|^optional:?\s*/gi, '').trim();
+  }
+  const swap = SWAP_RE.exec(s);
+  if (swap) {
+    out.swap = /^f/i.test(swap[1]!) ? 'fruit' : 'veg';
+    s = s.replace(SWAP_RE, ' ').replace(/\s+/g, ' ').trim();
   }
   if (/\bto taste\b/i.test(s)) {
     out.toTaste = true;

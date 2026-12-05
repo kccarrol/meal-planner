@@ -1,8 +1,8 @@
 // Merge the curated list with the USDA extract into catalog rows (pure; used by the build script and the tests).
 import type { Ingredient, Nutrition, PackageSize, Price } from '../data/schema';
-import type { Curated } from './curated';
+import { SWAP_GROUPS, type Curated } from './curated';
 
-export const CATALOG_VERSION = 1;
+export const CATALOG_VERSION = 2; // 2: vegetable and fruit pools for "or any vegetable/fruit" recipe lines
 export const SEED_PRICE_DATE = '2026-12-01';
 
 /** One SR Legacy food as the extract stores it: per 100 g, plus household portions. */
@@ -84,6 +84,7 @@ export function buildCatalog(curated: Curated[], extract: UsdaExtract): Catalog 
     if (c.starch) ing.isStarch = true;
     if (c.juice) ing.isJuice = true;
     if (c.gramsPerCount !== undefined) ing.gramsPerCount = c.gramsPerCount;
+    if (SWAP_GROUPS[c.id]) ing.swapGroup = SWAP_GROUPS[c.id];
     ingredients.push(ing);
 
     c.pk.forEach(([qty, label, cents], i) => {
