@@ -1,4 +1,4 @@
-// Recipes list (DESIGN §4, M4): search; meal type; quick filters (favorites, time, packable, nut-free, cuisine).
+// Recipes list (DESIGN §4, M4): split into sections by category (breakfast, lunch, dinner, snack, smoothie); search; category; quick filters (favorites, time, packable, nut-free, cuisine).
 // Filters live in the address, so coming back from a recipe keeps them.
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -7,9 +7,9 @@ import { EmptyState } from '../components/EmptyState';
 import { Button, Card, Chip, SectionTitle, SegmentedControl, Tag, TextField } from '../components/ui';
 import { db } from '../data/db';
 import {
-  CUISINE_LABEL, CUISINES, filterRecipes, formatMinutes, MEAL_LABEL, MEAL_TYPES, restoreDeletedRecipe, type Cuisine, type RecipeCard, type RecipeFilter
+  CATEGORY_LABEL, CUISINE_LABEL, CUISINES, filterRecipes, formatMinutes, groupByCategory, MEAL_LABEL, RECIPE_CATEGORIES, restoreDeletedRecipe,
+  type Cuisine, type RecipeCard, type RecipeCategory, type RecipeFilter
 } from '../data/recipes';
-import type { MealType } from '../data/schema';
 import { formatCents } from '../domain/money';
 import { useDeletedRecipes, useRecipeCards } from './recipes/useRecipes';
 
@@ -27,7 +27,7 @@ export function RecipesScreen() {
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
-  const meal = (params.get('meal') ?? 'all') as MealType | 'all';
+  const meal = (params.get('meal') ?? 'all') as RecipeCategory | 'all';
   const cuisine = params.get('cuisine') as Cuisine | null;
   const on = new Set((params.get('f') ?? '').split(',').filter(Boolean) as Toggle[]);
 
@@ -49,7 +49,7 @@ export function RecipesScreen() {
 
   const filter: RecipeFilter = {
     q,
-    ...(meal !== 'all' ? { mealType: meal } : {}),
+    ...(meal !== 'all' ? { category: meal } : {}),
     ...(cuisine ? { cuisine } : {}),
     favorites: on.has('fav'),
     packable: on.has('packable'),
@@ -57,10 +57,11 @@ export function RecipesScreen() {
     ...(on.has('quick') ? { maxActiveMin: 15 } : on.has('weeknight') ? { maxActiveMin: 45 } : {})
   };
   const shown = cards ? filterRecipes(cards, filter) : [];
+  const back = `/recipes${params.size ? `?${params}` : ''}`;
   const filtering = on.size > 0 || !!cuisine || !!q || meal !== 'all';
   // Chips can scroll out of sight, so the active ones are also listed under the count.
   const active = [
-    ...(meal !== 'all' ? [MEAL_LABEL[meal]] : []),
+    ...(meal !== 'all' ? [CATEGORY_LABEL[meal]] : []),
     ...TOGGLES.filter((t) => on.has(t.key)).map((t) => t.label),
     ...(cuisine ? [CUISINE_LABEL[cuisine]] : [])
   ];
@@ -77,7 +78,7 @@ export function RecipesScreen() {
         <TextField label="Search recipes" type="search" value={q} onChange={(e) => update({ q: e.target.value || null })} />
         <div className="overflow-x-auto">
           <SegmentedControl label="Meal" size="sm" value={meal} onChange={(v) => update({ meal: v === 'all' ? null : v })}
-            options={[{ value: 'all', label: 'All' }, ...MEAL_TYPES.map((m) => ({ value: m, label: MEAL_LABEL[m] }))]} />
+            options={[{ value: 'all', label: 'All' }, ...RECIPE_CATEGORIES.map((m) => ({ value: m, label: CATEGORY_LABEL[m] }))]} />
         </div>
         <div role="group" aria-label="Filters" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
           {TOGGLES.map((t) => <span key={t.key} className="shrink-0"><Chip selected={on.has(t.key)} onToggle={() => toggle(t.key)}>{t.label}</Chip></span>)}
@@ -103,9 +104,14 @@ export function RecipesScreen() {
             {shown.length === 0 ? (
               <EmptyState title="No recipes match">Try fewer filters, or add your own with “+ New”.</EmptyState>
             ) : (
-              <Card className="divide-y divide-line-soft">
-                {shown.map((c) => <RecipeRow key={c.recipe.id} card={c} back={`/recipes${params.size ? `?${params}` : ''}`} />)}
-              </Card>
+              groupByCategory(shown, meal === 'all' ? undefined : meal).map(({ category, cards: group }) => (
+                <section key={category} aria-label={CATEGORY_LABEL[category]} data-testid={`recipes-${category}`}>
+                  <SectionTitle className="mb-2 mt-2">{CATEGORY_LABEL[category]} ({group.length})</SectionTitle>
+                  <Card className="divide-y divide-line-soft">
+                    {group.map((c) => <RecipeRow key={c.recipe.id} card={c} back={back} />)}
+                  </Card>
+                </section>
+              ))
             )}
           </>
         )}
@@ -145,7 +151,7 @@ function DeletedSection() {
 
 function RecipeRow({ card: { recipe: r, facts, costCents, rating }, back }: { card: RecipeCard; back: string }) {
   const meta = [
-    r.mealTypes.map((m) => MEAL_LABEL[m]).join(' / '),
+    ...(r.mealTypes.length > 1 ? [r.mealTypes.map((m) => MEAL_LABEL[m]).join(' / ')] : []),
     formatMinutes(r.activeMin),
     `${Math.round(facts.perServing.kcal)} cal`
   ].join(' · ');

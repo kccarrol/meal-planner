@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { recipeFacts } from '../domain/nutrition';
 import {
-  checkLines, deleteRecipe, draftErrors, draftFrom, EMPTY_DRAFT, filterRecipes, formatMinutes, isDeleted, pantryMarks, recipeCards,
+  checkLines, deleteRecipe, groupByCategory, draftErrors, draftFrom, EMPTY_DRAFT, filterRecipes, formatMinutes, isDeleted, pantryMarks, recipeCards,
   recipeLines, restoreDeletedRecipe, restoreStarter, saveRecipe, servingCostCents, setRating, unitPrices, type RecipeDraft
 } from './recipes';
 import type { InventoryLot } from './schema';
@@ -42,6 +42,20 @@ describe('recipe list', () => {
     expect(lunches.length).toBeGreaterThanOrEqual(10);
     expect(lunches.every((c) => c.facts.nutFree && c.recipe.packable)).toBe(true);
     expect(filterRecipes(all, { q: 'OATS' }).map((c) => c.recipe.id)).toContain('overnightOats');
+  });
+
+  it('splits the list into breakfast, lunch, dinner, snack and smoothie, each recipe once', () => {
+    const all = cards();
+    const groups = groupByCategory(all);
+    expect(groups.map((g) => g.category)).toEqual(['breakfast', 'lunch', 'dinner', 'snack', 'smoothie']);
+    expect(groups.reduce((n, g) => n + g.cards.length, 0)).toBe(all.length);
+    const smoothies = groups.find((g) => g.category === 'smoothie')!.cards.map((c) => c.recipe.id);
+    expect(smoothies.sort()).toEqual(['bananaOatSmoothie', 'berryBananaSmoothie', 'mangoSpinachSmoothie']);
+    expect(groups.find((g) => g.category === 'snack')!.cards.some((c) => c.recipe.tags.includes('smoothie'))).toBe(false);
+    // Filtered to dinner, a lunch-or-dinner recipe sits under Dinner.
+    const dinners = filterRecipes(all, { category: 'dinner' });
+    expect(groupByCategory(dinners, 'dinner')).toEqual([{ category: 'dinner', cards: dinners }]);
+    expect(filterRecipes(all, { category: 'smoothie' }).map((c) => c.recipe.id).sort()).toEqual(smoothies);
   });
 
   it('favorites and "don’t plan this" come from ratings', () => {

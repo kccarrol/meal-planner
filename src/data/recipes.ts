@@ -17,6 +17,31 @@ export const CUISINES: Cuisine[] = ['american', 'mexican', 'asian', 'italian-med
 export const CUISINE_LABEL: Record<Cuisine, string> = {
   american: 'American', mexican: 'Mexican', asian: 'Asian', 'italian-med': 'Italian & Med', other: 'Other'
 };
+/** The recipe list's sections: the meal types, with the daily smoothies (snack recipes tagged 'smoothie') on their own. */
+export type RecipeCategory = MealType | 'smoothie';
+export const RECIPE_CATEGORIES: RecipeCategory[] = ['breakfast', 'lunch', 'dinner', 'snack', 'smoothie'];
+export const CATEGORY_LABEL: Record<RecipeCategory, string> = { ...MEAL_LABEL, smoothie: 'Smoothie' };
+export const isSmoothie = (r: Pick<Recipe, 'tags'>) => r.tags.includes('smoothie');
+
+/** Every category a recipe belongs to: a smoothie is only a smoothie; anything else, each of its meal types. */
+export function recipeCategories(r: Pick<Recipe, 'tags' | 'mealTypes'>): RecipeCategory[] {
+  return isSmoothie(r) ? ['smoothie'] : MEAL_TYPES.filter((m) => r.mealTypes.includes(m));
+}
+
+/**
+ * Cards split into sections, in category order, empty sections left out. A recipe is listed once,
+ * under `within` when given (the category being filtered to), else under its first category.
+ */
+export function groupByCategory(cards: RecipeCard[], within?: RecipeCategory): { category: RecipeCategory; cards: RecipeCard[] }[] {
+  const groups = new Map<RecipeCategory, RecipeCard[]>();
+  for (const c of cards) {
+    const cats = recipeCategories(c.recipe);
+    const cat = within && cats.includes(within) ? within : cats[0] ?? 'dinner';
+    groups.set(cat, [...(groups.get(cat) ?? []), c]);
+  }
+  return RECIPE_CATEGORIES.filter((cat) => groups.has(cat)).map((category) => ({ category, cards: groups.get(category)! }));
+}
+
 export const RATING_LABEL: Record<Rating['rating'], string> = { fav: 'Favorite', neutral: 'It’s fine', dislike: 'Don’t plan this' };
 
 /** Cheapest cents per base unit for each ingredient. */
@@ -77,6 +102,7 @@ export function recipeCards(
 export interface RecipeFilter {
   q?: string;
   mealType?: MealType;
+  category?: RecipeCategory;   // like mealType, but 'snack' leaves out smoothies and 'smoothie' is only them
   cuisine?: Cuisine;
   favorites?: boolean;
   packable?: boolean;
@@ -90,6 +116,7 @@ export function filterRecipes(cards: RecipeCard[], f: RecipeFilter): RecipeCard[
   return cards.filter(({ recipe: r, facts, rating }) =>
     (!q || normalizeName([r.title, ...r.tags].join(' ')).includes(q))
     && (!f.mealType || r.mealTypes.includes(f.mealType))
+    && (!f.category || recipeCategories(r).includes(f.category))
     && (!f.cuisine || r.cuisine === f.cuisine)
     && (!f.favorites || rating === 'fav')
     && (!f.packable || r.packable)
