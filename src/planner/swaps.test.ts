@@ -5,6 +5,7 @@ import { lastUses } from '../data/shopping';
 import { parseIngredientLine } from '../domain/parse';
 import { defaultSettings } from './defaults';
 import { planFixed } from './engine';
+import { lineSwapOptions } from './explain';
 import { toRecords } from './plans';
 import { catalog, library, realInput } from './fixtures';
 import { swapQty } from './swaps';
@@ -82,5 +83,45 @@ describe('the planner fills it', () => {
     const last = lastUses(meals, library.recipeIngredients.filter((l) => l.recipeId === MAC));
     expect(last.get('greenBeans')).toBe(meal.date);
     expect(last.has('frozenBroccoli')).toBe(false);
+  });
+});
+
+describe('the household changes it', () => {
+  const plain = { [`1:dinner`]: { type: 'recipe' as const, recipeId: MAC } };
+
+  it('uses the chosen vegetable even over one already in the fridge, and says it was their choice', () => {
+    const input = realInput({ inventory: [lot('greenBeans', 500, '2026-12-08')], chosenSwaps: { '1:dinner': { [macLine.id]: 'cauliflower' } } });
+    const r = planFixed(input, plain);
+    const meal = r.meals.find((m) => m.slot.key === '1:dinner')!;
+    expect(meal.swaps).toEqual([expect.objectContaining({ ingredientId: 'cauliflower', chosen: true })]);
+    expect(meal.explanation).toContain('with cauliflower as the vegetable (your choice)');
+    expect(r.evaluation.shopping.some((l) => l.ingredientId === 'cauliflower')).toBe(true);
+    expect(toRecords(input, r, 'plan').meals.find((m) => m.slotKey === '1:dinner')!.swaps![0]!.chosen).toBe(true);
+  });
+
+  it('ignores a choice that is no longer allowed (excluded since)', () => {
+    const s = defaultSettings();
+    s.excludedIngredientIds = ['cauliflower'];
+    const r = planFixed(realInput({ chosenSwaps: { '1:dinner': { [macLine.id]: 'cauliflower' } } }, s), plain);
+    expect(r.meals.find((m) => m.slot.key === '1:dinner')!.swaps![0]!.ingredientId).not.toBe('cauliflower');
+  });
+
+  it('lists every vegetable it could use, priced against the week, with what you have marked', () => {
+    const input = realInput({ inventory: [lot('greenBeans', 500, '2026-12-08')] });
+    const [line] = lineSwapOptions(input, plain, '1:dinner');
+    expect(line).toMatchObject({ lineId: macLine.id, group: 'veg', currentId: 'greenBeans', chosen: false });
+    const ids = line!.options.map((o) => o.ingredientId);
+    expect(ids).toEqual(expect.arrayContaining(['frozenBroccoli', 'peas', 'carrot', 'greenBeans']));
+    expect(ids.every((id) => byId.get(id)!.swapGroup === 'veg')).toBe(true);
+    const beans = line!.options.find((o) => o.ingredientId === 'greenBeans')!;
+    expect(beans).toMatchObject({ have: true, cashDeltaCents: 0 });
+    // the beans are already paid for: anything else costs more at the till
+    expect(line!.options.filter((o) => o.ingredientId !== 'greenBeans').every((o) => o.cashDeltaCents > 0)).toBe(true);
+    expect(input.chosenSwaps).toBeUndefined();          // pricing leaves the input as it was
+  });
+
+  it('has nothing to change on a leftover or a dish without a flexible line', () => {
+    expect(lineSwapOptions(realInput(), { ...plain, '2:lunch:adults': { type: 'leftover', fromSlot: '1:dinner' } }, '2:lunch:adults')).toEqual([]);
+    expect(lineSwapOptions(realInput(), { '1:dinner': { type: 'recipe', recipeId: 'turkeyChili' } }, '1:dinner')).toEqual([]);
   });
 });

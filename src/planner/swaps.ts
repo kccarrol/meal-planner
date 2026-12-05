@@ -2,16 +2,29 @@
 // line for each meal from the household's pool, so the vegetable or fruit follows the week, not the recipe.
 // Order of preference: food already owned (soonest use-by first), then what's left of a package bought earlier in the
 // plan, then a fresh purchase, taking turns among the cheapest few so the week isn't all the same vegetable.
-import type { Allergen, ISODate, Ingredient, InventoryLot, SwapGroup } from '../data/schema';
+import type { Allergen, ISODate, Ingredient, InventoryLot, RecipeIngredient, SwapGroup } from '../data/schema';
 import { isYoung } from '../domain/portions';
 import type { Assignment, Ctx } from './context';
+import type { SlotDef } from './types';
 import { recipeOf } from './context';
 
 /** Purchases rotate among this many of the cheapest vegetables (or fruits) per gram. */
 export const SWAP_ROTATION = 3;
 
 /** A filled line: the ingredient and the amount standing in for the line's amount (for the recipe as written). */
-export interface Pick { lineId: string; ingredientId: string; qtyBase: number; defaultId: string }
+export interface Pick { lineId: string; ingredientId: string; qtyBase: number; defaultId: string; chosen?: boolean }
+
+/**
+ * What a flexible line may use at this slot: its default (unless the household ruled it out), then the pool, cheapest
+ * first; nothing a young child eating here must avoid.
+ */
+export function lineCandidates(ctx: Ctx, l: RecipeIngredient, slot: SlotDef): Ingredient[] {
+  const def = ctx.ingredients.get(l.ingredientId!)!;
+  const young = slot.people.some(isYoung);
+  const defOk = !ctx.s.excludedIngredientIds.includes(def.id) && !def.allergens.some((x) => ctx.s.allergies.includes(x));
+  return [...(defOk ? [def] : []), ...ctx.swapPools[l.swap!].filter((i) => i.id !== def.id)]
+    .filter((i) => !(young && i.youngChildHazard === 'avoid'));
+}
 
 export const gramsOf = (ing: Ingredient, qty: number) => (ing.baseUnit === 'count' ? qty * (ing.gramsPerCount ?? 0) : qty);
 const fromGrams = (ing: Ingredient, g: number) => (ing.baseUnit === 'count' ? g / Math.max(1, ing.gramsPerCount ?? 1) : g);
@@ -68,24 +81,24 @@ export function pickSwaps(ctx: Ctx, a: Assignment, cooked: Map<string, number>):
     const slot = ctx.slotByKey.get(key)!;
     const r = ctx.recipes.get(rid)!;
     const share = cooked.get(key)! / Math.max(1, r.servings);
-    const young = slot.people.some(isYoung);
+    const chosen = ctx.input.chosenSwaps?.[key] ?? {};
     const picks: Pick[] = [];
     for (const l of lines) {
       const def = ctx.ingredients.get(l.ingredientId!)!;
       const g = l.swap!;
-      const fits = (i: Ingredient) => !(young && i.youngChildHazard === 'avoid');
-      const pool = ctx.swapPools[g];
-      // the default is a choice too, unless the household ruled it out
-      const defOk = !ctx.s.excludedIngredientIds.includes(def.id) && !def.allergens.some((x) => ctx.s.allergies.includes(x));
-      const cands = [...(defOk ? [def] : []), ...pool.filter((i) => i.id !== def.id)].filter(fits);
+      const cands = lineCandidates(ctx, l, slot);
       const need = gramsOf(def, l.qtyBase) * share;
       if (!cands.length || need <= 0) continue;
       const usable = (id: string) => (stock.get(id) ?? []).filter((x) => x.grams > 1e-6 && x.expires >= slot.date);
       const have = (id: string) => usable(id).reduce((t, x) => t + x.grams, 0);
+      // 0. the household's own choice for this meal, when it's still allowed here
+      let ing = cands.find((i) => i.id === chosen[l.id]);
+      const isChosen = !!ing;
       // 1. what's already here and covers the meal, soonest use-by first
-      const owned = cands.filter((i) => have(i.id) >= need * 0.9)
-        .sort((x, y) => usable(x.id)[0]!.expires.localeCompare(usable(y.id)[0]!.expires));
-      let ing = owned[0];
+      if (!ing) {
+        ing = cands.filter((i) => have(i.id) >= need * 0.9)
+          .sort((x, y) => usable(x.id)[0]!.expires.localeCompare(usable(y.id)[0]!.expires))[0];
+      }
       if (!ing) {
         // 2. a purchase, taking turns among the cheapest
         const priced = cands.filter((i) => ctx.unitPrice.has(i.id));
@@ -112,7 +125,7 @@ export function pickSwaps(ctx: Ctx, a: Assignment, cooked: Map<string, number>):
           stock.set(ing.id, lots);
         }
       }
-      picks.push({ lineId: l.id, ingredientId: ing.id, qtyBase: swapQty(def, ing, l.qtyBase), defaultId: def.id });
+      picks.push({ lineId: l.id, ingredientId: ing.id, qtyBase: swapQty(def, ing, l.qtyBase), defaultId: def.id, ...(isChosen ? { chosen: true } : {}) });
     }
     if (picks.length) out.set(key, picks);
   }

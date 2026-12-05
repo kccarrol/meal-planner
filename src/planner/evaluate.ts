@@ -369,6 +369,6 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     score, cashCents: cash, trueCostCents: trueCost, pantryUsedCents: pantryUsed, pantryValueUsedCents: pantryValue, creditCents: credit,
     wastePenaltyCents: waste, healthPenaltyCents: healthPen, varietyCents: variety, dayScores, personDays, violations,
     warnings: [...new Set(warnings)], shopping, usedExpiring, vegSides, sides, portions,
-    swaps: new Map([...picks].map(([k, ps]) => [k, ps.map((p) => ({ lineId: p.lineId, ingredientId: p.ingredientId, name: ctx.ingredients.get(p.ingredientId)!.name, qtyBase: p.qtyBase }))]))
+    swaps: new Map([...picks].map(([k, ps]) => [k, ps.map((p) => ({ lineId: p.lineId, ingredientId: p.ingredientId, name: ctx.ingredients.get(p.ingredientId)!.name, qtyBase: p.qtyBase, ...(p.chosen ? { chosen: true } : {}) }))]))
   };
 }

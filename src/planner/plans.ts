@@ -17,6 +17,8 @@ export interface PlanOptions {
   tightWeek?: boolean;
   /** This week's answers from the walkthrough (PLAN-25). */
   week?: WeekPrefs;
+  /** Vegetables and fruit chosen on the meal sheet, by slot key and line (see chosenSwapsOf). */
+  chosenSwaps?: Record<string, Record<string, string>>;
   timeBudgetMs?: number;
 }
 
@@ -46,6 +48,7 @@ export async function buildPlannerInput(db: MealPlannerDB, o: PlanOptions): Prom
       inventory: inventory.filter((l) => l.qtyBase > 0 || l.status !== undefined),
       prices, stores: stores.length ? stores : [{ id: 'store', name: 'Store', sortOrder: 0 }], ratings,
       locked: lockedOptions(o.locked ?? []),
+      ...(o.chosenSwaps && Object.keys(o.chosenSwaps).length ? { chosenSwaps: o.chosenSwaps } : {}),
       lunchOverrides: o.lunchOverrides ?? {},
       ...(isUsualWeek(o.week) ? {} : { week: o.week }),
       lastWeekDinners,
@@ -69,6 +72,16 @@ export function assignmentOf(meals: PlannedMeal[]): Record<string, Option> {
       out[m.slotKey] = { type: 'leftover', fromSlot: slotOf.get(m.leftoverOfMealId)! };
     }
   }
+  return out;
+}
+
+/**
+ * The vegetables and fruit the household chose on the meal sheet, for re-planning: slot key → line id → ingredient.
+ * A choice belongs to its recipe's line, so it simply doesn't apply if another dish ends up in the slot.
+ */
+export function chosenSwapsOf(meals: PlannedMeal[]): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  for (const m of meals) for (const x of m.swaps ?? []) if (x.chosen) (out[m.slotKey] ??= {})[x.lineId] = x.ingredientId;
   return out;
 }
 
@@ -108,7 +121,7 @@ export function toRecords(
     portions: m.portions,
     ...(m.side ? { side: { ingredientId: m.side.ingredientId, qtyBase: m.side.qtyBase } } : {}),
     ...(e.vegSides.has(m.slot.key) ? { vegSideGrams: e.vegSides.get(m.slot.key) } : {}),
-    ...(m.swaps ? { swaps: m.swaps.map((x) => ({ lineId: x.lineId, ingredientId: x.ingredientId, qtyBase: x.qtyBase })) } : {}),
+    ...(m.swaps ? { swaps: m.swaps.map((x) => ({ lineId: x.lineId, ingredientId: x.ingredientId, qtyBase: x.qtyBase, ...(x.chosen ? { chosen: true } : {}) })) } : {}),
     ...(m.prepNotes.length ? { prepNotes: m.prepNotes } : {}),
     locked: lockedKeys.has(m.slot.key),
     outcome: 'planned',

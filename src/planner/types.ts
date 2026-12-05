@@ -19,6 +19,8 @@ export interface PlannerInput {
   stores: Store[];
   ratings: Rating[];
   locked?: Record<string, Option>;    // slot key → kept meal ("Keep this")
+  /** Vegetables and fruit the household chose for "or any …" lines: slot key → line id → ingredient id. */
+  chosenSwaps?: Record<string, Record<string, string>>;
   lunchOverrides?: Record<ISODate, LunchOverride>;
   /** This week's answers (PLAN-25): who's away, guests, meals off, nights out. */
   week?: WeekPrefs;
@@ -54,7 +56,7 @@ export interface SlotDef {
 export interface Side { ingredientId: string; name: string; qtyBase: number }
 
 /** An "or any vegetable/fruit" line filled for a cooked meal: amount for the recipe as written (its full servings). */
-export interface LineSwap { lineId: string; ingredientId: string; name: string; qtyBase: number }
+export interface LineSwap { lineId: string; ingredientId: string; name: string; qtyBase: number; chosen?: boolean }
 
 export interface PlannedSlot {
   slot: SlotDef;

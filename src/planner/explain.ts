@@ -1,11 +1,12 @@
 // Plans in words and alternatives: what each meal is and why, a fixed plan's score, and swap choices for one slot.
-import type { Ingredient } from '../data/schema';
+import type { Ingredient, SwapGroup } from '../data/schema';
 import { dayName } from '../domain/dates';
 import { hazardsForAge } from '../domain/nutrition';
 import { isYoung } from '../domain/portions';
 import type { Evaluation, Option, PlanResult, PlannedSlot, PlannerInput, Side } from './types';
 import { type Assignment, type Ctx, prepare, recipeOf, rootSlot, slotServings } from './context';
 import { evaluate } from './evaluate';
+import { lineCandidates } from './swaps';
 const sideText = (x: Side, ing: Ingredient) =>
   ing.baseUnit === 'count' ? `${x.name} on the side` : ing.baseUnit === 'ml' ? `a glass of ${x.name}` : `${x.name} on the side`;
 
@@ -45,7 +46,7 @@ export function describe(ctx: Ctx, a: Assignment, e: Evaluation): PlannedSlot[] 
     for (const x of swaps) {
       const line = ctx.lines.get(rid)?.find((l) => l.id === x.lineId);
       if (line?.ingredientId) swapped.add(line.ingredientId);
-      parts.push(`with ${x.name} as the ${line?.swap === 'fruit' ? 'fruit' : 'vegetable'}`);
+      parts.push(`with ${x.name} as the ${line?.swap === 'fruit' ? 'fruit' : 'vegetable'}${x.chosen ? ' (your choice)' : ''}`);
     }
     const side = e.sides.get(slot.key);
     if (side) parts.push(`with ${sideText(side, ctx.ingredients.get(side.ingredientId)!)}`);
@@ -134,4 +135,56 @@ export function swapOptions(input: PlannerInput, assignment: Record<string, Opti
   const best = new Map<string, SwapOption>();
   for (const o of out) if (!best.has(o.recipeId) || o.scoreDelta < best.get(o.recipeId)!.scoreDelta) best.set(o.recipeId, o);
   return [...best.values()].sort((x, y) => x.scoreDelta - y.scoreDelta).slice(0, limit);
+}
+
+export interface LineSwapChoice {
+  ingredientId: string;
+  name: string;
+  have: boolean;                   // some is in the pantry and still good on the day
+  cashDeltaCents: number;          // + costs more at the till than the current pick, − saves
+}
+
+/** One "or any vegetable/fruit" line of a meal, with what's in it now and everything it could use instead. */
+export interface LineSwapChoices {
+  lineId: string;
+  rawText: string;
+  group: SwapGroup;
+  currentId: string;
+  chosen: boolean;                 // the household picked the current one (else the planner did)
+  options: LineSwapChoice[];       // cheapest first, the current pick included
+}
+
+/**
+ * The vegetable or fruit choices for a meal cooked at this slot (the meal sheet's "Change"), each priced against the
+ * whole week as it stands, since a pick changes what's bought and what's left in the pantry for other meals.
+ */
+export function lineSwapOptions(input: PlannerInput, assignment: Record<string, Option>, slotKey: string): LineSwapChoices[] {
+  const ctx = prepare(input);
+  const a: Assignment = new Map(Object.entries(assignment).filter(([k]) => ctx.slotByKey.has(k)));
+  const rid = a.get(slotKey)?.type === 'recipe' ? recipeOf(a, slotKey) : undefined;
+  const lines = rid ? ctx.swapLines.get(rid) : undefined;
+  const slot = ctx.slotByKey.get(slotKey);
+  if (!lines || !slot) return [];
+  const base = evaluate(ctx, a, true);
+  const now = base.swaps.get(slotKey) ?? [];
+  const original = ctx.input.chosenSwaps;
+  const out: LineSwapChoices[] = [];
+  for (const l of lines) {
+    const cur = now.find((x) => x.lineId === l.id);
+    if (!cur) continue;
+    const options: LineSwapChoice[] = [];
+    for (const c of lineCandidates(ctx, l, slot)) {
+      let cash = base.cashCents;
+      if (c.id !== cur.ingredientId) {
+        ctx.input.chosenSwaps = { ...original, [slotKey]: { ...original?.[slotKey], [l.id]: c.id } };
+        cash = evaluate(ctx, a, true).cashCents;
+      }
+      const have = (ctx.swapStock.get(c.id) ?? []).some((x) => x.grams > 1e-6 && x.expires >= slot.date);
+      options.push({ ingredientId: c.id, name: c.name, have, cashDeltaCents: cash - base.cashCents });
+    }
+    ctx.input.chosenSwaps = original;
+    options.sort((x, y) => x.cashDeltaCents - y.cashDeltaCents || x.name.localeCompare(y.name));
+    out.push({ lineId: l.id, rawText: l.rawText, group: l.swap!, currentId: cur.ingredientId, chosen: !!cur.chosen, options });
+  }
+  return out;
 }

@@ -226,7 +226,11 @@ export interface MealPlan {
 }
 
 /** One flexible recipe line, filled for this meal: the ingredient and how much of it (base units, the whole batch). */
-export interface LineSwap { lineId: Id; ingredientId: Id; qtyBase: number }
+export interface LineSwap {
+  lineId: Id; ingredientId: Id; qtyBase: number;
+  /** Picked by the household on the meal sheet (kept through re-planning), not by the planner. */
+  chosen?: boolean;
+}
 
 export interface PlanTotals {
   cashCents: Cents; trueCostCents: Cents;

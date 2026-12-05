@@ -120,3 +120,49 @@ test('a two-week plan: 14 dinners on the list, a top-up note, the list for the f
   await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await expect(page.getByRole('main').locator('button[aria-expanded]')).toHaveCount(14);
 });
+
+test('change the vegetable in a dish from the meal sheet, or hand it back to the planner', async ({ page }) => {
+  test.setTimeout(90_000);
+  const SHOTS = process.env.SHOTS;
+  await completeSetup(page);
+  await page.getByRole('link', { name: 'Plan' }).click();
+  await page.getByRole('link', { name: /^Plan the week from/ }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('textbox', { name: 'Search recipes' }).fill('mac');
+  await page.getByRole('button', { name: 'Add Mac & cheese with veggies' }).click();
+  await page.getByRole('button', { name: 'Make my plan' }).click();
+  await expect(page.getByTestId('plan-cash')).toBeVisible({ timeout: 30_000 });
+
+  const mac = page.getByRole('region', { name: 'Dinners' }).getByRole('button').filter({ hasText: 'Mac & cheese with veggies' });
+  await mac.click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toContainText(/as the vegetable/);
+  await expect(sheet).toContainText('planner’s pick');
+  await sheet.getByRole('button', { name: 'Change the vegetable' }).click();
+
+  // every vegetable it could use, priced against the week; the one in the plan now is marked
+  const choices = page.getByRole('dialog', { name: 'Change the vegetable' }).getByRole('radio');
+  await expect(choices.nth(2)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('dialog').getByText('In the plan now')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Use this' })).toBeDisabled();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/change-vegetable.png` });
+  const other = choices.filter({ hasNotText: 'In the plan now' }).filter({ hasNotText: 'Let the planner pick' }).first();
+  const name = (await other.locator('span.font-semibold').first().textContent())!;
+  await other.click();
+  await page.getByRole('button', { name: 'Use this' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Changing it' })).toBeHidden({ timeout: 15_000 });
+
+  // the meal sheet shows the choice; "Let the planner pick" hands it back
+  await mac.click();
+  await expect(sheet).toContainText(`with ${name.toLowerCase()} as the vegetable (your choice)`);
+  await expect(mac).toContainText('Kept');
+  await expect(sheet).not.toContainText('planner’s pick');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/meal-sheet-vegetable.png` });
+  await sheet.getByRole('button', { name: 'Change the vegetable' }).click();
+  await page.getByRole('radio', { name: /Let the planner pick/ }).click();
+  await page.getByRole('button', { name: 'Use this' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Letting the planner pick' })).toBeHidden({ timeout: 15_000 });
+  await mac.click();
+  await expect(sheet).toContainText('planner’s pick');
+  await expect(sheet).not.toContainText('(your choice)');
+});

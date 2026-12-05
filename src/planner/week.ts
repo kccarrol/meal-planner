@@ -6,7 +6,7 @@ import { isYoung, STAPLE, TODDLER_MILK_ML } from '../domain/portions';
 import { planLastDay, weekPeople } from './weekPrefs';
 import type { LunchOverride, Option, PlannerInput, PlanResult } from './engine';
 import { planFixed } from './engine';
-import { assignmentOf, buildPlannerInput, loadPlan, runPlanner, toRecords, type PlanRecords } from './plans';
+import { assignmentOf, buildPlannerInput, chosenSwapsOf, loadPlan, runPlanner, toRecords, type PlanRecords } from './plans';
 
 export type Outcome = 'made' | 'half' | 'skipped' | 'ateOut';
 export const OUTCOME_LABEL: Record<Outcome, string> = { made: 'Made', half: 'Made half', skipped: 'Didn’t make it', ateOut: 'We ate out' };
@@ -190,7 +190,8 @@ export async function remainingInput(
     if (m.locked) kept.add(m.slotKey);
   }
   const input = await buildPlannerInput(db, {
-    startDate: r.plan.startDate, seed: seed ?? r.plan.seed + 1, lunchOverrides: r.plan.overrides, tightWeek: r.plan.tightWeek, week: r.plan.week, timeBudgetMs
+    startDate: r.plan.startDate, seed: seed ?? r.plan.seed + 1, lunchOverrides: r.plan.overrides, tightWeek: r.plan.tightWeek, week: r.plan.week, timeBudgetMs,
+    chosenSwaps: chosenSwapsOf(open)
   });
   input.fromDate = from;
   input.skipSlots = done.filter((m) => m.date >= from).map((m) => m.slotKey);

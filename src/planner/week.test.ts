@@ -6,7 +6,7 @@ import type { MealPlannerDB } from '../data/db';
 import { byId, catalog, library, seededDb } from '../data/testDb';
 import { addDays } from '../domain/dates';
 import { defaultSettings } from './defaults';
-import { acceptPlan, swapChoices, swapMeal, underWay } from './edits';
+import { acceptPlan, chooseLineSwap, lineSwapChoices, shuffleRest, swapChoices, swapMeal, underWay } from './edits';
 import { generatePlan, loadPlan } from './plans';
 import {
   autoComplete, changeLunches, confirmWeek, refreshList, replanFromToday, setOutcome, weekToCheck
@@ -250,5 +250,54 @@ describe('daycare closed (one-off lunch change)', () => {
     await changeLunches(d, planId, monday, null, week);
     const r2 = await loadPlan(d, planId);
     expect(r2.meals.filter((m) => m.date === monday && m.slot === 'lunch').some((m) => m.daycare)).toBe(true);
+  });
+});
+
+describe('changing the vegetable or fruit', () => {
+  const flexible = async (d: MealPlannerDB, planId: Id) => (await loadPlan(d, planId)).meals.find((m) => m.kind === 'recipe' && m.swaps?.length && !isMadeOrPast(m))!;
+  const isMadeOrPast = (m: PlannedMeal) => m.outcome !== 'planned' || m.date < day(1);
+
+  it('a choice on a draft is kept through a shuffle, keeps the meal, and is on the shopping list', async () => {
+    const d = await seededDb();
+    await d.settings.put({ key: 'settings', value: { ...defaultSettings(), setupCompletedAt: '2026-12-01' } });
+    await d.stores.put({ id: 'store', name: 'Aldi', sortOrder: 0 });
+    const { records } = await generatePlan(d, { startDate: week, seed: 1, timeBudgetMs: 200 });
+    const planId = records.plan.id;
+    const m = await flexible(d, planId);
+    const [line] = await lineSwapChoices(d, planId, m.id, week);
+    const other = line!.options.find((o) => o.ingredientId !== line!.currentId)!;
+    await chooseLineSwap(d, planId, m.id, line!.lineId, other.ingredientId, week);
+    let now = (await loadPlan(d, planId)).meals.find((x) => x.slotKey === m.slotKey)!;
+    expect(now.locked).toBe(true);
+    expect(now.swaps).toEqual([expect.objectContaining({ lineId: line!.lineId, ingredientId: other.ingredientId, chosen: true })]);
+    expect((await d.shoppingItems.where('planId').equals(planId).toArray()).some((i) => i.ingredientId === other.ingredientId)).toBe(true);
+
+    const planId2 = (await shuffleRest(d, planId, week, 77)).plan.id;   // a draft is re-planned as a whole
+    now = (await loadPlan(d, planId2)).meals.find((x) => x.slotKey === m.slotKey)!;
+    expect(now.swaps![0]).toMatchObject({ ingredientId: other.ingredientId, chosen: true });
+
+    // and handed back to the planner
+    await chooseLineSwap(d, planId2, now.id, line!.lineId, null, week);
+    now = (await loadPlan(d, planId2)).meals.find((x) => x.slotKey === m.slotKey)!;
+    expect(now.swaps![0]!.chosen).toBeUndefined();
+  });
+
+  it('in a week under way, only the open meals change and the choice is cooked', async () => {
+    const { d, planId } = await planned();
+    const r0 = await loadPlan(d, planId);
+    for (const x of r0.meals.filter((x) => x.date === day(0))) await setOutcome(d, x.id, 'made', day(0));
+    const m = (await loadPlan(d, planId)).meals.find((x) => x.kind === 'recipe' && x.swaps?.length && x.date > day(0))!;
+    const [line] = await lineSwapChoices(d, planId, m.id, day(1));
+    const other = line!.options.find((o) => o.ingredientId !== line!.currentId)!;
+    const made = (await loadPlan(d, planId)).meals.filter((x) => x.outcome === 'cooked').map((x) => x.id).sort();
+    await chooseLineSwap(d, planId, m.id, line!.lineId, other.ingredientId, day(1));
+    const r1 = await loadPlan(d, planId);
+    expect(r1.meals.filter((x) => x.outcome === 'cooked').map((x) => x.id).sort()).toEqual(made);
+    const now = r1.meals.find((x) => x.slotKey === m.slotKey)!;
+    expect(now.swaps![0]).toMatchObject({ ingredientId: other.ingredientId, chosen: true });
+    await buyEverything(d, planId);
+    const before = (await stock(d)).get(other.ingredientId) ?? 0;
+    await setOutcome(d, now.id, 'made', now.date);
+    expect((await stock(d)).get(other.ingredientId) ?? 0).toBeLessThan(before);
   });
 });

@@ -13,7 +13,7 @@ import type { ISODate, PlannedMeal, PlanTotals, Recipe, Settings } from '../../d
 import { weekdayOf } from '../../domain/dates';
 import { healthWord } from '../../domain/health';
 import { formatCents } from '../../domain/money';
-import { acceptPlan, setKept, setTightWeek, shuffleRest, swapMeal } from '../../planner/edits';
+import { acceptPlan, chooseLineSwap, setKept, setTightWeek, shuffleRest, swapMeal } from '../../planner/edits';
 import type { LunchOverride } from '../../planner/engine';
 import { generatePlan, nextPlanStart, plansAround, type PlanRecords } from '../../planner/plans';
 import { dayList, sundayPreps } from '../../planner/prep';
@@ -22,7 +22,7 @@ import { planLastDay } from '../../planner/weekPrefs';
 import { fmtDate, mealOrder, servingsText } from '../mealText';
 import { DayCard } from './DayCard';
 import { MealList } from './MealList';
-import { MealSheet, personNames, SwapSheet } from './MealSheets';
+import { MealSheet, personNames, SideSheet, SwapSheet } from './MealSheets';
 
 export function PlanScreen() {
   const settings = useSettings();
@@ -116,9 +116,11 @@ export function PlanEditor({ r, recipes, settings, today, busy, run, layout = 'd
 }) {
   const [openMeal, setOpenMeal] = useState<string | null>(null);   // meal id
   const [swapFor, setSwapFor] = useState<string | null>(null);     // meal id
+  const [sideFor, setSideFor] = useState<string | null>(null);     // meal id: change its vegetable or fruit
   const planId = r.plan.id;
   const meal = openMeal ? r.meals.find((m) => m.id === openMeal) : undefined;
   const swapping = swapFor ? r.meals.find((m) => m.id === swapFor) : undefined;
+  const siding = sideFor ? r.meals.find((m) => m.id === sideFor) : undefined;
   return (
     <>
       <PlanView
@@ -133,6 +135,16 @@ export function PlanEditor({ r, recipes, settings, today, busy, run, layout = 'd
         onClose={() => setOpenMeal(null)}
         onSwap={() => { setSwapFor(openMeal); setOpenMeal(null); }}
         onKeep={(v) => meal && void setKept(db, meal.id, v)}
+        onChangeSide={() => { setSideFor(openMeal); setOpenMeal(null); }}
+      />
+      <SideSheet
+        planId={planId} meal={siding} today={today}
+        onClose={() => setSideFor(null)}
+        onPick={(lineId, ingredientId) => {
+          const id = siding!.id;
+          setSideFor(null);
+          void run(ingredientId ? 'Changing it' : 'Letting the planner pick', () => chooseLineSwap(db, planId, id, lineId, ingredientId, today));
+        }}
       />
       <SwapSheet
         planId={planId} meal={swapping} recipes={recipes} today={today}

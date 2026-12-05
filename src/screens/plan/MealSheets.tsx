@@ -1,11 +1,14 @@
 // The sheets a planned meal opens: its details (Swap · Keep this · Recipe), and the Swap list of other meals that fit.
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { Banner, BottomSheet, Button, ChoiceCard, LinkButton, Tag } from '../../components/ui';
 import { db } from '../../data/db';
 import type { ISODate, PlannedMeal, Recipe, Settings, WeekPrefs } from '../../data/schema';
 import { dayName } from '../../domain/dates';
 import { formatCents } from '../../domain/money';
-import { swapChoices } from '../../planner/edits';
+import { useIngredients } from '../../data/hooks';
+import { lineSwapChoices, swapChoices } from '../../planner/edits';
+import type { LineSwapChoices } from '../../planner/explain';
 import type { SwapOption } from '../../planner/engine';
 import { isSettled } from '../../planner/week';
 import { guestNames } from '../../planner/weekPrefs';
@@ -20,13 +23,22 @@ export function personNames(s: Settings, week?: WeekPrefs): Map<string, string> 
   ]);
 }
 
-export function MealSheet({ meal, recipe, source, names, onClose, onSwap, onKeep }: {
+export function MealSheet({ meal, recipe, source, names, onClose, onSwap, onKeep, onChangeSide }: {
   meal?: PlannedMeal; recipe?: Recipe;
   /** The meal these are leftovers of, if they are. */
   source?: PlannedMeal;
   names: Map<string, string>;
   onClose: () => void; onSwap: () => void; onKeep: (v: boolean) => void;
+  /** Change the vegetable or fruit of an "or any …" line (meals cooked here, not yet made). */
+  onChangeSide: () => void;
 }) {
+  const ings = useIngredients();
+  const lines = useLiveQuery(async () => (meal?.recipeId ? db.recipeIngredients.where('recipeId').equals(meal.recipeId).toArray() : []), [meal?.recipeId]);
+  const sides = (meal?.kind === 'recipe' ? meal.swaps ?? [] : []).map((x) => ({
+    ...x,
+    label: lines?.find((l) => l.id === x.lineId)?.swap === 'fruit' ? 'Fruit' : 'Vegetable',
+    name: ings?.byId.get(x.ingredientId)?.name ?? '…'
+  }));
   return (
     <BottomSheet open={!!meal} onClose={onClose} title={recipe?.title ?? 'Meal'}
       footer={meal && (
@@ -42,6 +54,15 @@ export function MealSheet({ meal, recipe, source, names, onClose, onSwap, onKeep
         <div className="flex flex-col gap-3 text-[15px]">
           <p className="m-0 text-muted">{dayName(meal.date)} · {slotLabel(meal)}{source ? ` · leftovers from ${dayName(source.date)}’s ${slotLabel(source).toLowerCase()}` : ''}</p>
           <p className="m-0">{sentence(meal.explanation)}</p>
+          {sides.map((x) => (
+            <div key={x.lineId} className="flex min-h-11 items-center justify-between gap-3">
+              <span className="flex flex-col">
+                <span className="text-[13px] font-semibold text-muted">{x.label}</span>
+                <span>{x.name[0]!.toUpperCase() + x.name.slice(1)}{x.chosen ? '' : <span className="text-muted"> · planner’s pick</span>}</span>
+              </span>
+              <Button className="!px-4" disabled={isSettled(meal)} onClick={onChangeSide} aria-label={`Change the ${x.label.toLowerCase()}`}>Change</Button>
+            </div>
+          ))}
           <div>
             <h3 className="m-0 mb-1 text-[13px] font-semibold text-muted">Who eats what</h3>
             <ul className="m-0 list-none p-0">
@@ -91,6 +112,56 @@ export function SwapSheet({ planId, meal, recipes, today, onClose, onPick }: {
             ))}
           </div>
         )}
+    </BottomSheet>
+  );
+}
+
+/**
+ * Change the vegetable or fruit of a meal's "or any …" lines: what's in the pantry is marked, and each choice is
+ * priced against the week. "Let the planner pick" hands a chosen one back.
+ */
+export function SideSheet({ planId, meal, today, onClose, onPick }: {
+  planId: string; meal?: PlannedMeal; today: ISODate; onClose: () => void;
+  onPick: (lineId: string, ingredientId: string | null) => void;
+}) {
+  const [lines, setLines] = useState<LineSwapChoices[] | null>(null);
+  const [picked, setPicked] = useState<{ lineId: string; ingredientId: string | null } | null>(null);
+  useEffect(() => {
+    setLines(null);
+    setPicked(null);
+    if (!meal) return;
+    let live = true;
+    const t = setTimeout(() => { void lineSwapChoices(db, planId, meal.id, today).then((c) => { if (live) setLines(c); }); }, 30);
+    return () => { live = false; clearTimeout(t); };
+  }, [planId, meal, today]);
+  const kind = lines?.length === 1 ? (lines[0]!.group === 'fruit' ? 'fruit' : 'vegetable') : 'vegetable or fruit';
+  const isCurrent = (l: LineSwapChoices, id: string | null) => (id === null ? !l.chosen : l.chosen && l.currentId === id);
+  const changed = picked && lines?.some((l) => l.lineId === picked.lineId && !isCurrent(l, picked.ingredientId));
+  return (
+    <BottomSheet open={!!meal} onClose={onClose} title={`Change the ${kind}`}
+      footer={<Button variant="primary" block disabled={!changed} onClick={() => picked && onPick(picked.lineId, picked.ingredientId)}>Use this</Button>}>
+      {!lines ? <p role="status" className="m-0 py-4 text-muted">Pricing the choices…</p>
+        : lines.length === 0 ? <p className="m-0 py-4 text-muted">This meal has nothing to change.</p>
+        : lines.map((l) => {
+          const sel = (id: string | null) => (picked && picked.lineId === l.lineId ? picked.ingredientId === id : isCurrent(l, id));
+          return (
+            <div key={l.lineId} role="radiogroup" aria-label={l.rawText} className="flex flex-col gap-2">
+              {lines.length > 1 && <h3 className="m-0 mt-2 text-[13px] font-semibold text-muted">{l.rawText}</h3>}
+              <ChoiceCard checked={sel(null)} onClick={() => setPicked({ lineId: l.lineId, ingredientId: null })} label="Let the planner pick">
+                <span className="text-[13px] text-muted">Something you have first, otherwise a good buy that week.</span>
+              </ChoiceCard>
+              {l.options.map((o) => (
+                <ChoiceCard key={o.ingredientId} checked={sel(o.ingredientId)} onClick={() => setPicked({ lineId: l.lineId, ingredientId: o.ingredientId })}
+                  label={o.name[0]!.toUpperCase() + o.name.slice(1)}>
+                  <span className="flex flex-wrap gap-1.5">
+                    {o.ingredientId === l.currentId ? <Tag tone="info">In the plan now</Tag> : <PriceTag cents={Math.round(o.cashDeltaCents)} />}
+                    {o.have && <Tag tone="brand">You have it</Tag>}
+                  </span>
+                </ChoiceCard>
+              ))}
+            </div>
+          );
+        })}
     </BottomSheet>
   );
 }
