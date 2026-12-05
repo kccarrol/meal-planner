@@ -55,7 +55,7 @@ test('plan, shop, cook, replan and check the week', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Replan' })).toBeHidden();
 
   // The plan shows what happened, and settled meals can't be swapped
-  await page.getByRole('link', { name: 'Plan' }).click();
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await expect(page.getByTestId('meal-0:breakfast')).toContainText('Made');
   await shot(page, 'plan-underway');
   await page.getByTestId('meal-0:dinner').click();
