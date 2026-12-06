@@ -137,6 +137,17 @@ describe('changing a plan', () => {
     expect(back.plan.tightWeek).toBeUndefined();
   });
 
+  it('shuffling or a tight week before the week starts keeps an approved plan approved', async () => {
+    const d = await ready();
+    const { records } = await generatePlan(d, { startDate: week, seed: 1, timeBudgetMs: 150 });
+    await acceptPlan(d, records.plan.id);
+    const shuffled = await shuffleRest(d, records.plan.id, week, 2);
+    expect(shuffled.plan.status).toBe('active');
+    const tight = await setTightWeek(d, shuffled.plan.id, true, week);
+    expect(tight.plan.status).toBe('active');
+    expect((await planForWeek(d, week))!.plan.status).toBe('active');
+  });
+
   it('looks good makes the plan active; a swap keeps it active', async () => {
     const d = await ready();
     const { records } = await generatePlan(d, { startDate: week, seed: 1, timeBudgetMs: 150 });

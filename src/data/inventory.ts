@@ -91,10 +91,6 @@ export async function addLot(db: MealPlannerDB, n: NewLot): Promise<InventoryLot
   return lot;
 }
 
-export async function setStatus(db: MealPlannerDB, lotId: Id, status: NonNullable<InventoryLot['status']>): Promise<void> {
-  await db.inventoryLots.update(lotId, { status });
-}
-
 export async function updateLot(db: MealPlannerDB, lotId: Id, changes: Partial<Pick<InventoryLot, 'qtyBase' | 'location' | 'expiresAt' | 'status'>>): Promise<void> {
   const patch: Partial<InventoryLot> = { ...changes };
   if (changes.expiresAt !== undefined) patch.expiryEstimated = false;

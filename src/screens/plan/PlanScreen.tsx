@@ -18,7 +18,7 @@ import type { LunchOverride } from '../../planner/engine';
 import { generatePlan, nextPlanStart, plansAround, type PlanRecords } from '../../planner/plans';
 import { dayList, sundayPreps } from '../../planner/prep';
 import { changeLunches } from '../../planner/week';
-import { planLastDay } from '../../planner/weekPrefs';
+import { planDays, planLastDay, WEEK_DAYS } from '../../planner/weekPrefs';
 import { fmtDate, mealOrder, servingsText } from '../mealText';
 import { DayCard } from './DayCard';
 import { MealList } from './MealList';
@@ -179,7 +179,7 @@ function PlanView({ r, recipes, settings, today, busy, layout, onOpen, onTight, 
           </span>
         </Banner>
       )}
-      {r.plan.totals && <WeekCost totals={r.plan.totals} healthWeightCentsPerDay={settings.healthWeightCentsPerDay} />}
+      {r.plan.totals && <WeekCost totals={r.plan.totals} days={planDays(r.plan.week)} healthWeightCentsPerDay={settings.healthWeightCentsPerDay} />}
       {(r.plan.warnings ?? []).map((w) => <Banner key={w} tone="info" title={w.startsWith('Top up') ? 'Partway through' : 'Before you shop'}>{w}.</Banner>)}
       <Card className="px-4 py-1.5">
         <Switch label="Tight week" hint="Spend the least at the till, even if bigger packs would save later"
@@ -204,14 +204,15 @@ function PlanView({ r, recipes, settings, today, busy, layout, onOpen, onTight, 
 }
 
 /** The one money number, and how it's worked out. */
-function WeekCost({ totals: t, healthWeightCentsPerDay }: { totals: PlanTotals; healthWeightCentsPerDay: number }) {
+function WeekCost({ totals: t, days, healthWeightCentsPerDay }: { totals: PlanTotals; days: number; healthWeightCentsPerDay: number }) {
   const usedPantry = t.pantryUsedCents >= 50;
+  const span = days === WEEK_DAYS ? 'This week' : days === 2 * WEEK_DAYS ? 'These two weeks' : `These ${days} days`;
   return (
     <>
-      <section aria-label="This week" className="relative overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to px-5 py-5 text-on-brand shadow-hero">
+      <section aria-label={span} className="relative overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to px-5 py-5 text-on-brand shadow-hero">
         <span aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/25" />
         <span aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-32 w-32 rounded-full bg-white/15" />
-        <p className="relative m-0 text-[13px] font-semibold uppercase tracking-[0.06em] text-on-brand-muted">This week</p>
+        <p className="relative m-0 text-[13px] font-semibold uppercase tracking-[0.06em] text-on-brand-muted">{span}</p>
         <p className="relative m-0 mt-1 font-display text-[30px] font-bold leading-tight" data-testid="plan-cash">{formatCents(t.cashCents)} groceries</p>
         <p className="relative m-0 mt-1 text-[15px] text-on-brand-muted">
           {usedPantry ? `Used ${formatCents(t.pantryUsedCents)} of food you had · ` : ''}Health: {healthWord(t.healthAvg)}
@@ -221,7 +222,7 @@ function WeekCost({ totals: t, healthWeightCentsPerDay }: { totals: PlanTotals; 
         <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold text-brand-text">How is this worked out?</summary>
         <div className="flex flex-col gap-2 pb-3 text-sm leading-relaxed text-muted">
           <p className="m-0">{formatCents(t.cashCents)} is what the shopping list should cost at the till, from the prices you’ve entered or our estimates.</p>
-          {t.creditCents > 0 && <p className="m-0">Some of it buys bigger packs that will still be good next week, so this week’s food really costs about {formatCents(t.trueCostCents)}.</p>}
+          {t.creditCents > 0 && <p className="m-0">Some of it buys bigger packs that will still be good next week, so this food really costs about {formatCents(t.trueCostCents)}.</p>}
           {usedPantry && <p className="m-0">It also uses {formatCents(t.pantryUsedCents)} of food you already had, starting with what goes off soonest.</p>}
           <p className="m-0">The planner looks for the cheapest week that keeps everyone in their calorie range with fruit and vegetables every day, follows your house rules, and isn’t too samey. It will spend up to {formatCents(healthWeightCentsPerDay)} a day more for a healthier week.</p>
         </div>
@@ -241,9 +242,9 @@ function SundayPrep({ meals, recipes, startDate, lastDay }: { meals: PlannedMeal
       {preps.map((prep) => (
       <Card key={prep.sunday} className="divide-y divide-line-soft">
         <p className="m-0 px-4 py-3 text-sm text-muted">Make these on {fmtDate(prep.sunday)} so weekday mornings and packed lunches are quick.</p>
-        <ul className="m-0 list-none p-0" aria-label={preps.length > 1 ? `Sunday prep, ${fmtDate(prep.sunday)}` : 'Sunday prep'}>
+        <ul className="m-0 list-none divide-y divide-line-soft p-0" aria-label={preps.length > 1 ? `Sunday prep, ${fmtDate(prep.sunday)}` : 'Sunday prep'}>
           {prep.items.map((it) => (
-            <li key={it.recipeId} className="flex min-h-14 items-center justify-between gap-3 border-t border-line-soft px-4 py-2.5">
+            <li key={it.recipeId} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5">
               <span className="flex min-w-0 flex-col">
                 <Link to={`/recipes/${encodeURIComponent(it.recipeId)}`} state={{ back: '/plan' }} className="text-[15px] font-semibold text-ink no-underline">{it.title}</Link>
                 <span className="text-[13px] text-muted">

@@ -45,10 +45,6 @@ export function normalizeUnit(raw: string): string | undefined {
   return ALIASES[low];
 }
 
-export function isKnownUnit(raw: string): boolean {
-  return normalizeUnit(raw) !== undefined;
-}
-
 const BASE_DIM: Record<BaseUnit, Dim> = { g: 'mass', ml: 'volume', count: 'count' };
 
 /**

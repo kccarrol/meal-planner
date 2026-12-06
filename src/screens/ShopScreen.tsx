@@ -9,7 +9,7 @@ import { Banner, BottomSheet, Button, Card, LinkButton, ProgressRing, SectionTit
 import { db } from '../data/db';
 import { todayISO, useIngredients, useSettings } from '../data/hooks';
 import type { Id, ShoppingItem } from '../data/schema';
-import { addExtra, doneShopping, lastUses, removeItem, setPrice, storageFor, storeLists, toggleBought, type ListRow, type StoreList } from '../data/shopping';
+import { addExtra, doneShopping, lastUses, orDefaultStore, removeItem, setPrice, storageFor, storeLists, toggleBought, type ListRow, type StoreList } from '../data/shopping';
 import { formatCents } from '../domain/money';
 import { plansAround } from '../planner/plans';
 import { refreshList, replanFromToday } from '../planner/week';
@@ -41,8 +41,7 @@ export function ShopScreen() {
 
   const lists = useMemo(() => {
     if (!data || !ings) return [];
-    const stores = data.stores.length ? data.stores : [{ id: 'store', name: 'Store', sortOrder: 0 }];
-    return storeLists(data.r.shopping, ings.byId, stores);
+    return storeLists(data.r.shopping, ings.byId, orDefaultStore(data.stores));
   }, [data, ings]);
   const freeze = useMemo(() => {
     if (!data || !ings) return new Set<Id>();
@@ -72,7 +71,7 @@ export function ShopScreen() {
   const list = lists[Math.min(storeIdx, Math.max(0, lists.length - 1))];
   const done = !!r.plan.doneShoppingAt;
   const notBought = r.shopping.filter((i) => i.state === 'notBought' && !i.isExtra);
-  const allStores = data.stores.length ? data.stores : [{ id: 'store', name: 'Store', sortOrder: 0 }];
+  const allStores = orDefaultStore(data.stores);
 
   return (
     <>

@@ -58,7 +58,7 @@ export async function shuffleRest(db: MealPlannerDB, planId: Id, today: ISODate,
     await replanFromToday(db, planId, today, undefined, seed);
     return loadPlan(db, planId);
   }
-  return (await generatePlan(db, draftOptions(r, { seed }))).records;
+  return (await generatePlan(db, draftOptions(r, { seed }), { status: r.plan.status })).records;
 }
 
 /** "Tight week" on or off: re-plans for the least cash at the till, keeping kept meals and the same seed. */
@@ -69,7 +69,7 @@ export async function setTightWeek(db: MealPlannerDB, planId: Id, tight: boolean
     await replanFromToday(db, planId, today);
     return loadPlan(db, planId);
   }
-  return (await generatePlan(db, draftOptions(r, { tightWeek: tight }))).records;
+  return (await generatePlan(db, draftOptions(r, { tightWeek: tight }), { status: r.plan.status })).records;
 }
 
 /** Planner options for re-planning a draft: same week, seed, lunch changes and tight-week setting, kept meals locked. */

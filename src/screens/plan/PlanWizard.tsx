@@ -8,7 +8,7 @@ import { Banner, Button, Card, ChoiceCard, Chip, LinkButton, SectionTitle, Segme
 import { db } from '../../data/db';
 import { todayISO, useIngredients, useSettings } from '../../data/hooks';
 import type { ISODate, MealType, Recipe, Settings } from '../../data/schema';
-import { listText, storeLists } from '../../data/shopping';
+import { listText, orDefaultStore, storeLists } from '../../data/shopping';
 import { addDays, daysBetween, shortDay, weekdayOf } from '../../domain/dates';
 import { formatCents } from '../../domain/money';
 import { acceptPlan, shuffleRest } from '../../planner/edits';
@@ -319,7 +319,7 @@ function PicksStep({ a, setA }: { a: WeekAnswers; setA: (f: (x: WeekAnswers) => 
       {shown.length > 0 && (
         <>
           <SectionTitle>Your picks ({shown.length})</SectionTitle>
-          <Card className="divide-y divide-line-soft">
+          <Card>
             <ul className="m-0 list-none p-0" aria-label="Your picks">
               {shown.map(({ p, i }) => {
                 const r = byId.get(p.recipeId)?.recipe;
@@ -420,7 +420,7 @@ function ListStep({ start, end }: { start: ISODate; end: ISODate }) {
   const [copied, setCopied] = useState<string | null>(null);
   const lists = useMemo(() => {
     if (!data?.r || !ings) return [];
-    return storeLists(data.r.shopping, ings.byId, data.stores.length ? data.stores : [{ id: 'store', name: 'Store', sortOrder: 0 }]);
+    return storeLists(data.r.shopping, ings.byId, orDefaultStore(data.stores));
   }, [data, ings]);
   if (!data || !ings) return null;
   if (!data.r) return <Banner tone="orange" title="The plan is gone">Go back to the week plan and make a new one.</Banner>;

@@ -7,6 +7,7 @@ import { setRating } from '../data/recipes';
 import { updateHouseRules, updateSettings, withIngredientCap } from '../data/settings';
 import { db } from '../data/db';
 import { backupFileName, BackupError, exportBackup, markBackedUp, parseBackup, restoreBackup, type Backup } from '../data/backup';
+import { seedDatabase } from '../data/seed';
 import { todayISO, useSettings } from '../data/hooks';
 import { getPersistenceState, type PersistenceState } from '../data/persistence';
 import { daysBetween } from '../domain/dates';
@@ -215,7 +216,8 @@ function BackupSection() {
   }
   async function confirmRestore() {
     if (!pending) return;
-    try { await restoreBackup(db, pending); setMessage('Restored. Everything now matches the backup.'); }
+    // an older backup's catalog and starter recipes are brought up to date now, not at the next start
+    try { await restoreBackup(db, pending); await seedDatabase(db); setMessage('Restored. Everything now matches the backup.'); }
     catch { setMessage('Restore failed, so nothing was changed.'); }
     setPending(null);
   }
