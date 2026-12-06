@@ -14,6 +14,31 @@ test('first run: setup leads to a usable pantry', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
 });
 
+test('the list is grouped by place, then by kind of food, and places stay folded', async ({ page }) => {
+  await completeSetup(page, ['carrots', 'eggs', 'long-grain white rice', 'olive oil', 'salt']);
+  const fridge = page.getByTestId('pantry-fridge');
+  const cupboard = page.getByTestId('pantry-pantry');
+  await expect(fridge.getByRole('heading', { level: 2, name: /Fridge/ })).toBeVisible();
+  await expect(fridge.getByRole('heading', { name: 'Vegetables & herbs' })).toBeVisible();
+  await expect(fridge.getByRole('heading', { name: 'Dairy, eggs & tofu' })).toBeVisible();
+  await expect(cupboard.getByRole('heading', { name: 'Rice, pasta & grains' })).toBeVisible();
+  // A staple sits in its own group, with have / low / out right there.
+  await expect(cupboard.getByRole('heading', { name: 'Oils & vinegars' })).toBeVisible();
+  await expect(cupboard.getByRole('radiogroup', { name: 'olive oil: have, low or out' })).toBeVisible();
+  await expect(page.getByTestId('pantry-spice').getByRole('radiogroup', { name: 'salt: have, low or out' })).toBeVisible();
+
+  // Fold the fridge; it stays folded after a reload.
+  const toggle = fridge.getByRole('button', { name: /Fridge/ });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(fridge.getByRole('button', { name: /carrots/ })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('pantry-fridge').getByRole('button', { name: /Fridge/ })).toHaveAttribute('aria-expanded', 'false');
+  // Searching opens what matches.
+  await page.getByLabel('Search your pantry').fill('carr');
+  await expect(page.getByTestId('pantry-fridge').getByRole('button', { name: /carrots/ })).toBeVisible();
+});
+
 test('add an item with autocomplete, unit conversion and an estimated date, then edit it', async ({ page }) => {
   await completeSetup(page, []);
   await page.getByRole('button', { name: '+ Add' }).click();
@@ -26,8 +51,8 @@ test('add an item with autocomplete, unit conversion and an estimated date, then
   await sheet.getByRole('button', { name: 'Add baby spinach' }).click();
   await expect(sheet).toBeHidden();
 
-  const row = page.getByRole('button', { name: /baby spinach/ });
-  await expect(row).toContainText('5 oz · Fridge');
+  const row = page.getByTestId('pantry-fridge').getByRole('button', { name: /baby spinach/ });
+  await expect(row).toContainText('5 oz');
   await row.click();
   const edit = page.getByRole('dialog', { name: 'baby spinach' });
   await edit.getByLabel('Amount left').fill('2');

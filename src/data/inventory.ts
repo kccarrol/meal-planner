@@ -7,7 +7,7 @@ import type { MealPlannerDB } from './db';
 import { newId } from './ids';
 
 export const LOCATIONS: Location[] = ['fridge', 'freezer', 'pantry', 'spice'];
-export const LOCATION_LABEL: Record<Location, string> = { fridge: 'Fridge', freezer: 'Freezer', pantry: 'Pantry', spice: 'Spices' };
+export const LOCATION_LABEL: Record<Location, string> = { fridge: 'Fridge', freezer: 'Freezer', pantry: 'Cupboard', spice: 'Spices' };
 
 /** Where an ingredient usually lives: the place it keeps longest that fits its aisle. */
 export function defaultLocation(ing: Pick<Ingredient, 'aisle' | 'shelfLifeDays'>): Location {
