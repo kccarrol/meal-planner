@@ -13,8 +13,7 @@ import { addExtra, doneShopping, lastUses, orDefaultStore, removeItem, setPrice,
 import { formatCents } from '../domain/money';
 import { plansAround } from '../planner/plans';
 import { refreshList, replanFromToday } from '../planner/week';
-import { planLastDay } from '../planner/weekPrefs';
-import { fmtDate } from './mealText';
+import { fmtDate, planSpan } from './mealText';
 
 /** Share of this store's rows that are in the cart. */
 const progress = (l: StoreList) => {
@@ -75,7 +74,7 @@ export function ShopScreen() {
 
   return (
     <>
-      <ScreenHeader eyebrow={`For ${fmtDate(r.plan.startDate)} – ${fmtDate(planLastDay(r.plan))}`} title="Shopping" />
+      <ScreenHeader eyebrow={`For ${planSpan(r.plan).replace(/^\w/, (c) => c.toLowerCase())}`} title="Shopping" />
       {lists.length > 1 && (
         <div role="tablist" aria-label="Stores" className="mb-3 flex gap-2">
           {lists.map((l, i) => (

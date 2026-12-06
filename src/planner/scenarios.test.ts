@@ -232,14 +232,14 @@ describe('when no plan can meet the rules', () => {
     expect(r.ok).toBe(false);
     const blocked = r.evaluation.violations.filter((v) => v.rule === 'noOption');
     expect(blocked.length).toBeGreaterThan(0);
-    expect(blocked[0]!.message).toMatch(/^Nothing (fits|can be planned for) \w+day’s/);
+    expect(blocked[0]!.message).toMatch(/^Nothing (fits|can be planned for) an? \w+/);
     for (const m of r.meals) expect(facts.get(m.recipeId)!.allergens.filter((a) => s.allergies.includes(a))).toEqual([]);
   });
 
   it('names what a daycare lunch needs when nothing qualifies', () => {
     const r = plan(realInput({ recipes: library.recipes.map((x) => ({ ...x, packable: false })) }));
     const v = r.evaluation.violations.find((x) => x.slotKey === '2:lunch:kids')!;
-    expect(v.message).toContain('Monday’s daycare lunch');
+    expect(v.message).toContain('Nothing fits a daycare lunch');
     expect(v.message).toContain('packable');
     expect(v.message).toContain('nut-free');
   });
@@ -334,7 +334,7 @@ describe('replan from a day (PLAN-15)', () => {
     const r = plan(realInput({ fromDate: tue, locked: { '3:lunch:adults': cookedLunch } }));
     const m = r.meals.find((x) => x.slot.key === '3:lunch:adults')!;
     expect(m.recipeId).toBe(dal);
-    expect(m.explanation).toContain('already in the fridge');
+    expect(m.explanation).toContain('in the fridge');
     // with the lunch already cooked, the shopping list holds no more lentils than a plan without it
     const lentils = (x: PlanResult) => x.evaluation.shopping.find((l) => l.ingredientId === 'redLentils')?.qtyBase ?? 0;
     const usesDal = r.meals.some((x) => x.recipeId === dal && x.option.type === 'recipe');

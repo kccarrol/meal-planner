@@ -1,5 +1,5 @@
-// The week's meals as a list (PLAN-25): each kind of meal with its dishes and how many times each is eaten, without
-// days. Tapping a dish opens the same sheet as on the Plan screen (Swap · Keep this · Recipe), for its first time.
+// The plan's meals as a list (PLAN-25): each kind of meal with its dishes and how many times each is eaten, without
+// days. Tapping a dish opens its sheet (Swap · Keep this · Recipe) for the next one still to make.
 import { useMemo } from 'react';
 import { SectionTitle, Tag } from '../../components/ui';
 import type { PlannedMeal, Recipe } from '../../data/schema';
@@ -20,7 +20,11 @@ export function MealList({ meals, recipes, onOpen }: { meals: PlannedMeal[]; rec
                   className="flex min-h-14 w-full items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-2.5 text-left text-ink shadow-card">
                   <span className="flex min-w-0 flex-col">
                     <span className="text-[15px] font-semibold leading-snug">{titleOf(row.recipeId)}</span>
-                    {row.leftovers && <span className="text-[13px] text-muted">Leftovers</span>}
+                    {(row.leftovers || row.done > 0) && (
+                      <span className="text-[13px] text-muted">
+                        {[row.leftovers ? 'Leftovers' : '', row.done ? `${row.done} of ${row.count} done` : ''].filter(Boolean).join(' · ')}
+                      </span>
+                    )}
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     {row.kept && <Tag tone="brand">Kept</Tag>}

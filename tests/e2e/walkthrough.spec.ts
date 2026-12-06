@@ -111,7 +111,7 @@ test('a two-week plan: 14 dinners on the list, a top-up note, the list for the f
   await page.getByRole('button', { name: 'Skip · make my plan' }).click();
   await expect(page.getByTestId('plan-cash')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('region', { name: 'Dinners' }).getByRole('heading')).toHaveText('Dinners · 14');
-  await expect(page.getByText(/^Top up .* by \w+day \d+\/\d+/)).toBeVisible();
+  await expect(page.getByText(/^Top up .* about \d+ days in/)).toBeVisible();
   await page.getByRole('button', { name: 'Looks good' }).click();
   await expect(page.getByTestId('list-total')).toBeVisible();
   await page.getByRole('button', { name: 'Start shopping' }).click();

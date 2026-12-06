@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Banner, BottomSheet, Button, ChoiceCard, LinkButton, Tag } from '../../components/ui';
 import { db } from '../../data/db';
 import type { ISODate, PlannedMeal, Recipe, Settings, WeekPrefs } from '../../data/schema';
-import { dayName } from '../../domain/dates';
 import { formatCents } from '../../domain/money';
 import { swapChoices } from '../../planner/edits';
 import type { SwapOption } from '../../planner/engine';
@@ -40,7 +39,7 @@ export function MealSheet({ meal, recipe, source, names, onClose, onSwap, onKeep
       )}>
       {meal && (
         <div className="flex flex-col gap-3 text-[15px]">
-          <p className="m-0 text-muted">{dayName(meal.date)} · {slotLabel(meal)}{source ? ` · leftovers from ${dayName(source.date)}’s ${slotLabel(source).toLowerCase()}` : ''}</p>
+          <p className="m-0 text-muted">{slotLabel(meal)}{source ? ` · leftovers of the ${slotLabel(source).toLowerCase()}` : ''}</p>
           <p className="m-0">{sentence(meal.explanation)}</p>
           <div>
             <h3 className="m-0 mb-1 text-[13px] font-semibold text-muted">Who eats what</h3>

@@ -104,6 +104,7 @@ export function tidyWeek(w: WeekPrefs): WeekPrefs {
   return {
     ...(w.away?.length ? { away: w.away } : {}),
     ...(w.guests ? { guests: w.guests } : {}),
+    ...(w.counts && Object.keys(w.counts).length ? { counts: w.counts } : {}),
     ...(w.mealsOff?.length ? { mealsOff: w.mealsOff } : {}),
     ...(w.noDinner?.length ? { noDinner: [...w.noDinner].sort() } : {}),
     ...(planDays(w) !== WEEK_DAYS ? { days: planDays(w) } : {})

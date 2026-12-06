@@ -1,5 +1,5 @@
-// The plan as a list of the week's meals (PLAN-25): grouped by meal, each dish once with how many times it's eaten,
-// in no particular order of days. The walkthrough shows a plan this way; the Plan and Today screens keep the days.
+// The plan as a list of meals (PLAN-25): grouped by meal, each dish once with how many times it's eaten, in no
+// particular order of days. The walkthrough, the Plan screen and Today all show a plan this way.
 import type { PlannedMeal } from '../data/schema';
 
 export type MealListCategory = 'dinner' | 'lunch' | 'daycare' | 'breakfast' | 'smoothie' | 'snack';
@@ -15,8 +15,10 @@ export interface MealListRow {
   leftovers: boolean;
   /** Times it's eaten this week at this kind of meal. */
   count: number;
-  /** The meals, earliest first: tapping the row opens the first. */
+  /** The meals, the ones still to make first (earliest first): tapping the row opens the first. */
   mealIds: string[];
+  /** How many of them are settled (made, or marked not made). */
+  done: number;
   kept: boolean;
 }
 
@@ -36,9 +38,10 @@ export function mealListGroups(meals: PlannedMeal[], titleOf: (recipeId?: string
     const leftovers = m.kind === 'leftover';
     const key = `${cat}:${m.recipeId ?? m.stapleIngredientId ?? m.id}${leftovers ? ':leftovers' : ''}`;
     const rows = groups.get(cat) ?? groups.set(cat, new Map()).get(cat)!;
-    const row = rows.get(key) ?? { key, ...(m.recipeId ? { recipeId: m.recipeId } : {}), leftovers, count: 0, mealIds: [], kept: false };
+    const row = rows.get(key) ?? { key, ...(m.recipeId ? { recipeId: m.recipeId } : {}), leftovers, count: 0, mealIds: [], done: 0, kept: false };
     row.count++;
-    row.mealIds.push(m.id);
+    if (m.outcome === 'planned') row.mealIds.splice(row.count - 1 - row.done, 0, m.id);
+    else { row.mealIds.push(m.id); row.done++; }
     row.kept ||= m.locked;
     rows.set(key, row);
   }

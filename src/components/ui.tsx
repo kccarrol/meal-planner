@@ -233,3 +233,22 @@ export function ProgressRing({ value, size = 64 }: { value: number; size?: numbe
     </span>
   );
 }
+
+/** A labeled count with − and + buttons, e.g. guests or how many dinners to plan. */
+export function Stepper({ label, hint, value, min = 0, max, onChange, testId }: {
+  label: string; hint?: string; value: number; min?: number; max: number; onChange: (v: number) => void; testId?: string;
+}) {
+  return (
+    <div className="flex min-h-14 items-center justify-between gap-3 px-3.5 py-2">
+      <span className="flex flex-col">
+        <span className="text-[15px]">{label}</span>
+        {hint && <span className="text-[13px] text-muted">{hint}</span>}
+      </span>
+      <span className="flex items-center gap-2">
+        <Button aria-label={`Fewer ${label.toLowerCase()}`} className="!h-11 !w-11 !px-0" disabled={value <= min} onClick={() => onChange(value - 1)}>−</Button>
+        <span className="w-6 text-center font-display text-lg font-semibold tabular-nums" data-testid={testId}>{value}</span>
+        <Button aria-label={`More ${label.toLowerCase()}`} className="!h-11 !w-11 !px-0" disabled={value >= max} onClick={() => onChange(value + 1)}>+</Button>
+      </span>
+    </div>
+  );
+}

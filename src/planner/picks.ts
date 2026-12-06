@@ -32,7 +32,7 @@ function reasonText(ctx: Ctx, why: string, slot: SlotDef, recipeId: string): str
     case 'unchecked': return 'isn’t checked for nuts yet, so it can’t go to daycare';
     case 'nuts': return 'isn’t nut-free, so it can’t go to daycare';
     case 'packable': return 'doesn’t pack well';
-    case 'time': return `takes ${r.activeMin} minutes hands-on, and ${dayName(slot.date)} allows ${slot.capMin}`;
+    case 'time': return `takes ${r.activeMin} minutes hands-on, and a weekday ${slot.mealType} allows ${slot.capMin}`;
     default: return 'doesn’t fit';
   }
 }

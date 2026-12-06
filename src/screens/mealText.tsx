@@ -1,10 +1,17 @@
 // Small pieces shared by the Plan, Today and Shop screens: slot names, outcome tags, dates, servings and sentences.
 import { Tag } from '../components/ui';
-import type { ISODate, PlannedMeal } from '../data/schema';
+import type { ISODate, PlannedMeal, WeekPrefs } from '../data/schema';
+import { planDays, WEEK_DAYS } from '../planner/weekPrefs';
 
 const dateFmt = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 /** "Sat, Dec 5" */
 export const fmtDate = (d: ISODate) => dateFmt.format(new Date(`${d}T00:00:00Z`));
+
+/** "A week of meals", "Two weeks of meals", "5 days of meals": how much a plan covers, without dates. */
+export function planSpan(p: { week?: WeekPrefs }): string {
+  const n = planDays(p.week);
+  return `${n === WEEK_DAYS ? 'A week' : n === 2 * WEEK_DAYS ? 'Two weeks' : `${n} days`} of meals`;
+}
 
 /** Explanations are built from phrases ("makes 1 more lunch · 20 min"): start them with a capital. */
 export const sentence = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);

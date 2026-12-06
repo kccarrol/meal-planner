@@ -128,7 +128,7 @@ export function toRecords(
       wastePenaltyCents: e.wastePenaltyCents, healthPenaltyCents: e.healthPenaltyCents, healthAvg, score: e.score
     },
     warnings: e.warnings,
-    blockingRules: e.violations.map((v) => v.message),
+    blockingRules: [...new Set(e.violations.map((v) => v.message))],     // the same rule can break at several meals
     createdAt: new Date().toISOString(),
     ...extra
   };

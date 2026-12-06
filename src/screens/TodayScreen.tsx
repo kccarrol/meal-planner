@@ -1,5 +1,5 @@
-// Today (DESIGN §4): today's meals with one tap to mark them made, what to use up soon, the shopping-day card, and
-// "How did last week go?" once a week ends (PLAN-23). Skipping a meal offers to replan the rest of the week (PLAN-22).
+// Today (DESIGN §4): the plan's meals still to make, in any order, with one tap to mark one made; what to use up soon;
+// the shopping-day card; and "How did it go?" once a plan ends (PLAN-23). Skipping a meal offers to replan the rest.
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -13,9 +13,9 @@ import { todayISO, useIngredients, useSettings } from '../data/hooks';
 import { pantryRows } from '../data/inventory';
 import type { Id, ISODate, PlannedMeal, Recipe } from '../data/schema';
 import { nextPlanStart, plansAround } from '../planner/plans';
-import { planLastDay } from '../planner/weekPrefs';
-import { confirmWeek, isMade, OUTCOME_LABEL, outcomeOf, replanFromToday, setOutcome, weekToCheck, type Outcome } from '../planner/week';
-import { fmtDate, mealOrder, OutcomeTag, slotLabel } from './mealText';
+import { CATEGORY_LABEL, categoryOf, mealListGroups } from '../planner/mealList';
+import { confirmWeek, OUTCOME_LABEL, outcomeOf, replanFromToday, setOutcome, weekToCheck, type Outcome } from '../planner/week';
+import { mealOrder, planSpan, slotLabel } from './mealText';
 
 const longDate = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
@@ -43,7 +43,6 @@ export function TodayScreen() {
   const due = settings ? backupDue(settings.lastBackupAt, true, today, settings.setupCompletedAt) : false;
   const { r, check, recipes } = data;
   const active = [r, data.next].find((x) => x && x.plan.status !== 'draft') ?? undefined;
-  const meals = active ? active.meals.filter((m) => m.date === today).sort((a, b) => mealOrder(a) - mealOrder(b)) : [];
   const title = (m: PlannedMeal) => (m.recipeId ? recipes.get(m.recipeId)?.title : undefined) ?? 'A meal';
   const mark = (m: PlannedMeal, o: Outcome | 'planned') => run('Saving', async () => {
     await setOutcome(db, m.id, o, today);
@@ -69,9 +68,9 @@ export function TodayScreen() {
         )}
 
         {check && (
-          <Banner tone="brand" title="How did last week go?"
+          <Banner tone="brand" title="How did it go?"
             action={<Button variant="secondary" onClick={() => setChecking(true)}>Check</Button>}>
-            {`${fmtDate(check.plan.startDate)} – ${fmtDate(planLastDay(check.plan))}: we counted every meal as made. Fix any that weren’t.`}
+            {`${planSpan(check.plan)} is over. Anything you didn’t tick counts as made: fix any that weren’t.`}
           </Banner>
         )}
 
@@ -97,21 +96,8 @@ export function TodayScreen() {
         )}
 
         {active ? (
-          meals.length ? (
-            <section aria-label="Today’s meals">
-              <SectionTitle>Today’s meals</SectionTitle>
-              <Card className="divide-y divide-line-soft">
-                {meals.map((m) => (
-                  <MealRow key={m.id} meal={m} title={title(m)} busy={!!busy}
-                    onToggle={() => void mark(m, isMade(m) ? 'planned' : 'made')} onMore={() => setMore(m)} />
-                ))}
-              </Card>
-            </section>
-          ) : (
-            <EmptyState title="Nothing planned today">
-              {today < active.plan.startDate ? `The next plan starts ${fmtDate(active.plan.startDate)}.` : 'No meals are planned for today.'}
-            </EmptyState>
-          )
+          <ToMake meals={active.meals} recipes={recipes} busy={!!busy}
+            onMade={(m) => void mark(m, 'made')} onMore={setMore} />
         ) : !shoppingDay && (
           <EmptyState title="No plan for this week">
             <p className="m-0 mb-3">Plan the week: meals for everyone, using what you have, and a list of only what’s missing.</p>
@@ -141,7 +127,7 @@ export function TodayScreen() {
       <BottomSheet open={!!more} onClose={() => setMore(null)} title={more ? title(more) : ''}>
         {more && (
           <div className="flex flex-col gap-2 pb-2">
-            <p className="m-0 text-sm text-muted">{slotLabel(more)} · {fmtDate(more.date)}</p>
+            <p className="m-0 text-sm text-muted">{slotLabel(more)}</p>
             {(['made', 'half', 'skipped', 'ateOut'] as Outcome[]).map((o) => (
               <Button key={o} block variant={outcomeOf(more) === o ? 'primary' : 'secondary'} aria-pressed={outcomeOf(more) === o}
                 onClick={() => { const m = more; setMore(null); void mark(m, o); }}>
@@ -187,50 +173,83 @@ function Step({ n, done }: { n: number; done: boolean }) {
   );
 }
 
-function MealRow({ meal, title, busy, onToggle, onMore }: { meal: PlannedMeal; title: string; busy: boolean; onToggle: () => void; onMore: () => void }) {
-  const made = isMade(meal);
-  const notMade = meal.outcome === 'skipped' || meal.outcome === 'ateOut';
+/**
+ * The plan's meals by kind, each dish once with how many are left. The tick marks the next one made; ⋯ has the rest
+ * (Made half, Didn't make it, We ate out, the recipe). Made meals fold into a count.
+ */
+function ToMake({ meals, recipes, busy, onMade, onMore }: {
+  meals: PlannedMeal[]; recipes: Map<Id, Recipe>; busy: boolean; onMade: (m: PlannedMeal) => void; onMore: (m: PlannedMeal) => void;
+}) {
+  const titleOf = (id?: string) => (id ? recipes.get(id)?.title : undefined) ?? 'A meal';
+  const groups = useMemo(() => mealListGroups(meals, titleOf), [meals, recipes]);
+  const byId = new Map(meals.map((m) => [m.id, m]));
+  const left = meals.filter((m) => m.outcome === 'planned').length;
+  if (!left) {
+    return <EmptyState title="Every meal is done">Nice work. Plan the next lot when you’re ready to shop.</EmptyState>;
+  }
   return (
-    <div className="flex min-h-16 items-center gap-2 px-2 py-2" data-testid={`today-${meal.slotKey}`}>
-      <button type="button" role="checkbox" aria-checked={made} aria-label={`Mark ${title} as made`} disabled={busy || notMade} onClick={onToggle}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent">
-        <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[15px] font-bold ${made ? 'border-brand-edge bg-brand text-on-brand' : 'border-control text-transparent'}`}>✓</span>
-      </button>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[13px] font-semibold text-muted">{slotLabel(meal)}</span>
-        <span className={`text-[15px] font-semibold ${made || notMade ? 'text-muted' : ''} ${notMade ? 'line-through' : ''}`}>{title}</span>
-        <span className="flex flex-wrap gap-1.5">
-          {meal.kind === 'leftover' && <Tag tone="info">Leftovers</Tag>}
-          <OutcomeTag meal={meal} />
-        </span>
-      </span>
-      <button type="button" aria-label={`More options for ${title}`} onClick={onMore} disabled={busy}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent text-xl font-bold text-muted">⋯</button>
-    </div>
+    <section aria-label="Meals to make">
+      <SectionTitle>Meals to make · {left} left</SectionTitle>
+      <div className="flex flex-col gap-3">
+        {groups.map((g) => {
+          const rows = g.rows.filter((r) => r.done < r.count);
+          if (!rows.length) return null;
+          return (
+            <Card key={g.category} className="divide-y divide-line-soft">
+              <p className="m-0 px-4 py-2 text-[13px] font-semibold text-muted">{g.label}</p>
+              {rows.map((row) => {
+                const next = byId.get(row.mealIds[0]!)!;
+                const title = titleOf(row.recipeId);
+                const n = row.count - row.done;
+                return (
+                  <div key={row.key} className="flex min-h-16 items-center gap-2 px-2 py-2" data-testid={`tomake-${row.key}`}>
+                    <button type="button" aria-label={`Mark ${title} as made`} disabled={busy} onClick={() => onMade(next)}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent">
+                      <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-control text-[15px] font-bold text-transparent">✓</span>
+                    </button>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-[15px] font-semibold">{title}</span>
+                      {(row.leftovers || n > 1 || row.done > 0) && (
+                        <span className="text-[13px] text-muted">
+                          {[row.leftovers ? 'Leftovers' : '', n > 1 ? `${n} left` : '', row.done ? `${row.done} done` : ''].filter(Boolean).join(' · ')}
+                        </span>
+                      )}
+                    </span>
+                    <button type="button" aria-label={`More options for ${title}`} onClick={() => onMore(next)} disabled={busy}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent text-xl font-bold text-muted">⋯</button>
+                  </div>
+                );
+              })}
+            </Card>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
-/** "How did last week go?": every meal is pre-set to made; fix the ones that weren't, then "Looks right". */
+/** "How did it go?": every meal not marked is pre-set to made; fix the ones that weren't, then "Looks right". */
 function WeekCheck({ open, meals, title, today, planId, onClose }: {
   open: boolean; meals: PlannedMeal[]; title: (m: PlannedMeal) => string; today: ISODate; planId: Id; onClose: () => void;
 }) {
   const [changes, setChanges] = useState<Record<Id, Outcome>>({});
   const { busy: saving, error, run } = useBusy();
-  const days = [...new Set(meals.map((m) => m.date))];
+  const sorted = [...meals].sort((a, b) => mealOrder(a) - mealOrder(b) || title(a).localeCompare(title(b)));
+  const kinds = [...new Set(sorted.map(categoryOf))];
   return (
-    <BottomSheet open={open} onClose={onClose} title="How did last week go?"
+    <BottomSheet open={open} onClose={onClose} title="How did it go?"
       footer={<Button variant="primary" block disabled={!!saving}
         onClick={() => void run('Saving', async () => { await confirmWeek(db, planId, changes, today); onClose(); })}>{saving ? 'Saving…' : 'Looks right'}</Button>}>
       <p className="m-0 mb-2 text-sm text-muted">Change any meal that didn’t happen. The pantry is put right to match.</p>
       {error && <div className="mb-2"><Banner tone="orange" title="That didn’t save">{error}</Banner></div>}
-      {days.map((d) => (
-        <section key={d} aria-label={fmtDate(d)}>
-          <SectionTitle>{fmtDate(d)}</SectionTitle>
+      {kinds.map((k) => (
+        <section key={k} aria-label={CATEGORY_LABEL[k]}>
+          <SectionTitle>{CATEGORY_LABEL[k]}</SectionTitle>
           <div className="flex flex-col gap-3">
-            {meals.filter((m) => m.date === d).sort((a, b) => mealOrder(a) - mealOrder(b)).map((m) => (
+            {sorted.filter((m) => categoryOf(m) === k).map((m, i) => (
               <div key={m.id} className="flex flex-col gap-1.5">
-                <span className="text-[15px]"><span className="text-muted">{slotLabel(m)} · </span><span className="font-semibold">{title(m)}</span></span>
-                <SegmentedControl size="sm" label={`${slotLabel(m)}, ${fmtDate(d)}`} value={changes[m.id] ?? outcomeOf(m) ?? 'made'}
+                <span className="text-[15px] font-semibold">{title(m)}{m.kind === 'leftover' ? <span className="font-normal text-muted"> · leftovers</span> : null}</span>
+                <SegmentedControl size="sm" label={`${title(m)}, ${CATEGORY_LABEL[k]} ${i + 1}`} value={changes[m.id] ?? outcomeOf(m) ?? 'made'}
                   options={[{ value: 'made', label: 'Made' }, { value: 'half', label: 'Half' }, { value: 'skipped', label: 'Didn’t', warn: true }, { value: 'ateOut', label: 'Ate out' }]}
                   onChange={(v) => setChanges((c) => ({ ...c, [m.id]: v }))} />
               </div>

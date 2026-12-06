@@ -116,25 +116,9 @@ export async function setOutcome(db: MealPlannerDB, mealId: Id, outcome: Outcome
   });
 }
 
-/**
- * Meals whose day has passed count as made (INV-5), so the pantry stays roughly right without any taps.
- * The end-of-week check confirms or corrects them. Returns how many were filled in.
- */
-export async function autoComplete(db: MealPlannerDB, today: ISODate): Promise<number> {
-  const plans = await db.mealPlans.where('status').equals('active').toArray();
-  let n = 0;
-  for (const p of plans) {
-    const due = (await db.plannedMeals.where('planId').equals(p.id).toArray())
-      .filter((m) => m.outcome === 'planned' && m.date < today)
-      .sort((a, b) => a.date.localeCompare(b.date));
-    for (const m of due) { await setOutcome(db, m.id, 'made', today, true); n++; }
-  }
-  return n;
-}
-
 // ---------------------------------------------------------------- end-of-week check (PLAN-23)
 
-/** A finished week with meals assumed made, waiting for "How did last week go?". */
+/** A finished plan with meals not yet marked, waiting for "How did it go?" (they count as made unless changed). */
 export async function weekToCheck(db: MealPlannerDB, today: ISODate): Promise<{ plan: MealPlan; meals: PlannedMeal[] } | undefined> {
   const [p] = (await db.mealPlans.where('status').equals('active').toArray())
     .filter((x) => planLastDay(x) < today).sort((a, b) => a.startDate.localeCompare(b.startDate));
