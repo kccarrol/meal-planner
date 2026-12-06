@@ -4,12 +4,12 @@ import type {
 } from '../data/schema';
 import { defaultHouseRules, defaultVariety } from './defaults';
 import type { CostSettings } from '../domain/cost';
-import { addDays, dayName, daysBetween, weekdayOf } from '../domain/dates';
+import { addDays, daysBetween, weekdayOf } from '../domain/dates';
 import { hazardsForAge, recipeFacts } from '../domain/nutrition';
 import type { PackageMix } from '../domain/packages';
 import { isYoung, servingsFor, STAPLE, type Person } from '../domain/portions';
 import type { LunchOverride, Option, PlannerInput, SlotDef } from './types';
-import { guestNames, mealOff, partOfDayOff, planDays, weekPeople } from './weekPrefs';
+import { guestNames, mealOff, noDinnerDates, partOfDayOff, planDays, weekPeople } from './weekPrefs';
 
 export const HARD = 10_000;                 // cents per broken hard rule during search
 export const UNSAFE = 100_000;              // a leftover that isn't safe where it's eaten: worse than breaking any other rule
@@ -111,12 +111,19 @@ function buildSlots(s: Settings, people: Person[], start: ISODate, overrides: Re
   const slots: SlotDef[] = [];
   const kids = people.filter((p) => p.kind === 'child');
   const adults = people.filter((p) => p.kind === 'adult');
+  const noDinner = noDinnerDates(start, week);
+  const usualLunches = (date: ISODate) => overrides[date] ?? s.lunchSchedule[weekdayOf(date)] ?? [{ group: 'all' as const, mode: 'home' as const }];
+  // daycare closed on some days this week (a count): behind the scenes, the last daycare days become lunch at home
+  const homeInstead = new Set<ISODate>();
+  const daycareDates = Array.from({ length: planDays(week) }, (_, d) => addDays(start, d))
+    .filter((d) => !overrides[d] && usualLunches(d).some((g) => g.mode === 'daycare'));
+  for (const d of daycareDates.slice(Math.max(0, daycareDates.length - Math.max(0, Math.round(week?.daycareOff ?? 0))))) homeInstead.add(d);
   for (let day = 0; day < planDays(week); day++) {
     const date = addDays(start, day);
     const wd = weekdayOf(date);
     const weekday = wd !== 'sat' && wd !== 'sun';
     const add = (mealType: MealType, group: Group, who: Person[], extra: Partial<SlotDef> = {}) => {
-      if (!who.length || mealOff(week, mealType, date)) return;
+      if (!who.length || mealOff(week, mealType, date, noDinner)) return;
       const key = `${day}:${mealType}${group === 'all' ? '' : ':' + group}`;
       slots.push({ key, day, date, mealType, group, people: who, daycare: false, order: day * 10 + SLOT_RANK[mealType], ...extra });
     };
@@ -124,7 +131,7 @@ function buildSlots(s: Settings, people: Person[], start: ISODate, overrides: Re
     if (s.dailySmoothie) {
       slots.push({ key: `${day}:smoothie`, day, date, mealType: 'snack', group: 'all', people, daycare: false, smoothie: true, order: day * 10 + 0.5 });
     }
-    const sched = overrides[date] ?? s.lunchSchedule[wd] ?? [{ group: 'all', mode: 'home' }];
+    const sched = homeInstead.has(date) ? [{ group: 'all' as const, mode: 'home' as const }] : usualLunches(date);
     for (const g of sched) {
       if (g.mode === 'none') continue;
       const who = g.group === 'all' ? people : g.group === 'adults' ? adults : kids;
@@ -161,13 +168,16 @@ export function eligible(ctx: Ctx, r: Recipe, slot: SlotDef, asLeftover: boolean
   return ineligibleReason(ctx, r, slot, asLeftover) === undefined;
 }
 
+/** A meal in words, with no day: meals aren't tied to days ("a daycare lunch", "a lunch for the kids"). */
 export function slotName(slot: SlotDef): string {
-  const day = dayName(slot.date);
-  if (slot.smoothie) return `${day}’s smoothie`;
-  if (slot.daycare) return `${day}’s daycare lunch`;
+  if (slot.smoothie) return 'a smoothie';
+  if (slot.daycare) return 'a daycare lunch';
   const who = slot.group === 'kids' ? ' for the kids' : slot.group === 'adults' ? ' for the adults' : '';
-  return `${day}’s ${slot.mealType}${who}`;
+  return `a ${slot.mealType}${who}`;
 }
+
+/** "a dinner" → "A dinner", for the start of a sentence. */
+export const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Plain-language reason a slot has no recipe at all, naming what it needs. */
 function emptySlotMessage(ctx: Ctx, slot: SlotDef, recipesOfType: Recipe[], disliked: Set<string>): string {
@@ -235,8 +245,9 @@ export function prepare(input: PlannerInput): Ctx {
   const fromDay = input.fromDate ? Math.max(0, daysBetween(input.startDate, input.fromDate)) : 0;
   const slots = buildSlots(s, people, input.startDate, input.lunchOverrides ?? {}, input.week).filter((x) => x.day >= fromDay && !skip.has(x.key));
   const partialDays = new Set(input.skipSlots?.map((k) => Number(k.split(':')[0])).filter((d) => d >= fromDay) ?? []);
-  // a meal off or a night out: the planner can't see what's eaten instead, so the day isn't checked as a whole
-  for (let d = fromDay; d < days; d++) if (partOfDayOff(input.week, addDays(input.startDate, d))) partialDays.add(d);
+  // a meal off or a night out: the planner can't see what's eaten instead, so snacks aren't sized to close the day
+  const noDinner = noDinnerDates(input.startDate, input.week);
+  for (let d = fromDay; d < days; d++) if (partOfDayOff(input.week, addDays(input.startDate, d), noDinner)) partialDays.add(d);
   const rules = s.houseRules ?? defaultHouseRules();
   const ctx: Ctx = {
     input, s, v: { ...defaultVariety(), ...s.variety }, people, personLabel, ingredients, recipes, lines, facts, slots,

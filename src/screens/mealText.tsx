@@ -1,6 +1,7 @@
 // Small pieces shared by the Plan, Today and Shop screens: slot names, outcome tags, dates, servings and sentences.
 import { Tag } from '../components/ui';
 import type { ISODate, PlannedMeal } from '../data/schema';
+import { daysBetween } from '../domain/dates';
 
 const dateFmt = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 /** "Sat, Dec 5" */
@@ -36,4 +37,19 @@ export function OutcomeTag({ meal }: { meal: PlannedMeal }) {
     case 'ateOut': return <Tag tone="orange">Ate out</Tag>;
     default: return null;
   }
+}
+
+/** "salmon", "salmon and spinach", "salmon, spinach and berries". */
+export const andList = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+/**
+ * When to eat a dish whose food goes off before the week ends, with no day names: "Eat in the first 3 days" before
+ * the week starts, "Eat in the next 2 days" once it's under way.
+ */
+export function eatSoonText(soon: { by: ISODate; names: string[] }, startDate: ISODate, today: ISODate): string {
+  const started = today > startDate;
+  const n = daysBetween(started ? today : startDate, soon.by) + 1;
+  const when = !started ? (n <= 1 ? 'Eat on shopping day' : `Eat in the first ${n} days`)
+    : n <= 0 ? 'Eat first (may be past its best)' : n === 1 ? 'Eat today' : `Eat in the next ${n} days`;
+  return `${when}: ${andList(soon.names)}`;
 }

@@ -2,8 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { completeSetup } from './helpers';
 
 const sheet = (page: Page) => page.getByRole('dialog');
-const mealTitle = async (page: Page, key: string) =>
-  (await page.getByTestId(`meal-${key}`).locator('span.font-semibold').first().textContent())!;
+/** A kind of meal on the plan (meals aren't tied to days): "Dinners", "Breakfasts", … */
+const group = (page: Page, label: string) => page.getByRole('main').getByRole('region', { name: label });
+const rowTitle = async (row: ReturnType<Page['locator']>) => (await row.locator('span.font-semibold').first().textContent())!;
+const rowFor = (page: Page, label: string, title: string) => group(page, label).getByRole('button').filter({ hasText: title }).first();
 
 test('plan a week, keep and swap meals, shuffle the rest, and approve it', async ({ page }) => {
   test.setTimeout(90_000);
@@ -12,26 +14,26 @@ test('plan a week, keep and swap meals, shuffle the rest, and approve it', async
   await expect(page.getByText('No plan yet')).toBeVisible();
   await page.getByRole('button', { name: 'Skip the questions · plan my usual week' }).click();
   await expect(page.getByTestId('plan-cash')).toContainText(/\$\d+\.\d\d groceries/, { timeout: 30_000 });
-  await expect(page.getByText(/Health: (Great|Good|Fair|Needs work)/)).toBeVisible();
+  await expect(page.getByText(/Health:/)).toHaveCount(0);
 
-  // 7 day cards; the first is open
-  const days = page.getByRole('main').locator('button[aria-expanded]');
-  await expect(days).toHaveCount(7);
-  await expect(days.first()).toHaveAttribute('aria-expanded', 'true');
+  // the week's meals as a list by kind, with no days
+  for (const label of ['Dinners', 'Breakfasts', 'Daycare lunches']) await expect(group(page, label)).toBeVisible();
+  await expect(page.getByRole('main').locator('button[aria-expanded]')).toHaveCount(0);
+  for (const label of ['Dinners', 'Breakfasts', 'Daycare lunches']) await expect(group(page, label)).not.toContainText(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)(day)?\b/);
 
   // Keep the first dinner
-  const dinner = await mealTitle(page, '0:dinner');
-  await page.getByTestId('meal-0:dinner').click();
+  const firstDinner = group(page, 'Dinners').getByRole('button').first();
+  const dinner = await rowTitle(firstDinner);
+  await firstDinner.click();
   await expect(sheet(page).getByRole('heading', { name: dinner })).toBeVisible();
   await expect(sheet(page)).toContainText('Who eats what');
   await sheet(page).getByRole('button', { name: 'Keep this' }).click();
   await expect(sheet(page).getByRole('button', { name: '✓ Kept' })).toBeVisible();
   await sheet(page).getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByTestId('meal-0:dinner')).toContainText('Kept');
+  await expect(rowFor(page, 'Dinners', dinner)).toContainText('Kept');
 
-  // Swap the first breakfast: alternatives are priced against the plan
-  const before = await page.getByTestId('plan-cash').textContent();
-  await page.getByTestId('meal-0:breakfast').click();
+  // Swap a breakfast: alternatives are priced against the plan
+  await group(page, 'Breakfasts').getByRole('button').first().click();
   await sheet(page).getByRole('button', { name: 'Swap' }).click();
   const choices = page.getByRole('radiogroup', { name: 'Other meals' }).getByRole('radio');
   await expect(choices.first()).toBeVisible({ timeout: 15_000 });
@@ -39,18 +41,16 @@ test('plan a week, keep and swap meals, shuffle the rest, and approve it', async
   const pick = (await choices.first().locator('span.font-semibold').first().textContent())!.replace(' (leftovers)', '');
   await choices.first().click();
   await page.getByRole('button', { name: 'Use this meal' }).click();
-  await expect(page.getByTestId('meal-0:breakfast')).toContainText(pick);
-  await expect(page.getByTestId('meal-0:breakfast')).toContainText('Kept');
-  expect(before).toBeTruthy();
+  await expect(rowFor(page, 'Breakfasts', pick)).toContainText('Kept');
 
   // Shuffle the rest: kept meals stay
   await page.getByRole('button', { name: 'Shuffle the rest' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Shuffling' })).toBeHidden({ timeout: 30_000 });
-  await expect(page.getByTestId('meal-0:dinner')).toContainText(dinner);
-  await expect(page.getByTestId('meal-0:breakfast')).toContainText(pick);
+  await expect(rowFor(page, 'Dinners', dinner)).toContainText('Kept');
+  await expect(rowFor(page, 'Breakfasts', pick)).toContainText('Kept');
 
   // Recipe opens and comes back to the plan
-  await page.getByTestId('meal-0:dinner').click();
+  await rowFor(page, 'Dinners', dinner).click();
   await sheet(page).getByRole('link', { name: 'Recipe' }).click();
   await expect(page.getByRole('heading', { level: 1, name: dinner })).toBeVisible();
   await page.getByRole('link', { name: '‹ Plan' }).click();

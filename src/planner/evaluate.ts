@@ -2,20 +2,20 @@
 // variety and house rules. A full re-simulation each time, so every change is scored exactly.
 import type { ISODate, Ingredient, MealType } from '../data/schema';
 import { drawdownCents } from '../domain/cost';
-import { dayName, daysBetween } from '../domain/dates';
-import { healthPenaltyCents, householdDayScore, personDayScore, produceServingsFor, type PersonDayIntake } from '../domain/health';
+import { daysBetween } from '../domain/dates';
+import type { PersonDayIntake } from '../domain/health';
 import { scaleNutrition } from '../domain/nutrition';
 import { cheapestMix, type PackageMix } from '../domain/packages';
-import { isYoung, servingsFor, TODDLER_MILK_ML, withinCalorieBand } from '../domain/portions';
+import { isYoung, servingsFor, TODDLER_MILK_ML } from '../domain/portions';
 import type { Evaluation, PersonDay, ShoppingLine, Side, Violation } from './types';
 import { varietyAndRules } from './variety';
 import { WEEK_DAYS } from './weekPrefs';
 import {
   HARD, MID_PLAN_TOPUP, PRE_SHOP_TOPUP, SAFETY_REASONS, SIDES, SIDE_MIN_GAP_KCAL, SNACK_MIN_FACTOR, SNACK_SKIP_ABOVE, VEG_SIDE_BELOW, VEG_SIDE_G, UNSAFE,
-  ineligibleReason, recipeOf, rootSlot, slotName, slotServings, wantedServings, type Assignment, type Ctx
+  capital, ineligibleReason, recipeOf, rootSlot, slotName, slotServings, wantedServings, type Assignment, type Ctx
 } from './context';
 
-interface Demand { ingredientId: string; qty: number; order: number; date: ISODate; slotKey: string; day: number; mealType: MealType }
+interface Demand { ingredientId: string; qty: number; order: number; date: ISODate; slotKey: string; day: number; mealType: MealType; dish?: boolean }
 
 const emptyIntake = (): PersonDayIntake => ({ kcal: 0, proteinG: 0, carbG: 0, fatG: 0, sodiumMg: 0, addedSugarG: 0, produceGrams: 0, juiceGrams: 0, nova4Kcal: 0 });
 
@@ -26,7 +26,6 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   let topUp = 0;
   const { s, cost } = ctx;
   const kcalPer = (rid: string) => Math.max(1, ctx.facts.get(rid)!.perServing.kcal);
-  const dayAt = (d: number) => dayName(ctx.dates[d]!);
 
   // 1. portions
   const intake = new Map<string, PersonDayIntake>();       // `${day}|${person}`
@@ -73,7 +72,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       continue;
     }
     const rid = recipeOf(a, slot.key);
-    if (!rid) { violations.push({ rule: 'leftover', message: `${slotName(slot)} is leftovers of a meal that isn’t cooked`, slotKey: slot.key }); continue; }
+    if (!rid) { violations.push({ rule: 'leftover', message: `${capital(slotName(slot))} is leftovers of a meal that isn’t cooked`, slotKey: slot.key }); continue; }
     const per = new Map<string, number>();
     const gap = new Map<string, number>();
     for (const p of slot.people) {
@@ -92,10 +91,10 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     if (opt.type !== 'recipe') {
       const madeDay = root.type === 'cooked' ? daysBetween(ctx.input.startDate, root.madeOn) : ctx.slotByKey.get(cookKey)!.day;
       const r = ctx.recipes.get(rid)!;
-      if (slot.day - madeDay > r.leftoverShelfLifeDays) violations.push({ rule: 'leftover', message: `${slotName(slot)}: leftovers of ${r.title} would be too old`, slotKey: slot.key });
+      if (slot.day - madeDay > r.leftoverShelfLifeDays) violations.push({ rule: 'leftover', message: `${capital(slotName(slot))}: leftovers of ${r.title} would be too old`, slotKey: slot.key });
       const why = ineligibleReason(ctx, r, slot, true);
       if (why) {
-        violations.push({ rule: 'leftover', message: `${slotName(slot)}: ${r.title} isn’t allowed there`, slotKey: slot.key });
+        violations.push({ rule: 'leftover', message: `${capital(slotName(slot))}: ${r.title} isn’t allowed there`, slotKey: slot.key });
         if (SAFETY_REASONS.has(why)) unsafe++;
       }
     }
@@ -172,9 +171,9 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
 
   // 2. ingredient demand, chronological
   const demands: Demand[] = [];
-  const push = (key: string, ingredientId: string, qty: number) => {
+  const push = (key: string, ingredientId: string, qty: number, dish = false) => {
     const slot = ctx.slotByKey.get(key)!;
-    demands.push({ ingredientId, qty, order: slot.order, date: slot.date, slotKey: key, day: slot.day, mealType: slot.mealType });
+    demands.push({ ingredientId, qty, order: slot.order, date: slot.date, slotKey: key, day: slot.day, mealType: slot.mealType, dish });
   };
   for (const [key, servings] of cooked) {
     if (a.get(key)?.type === 'cooked') continue;     // already in the fridge: nothing to buy
@@ -182,7 +181,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     const r = ctx.recipes.get(rid)!;
     for (const l of ctx.lines.get(rid) ?? []) {
       if (!l.ingredientId || l.optional) continue;
-      push(key, l.ingredientId, (l.qtyBase * servings) / r.servings);
+      push(key, l.ingredientId, (l.qtyBase * servings) / r.servings, true);
     }
   }
   for (const x of sideDemand) push(x.key, x.ing.id, x.qty);
@@ -209,6 +208,15 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   const preShop: string[] = [];     // owned too little of for the breakfast before the shopping trip
   const statusNeeds = new Set<string>();
   const usedExpiring = new Map<string, string[]>();
+  // eat soon: a dish whose food won't last to the end of the plan (owned food near its date, or fresh food bought today)
+  const eatSoon = new Map<string, { by: ISODate; names: string[] }>();
+  const soon = (dm: Demand, by: ISODate, name: string) => {
+    if (!dm.dish || by >= ctx.planEnd) return;
+    const cur = eatSoon.get(dm.slotKey);
+    if (!cur) { eatSoon.set(dm.slotKey, { by, names: [name] }); return; }
+    if (by < cur.by) cur.by = by;
+    if (!cur.names.includes(name)) cur.names.push(name);
+  };
   for (const dm of demands) {
     const ing = ctx.ingredients.get(dm.ingredientId)!;
     if (ing.trackMode === 'status') {
@@ -222,6 +230,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       if (x.left <= 1e-9 || x.lot.expiresAt < dm.date) continue;
       const take = Math.min(x.left, need);
       x.left -= take; x.used += take; need -= take;
+      soon(dm, x.lot.expiresAt, ing.name);
       if (x.lot.expiresAt <= ctx.planEnd) {
         const arr = usedExpiring.get(dm.slotKey) ?? [];
         if (!arr.includes(ing.name)) arr.push(ing.name);
@@ -229,7 +238,9 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       }
     }
     if (need > 1e-9) {
-      if (dm.day === 0 && ctx.fromDay === 0 && dm.mealType === 'breakfast' && ctx.s.shoppingTime === 'morning') {
+      const fresh = ctx.bought.get(ing.id);
+      if (fresh) soon(dm, fresh.expires, ing.name);
+      if (dm.day === 0 && ctx.fromDay === 0 && !ctx.input.underWay && dm.mealType === 'breakfast' && ctx.s.shoppingTime === 'morning') {
         if (!preShop.includes(ing.name)) preShop.push(ing.name);
         topUp += PRE_SHOP_TOPUP;
       }
@@ -242,7 +253,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
 
   if (preShop.length) {
     const list = preShop.length === 1 ? preShop[0]! : `${preShop.slice(0, -1).join(', ')} and ${preShop[preShop.length - 1]}`;
-    warnings.push(`${dayAt(0)} breakfast needs ${list} before the shopping trip`);
+    warnings.push(`Breakfast on shopping day needs ${list} before the shopping trip`);
   }
 
   // 4. owned food: drawdown and waste
@@ -267,7 +278,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     if (lastDate > expires) {
       // over a week, some fresh food can't last from one trip (the toddler's milk): it's bought again partway through
       if (ctx.days > WEEK_DAYS) { topUps.push({ name: ing.name, by: expires }); topUp += MID_PLAN_TOPUP; }
-      else violations.push({ rule: 'keeps', message: `${ing.name} bought on ${dayAt(0)} won’t keep until ${dayName(lastDate)}` });
+      else violations.push({ rule: 'keeps', message: `${capital(ing.name)} bought on shopping day won’t keep for the ${daysBetween(ctx.input.startDate, lastDate) + 1} days it’s needed` });
     }
     const byStore = new Map<string, PackageMix>();
     const q = Math.ceil(qty * 100) / 100; // 0.01 base-unit resolution keeps the cache effective
@@ -290,7 +301,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     const by = topUps.reduce((m, x) => (x.by < m ? x.by : m), topUps[0]!.by);
     const names = topUps.map((x) => x.name);
     const list = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-    warnings.push(`Top up ${list} by ${dayName(by)} ${Number(by.slice(5, 7))}/${Number(by.slice(8))}: ${names.length === 1 ? 'it won’t' : 'they won’t'} keep from the shopping trip to the end of the plan`);
+    warnings.push(`Top up ${list} after ${daysBetween(ctx.input.startDate, by) + 1} days: ${names.length === 1 ? 'it won’t' : 'they won’t'} keep from the shopping trip to the end of the plan`);
   }
 
   const storeIds = ctx.input.stores.map((x) => x.id);
@@ -326,32 +337,10 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     });
   }
 
-  // 6. health
+  // 6. nutrition isn't planned for: meals are what matter, not daily totals. No calorie or produce rules, no health score.
   const dayScores: number[] = [];
   const personDays: PersonDay[] = [];
-  let healthPen = 0;
-  for (let d = 0; d < ctx.days; d++) {
-    const ppl: { kcalRef: number; score: number }[] = [];
-    for (const p of ctx.people) {
-      const it = intake.get(intakeKey(d, p.id));
-      if (!it) continue;
-      const age = p.kind === 'child' ? p.ageYears : undefined;
-      const score = personDayScore(it, age).total;
-      const produce = produceServingsFor(it, age);
-      ppl.push({ kcalRef: p.kcalRef, score });
-      personDays.push({ day: d, personId: p.id, kcal: it.kcal, kcalRef: p.kcalRef, sodiumMg: it.sodiumMg, produceServings: produce, score });
-      if (complete && !ctx.partialDays.has(d)) {
-        const who = ctx.personLabel.get(p.id) ?? p.id;
-        if (!withinCalorieBand(it.kcal, p.kcalRef, s.calorieBand)) {
-          violations.push({ rule: 'calories', message: `On ${dayAt(d)}, ${who} would get ${Math.round(it.kcal)} calories (aim: about ${p.kcalRef})` });
-        }
-        if (produce < s.produceFloorPerPerson) violations.push({ rule: 'produce', message: `On ${dayAt(d)}, ${who} would get under ${s.produceFloorPerPerson} servings of fruit and vegetables` });
-      }
-    }
-    const sc = householdDayScore(ppl);
-    dayScores.push(sc);
-    if (ppl.length) healthPen += healthPenaltyCents(sc, s.healthWeightCentsPerDay);
-  }
+  const healthPen = 0;
 
   // 7. variety, favorites and house rules (PLAN §4.9)
   const rules = varietyAndRules(ctx, a, complete);
@@ -363,6 +352,6 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   return {
     score, cashCents: cash, trueCostCents: trueCost, pantryUsedCents: pantryUsed, pantryValueUsedCents: pantryValue, creditCents: credit,
     wastePenaltyCents: waste, healthPenaltyCents: healthPen, varietyCents: variety, dayScores, personDays, violations,
-    warnings: [...new Set(warnings)], shopping, usedExpiring, vegSides, sides, portions
+    warnings: [...new Set(warnings)], shopping, usedExpiring, eatSoon, vegSides, sides, portions
   };
 }

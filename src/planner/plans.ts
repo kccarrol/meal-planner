@@ -109,6 +109,7 @@ export function toRecords(
     ...(m.side ? { side: { ingredientId: m.side.ingredientId, qtyBase: m.side.qtyBase } } : {}),
     ...(e.vegSides.has(m.slot.key) ? { vegSideGrams: e.vegSides.get(m.slot.key) } : {}),
     ...(m.prepNotes.length ? { prepNotes: m.prepNotes } : {}),
+    ...(m.eatSoon ? { eatSoon: m.eatSoon } : {}),
     locked: lockedKeys.has(m.slot.key),
     outcome: 'planned',
     explanation: m.explanation

@@ -28,14 +28,24 @@ describe('week answers in the planner', () => {
     expect(isUsualWeek({ guests: 1 })).toBe(false);
   });
 
-  it('meals off and nights out leave those slots out; those days skip the whole-day checks', () => {
-    const ctx = prepare(realInput({ week: { mealsOff: ['breakfast'], noDinner: ['2026-12-08'] } }));
+  it('meals off and nights out (a count) leave those meals out', () => {
+    const ctx = prepare(realInput({ week: { mealsOff: ['breakfast'], nightsOut: 2 } }));
     expect(ctx.slots.some((s) => s.mealType === 'breakfast')).toBe(false);
-    expect(ctx.slots.some((s) => s.key === '3:dinner')).toBe(false);
-    expect(ctx.slots.filter((s) => s.mealType === 'dinner')).toHaveLength(6);
+    expect(ctx.slots.filter((s) => s.mealType === 'dinner')).toHaveLength(5);
     expect(ctx.partialDays.size).toBe(7);
-    const out = prepare(realInput({ week: { noDinner: ['2026-12-08'] } }));
-    expect([...out.partialDays]).toEqual([3]);
+    // behind the scenes the nights out are the last nights, so fresh food is eaten first
+    const out = prepare(realInput({ week: { nightsOut: 1 } }));
+    expect([...out.partialDays]).toEqual([6]);
+    expect(out.slots.some((s) => s.key === '6:dinner')).toBe(false);
+    // older plans stored nights out by date: they still count
+    expect(prepare(realInput({ week: { noDinner: ['2026-12-08'] } })).slots.filter((s) => s.mealType === 'dinner')).toHaveLength(6);
+  });
+
+  it('daycare closed (a count): that many daycare lunches become lunch at home for everyone', () => {
+    const usual = prepare(realInput()).slots.filter((s) => s.daycare).length;
+    const ctx = prepare(realInput({ week: { daycareOff: 2 } }));
+    expect(ctx.slots.filter((s) => s.daycare)).toHaveLength(usual - 2);
+    expect(prepare(realInput({ week: { daycareOff: 99 } })).slots.filter((s) => s.daycare)).toHaveLength(0);
   });
 
   it('a guest gets portions, and the toddler away means no daycare lunches', () => {
@@ -43,7 +53,6 @@ describe('week answers in the planner', () => {
     expect(r.meals.some((m) => m.slot.daycare)).toBe(false);
     const dinner = r.meals.find((m) => m.slot.key === '0:dinner')!;
     expect(dinner.portions.map((p) => p.personId).sort()).toEqual(['adult1', 'adult2', 'guest1']);
-    expect(r.evaluation.violations.filter((v) => v.rule === 'calories')).toEqual([]);
   });
 });
 
@@ -54,7 +63,6 @@ describe('shorter plans', () => {
     expect(Math.max(...short.meals.map((m) => m.slot.day))).toBe(4);
     expect(short.meals.filter((m) => m.slot.mealType === 'dinner')).toHaveLength(5);
     expect(short.evaluation.violations).toEqual([]);
-    expect(short.evaluation.dayScores).toHaveLength(5);
     expect(short.evaluation.cashCents).toBeLessThan(full.evaluation.cashCents);
     expect(prepare(realInput({ week: { days: 5 } })).planEnd).toBe('2026-12-09');
   });
@@ -77,11 +85,10 @@ describe('longer plans', () => {
     const r = plan(realInput({ week: { days: 14 }, timeBudgetMs: 1500 }));
     expect(r.evaluation.violations).toEqual([]);
     expect(Math.max(...r.meals.map((m) => m.slot.day))).toBe(13);
-    expect(r.evaluation.dayScores).toHaveLength(14);
     const dinners = new Map<string, number>();
     for (const m of r.meals) if (m.slot.mealType === 'dinner' && m.option.type === 'recipe') dinners.set(m.recipeId, (dinners.get(m.recipeId) ?? 0) + 1);
     expect(Math.max(...dinners.values())).toBeLessThanOrEqual(4);
-    expect(r.evaluation.warnings.some((w) => /^Top up .*whole milk.* by \w+day \d+\/\d+: /.test(w))).toBe(true);
+    expect(r.evaluation.warnings.some((w) => /^Top up .*whole milk.* after \d+ days: /.test(w))).toBe(true);
   });
 
   it('weekly limits stay as they are up to a week and scale beyond it', () => {
@@ -135,7 +142,7 @@ describe('placing picked dishes', () => {
     const input = realInput({ recipes: base.recipes.map((r) => (r.id === slow.id ? slow : r)) });
     const p = placePicks(input, [{ recipeId: slow.id, mealType: 'dinner', date: '2026-12-08' }]);
     expect(['0:dinner', '1:dinner']).toContain(p.placed[0]!.slotKey);
-    expect(p.notes[0]).toMatch(/instead of Tuesday: it takes 70 minutes hands-on, and Tuesday allows 45/);
+    expect(p.notes[0]).toMatch(/instead of Tuesday: it takes 70 minutes hands-on, and a busy-day dinner allows 45/);
   });
 
   it('a dish with a household allergy is never placed', () => {
@@ -179,23 +186,22 @@ describe('planning from the walkthrough', () => {
     return d;
   }
   const answers = (over: Partial<WeekAnswers> = {}): WeekAnswers => ({
-    startDate: week, week: {}, picks: [], daycareClosed: [], tightWeek: false, ...over
+    startDate: week, week: {}, picks: [], tightWeek: false, ...over
   });
 
   it('saves a plan with the picks kept, the answers remembered and the nights out left out', async () => {
     const d = await ready();
     const pick = anyDinner(2);
     const { records, notes } = await planFromAnswers(d, answers({
-      week: { guests: 1, noDinner: ['2026-12-11'] }, picks: [{ recipeId: pick.id, mealType: 'dinner', date: '2026-12-08' }],
-      daycareClosed: ['2026-12-07']
+      week: { guests: 1, nightsOut: 1, daycareOff: 1 }, picks: [{ recipeId: pick.id, mealType: 'dinner' }]
     }), { seed: 1, timeBudgetMs: 150 });
     expect(notes).toEqual([]);
-    expect(records.meals.find((m) => m.slotKey === '3:dinner')).toMatchObject({ recipeId: pick.id, locked: true });
-    expect(records.meals.some((m) => m.slotKey === '6:dinner')).toBe(false);
-    expect(records.meals.filter((m) => m.date === '2026-12-07' && m.slot === 'lunch').map((m) => m.group)).toEqual(['all']);
+    expect(records.meals.find((m) => m.recipeId === pick.id && m.slot === 'dinner')).toMatchObject({ locked: true });
+    expect(records.meals.filter((m) => m.slot === 'dinner')).toHaveLength(6);
+    expect(records.meals.filter((m) => m.daycare)).toHaveLength(4);
     const saved = (await planForWeek(d, week))!;
-    expect(saved.plan.week).toEqual({ guests: 1, noDinner: ['2026-12-11'] });
-    expect(saved.plan.overrides['2026-12-07']).toEqual([{ group: 'all', mode: 'home' }]);
+    expect(saved.plan.week).toEqual({ guests: 1, nightsOut: 1, daycareOff: 1 });
+    expect(saved.plan.overrides).toEqual({});
   });
 
   it('shuffling and swapping later still honor the week’s answers', async () => {
@@ -212,10 +218,10 @@ describe('planning from the walkthrough', () => {
     const d = await ready();
     const pick = anyDinner(1);
     const a = answers({
-      week: tidyWeek({ away: [], guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'], days: 6 }), tightWeek: true,
-      picks: [{ recipeId: pick.id, mealType: 'dinner' }], daycareClosed: ['2026-12-08']
+      week: tidyWeek({ away: [], guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'], daycareOff: 1, days: 6 }), tightWeek: true,
+      picks: [{ recipeId: pick.id, mealType: 'dinner' }]
     });
-    expect(a.week).toEqual({ guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'], days: 6 });
+    expect(a.week).toEqual({ guests: 2, mealsOff: ['snack'], nightsOut: 1, daycareOff: 1, days: 6 });   // nights out by date become a count
     await planFromAnswers(d, a, { seed: 1, timeBudgetMs: 150 });
     expect(answersFromPlan((await planForWeek(d, week))!)).toEqual(a);
   });

@@ -39,35 +39,39 @@ test('plan, shop, cook, replan and check the week', async ({ page }) => {
   await page.getByRole('link', { name: 'Pantry' }).click();
   await expect(page.getByRole('main')).toContainText(name);
 
-  // Today: no shopping card now; mark breakfast made, skip dinner, replan
+  // Today: no shopping card now; the week's meals still to eat, in no order of days. Mark one made, skip one, replan
   await page.getByRole('link', { name: 'Today' }).click();
   await expect(page.getByRole('heading', { name: 'It’s shopping day' })).toBeHidden();
-  const breakfast = page.getByTestId('today-0:breakfast').getByRole('checkbox');
-  await breakfast.click();
-  await expect(breakfast).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('today-0:breakfast')).toContainText('Made');
-  await page.getByTestId('today-0:dinner').getByRole('button', { name: /^More options/ }).click();
+  const left = page.getByRole('region', { name: 'Still to eat this week' });
+  await expect(left).toBeVisible();
+  const count = async () => Number((await left.getByRole('heading', { level: 2 }).textContent())!.match(/\d+/)![0]);
+  const before = await count();
+  const tick = left.getByRole('checkbox').first();
+  const made = (await tick.getAttribute('aria-label'))!.replace(/^Mark (.*) as made$/, '$1');
+  await tick.click();
+  const done = page.getByRole('region', { name: 'Done today' });
+  await expect(done).toContainText(made);
+  await expect(done).toContainText('Made');
+  await expect.poll(count).toBe(before - 1);
+  await left.getByRole('button', { name: /^More options/ }).last().click();
   await sheet(page).getByRole('button', { name: 'Didn’t make it' }).click();
-  await expect(page.getByTestId('today-0:dinner')).toContainText('Didn’t make it');
+  await expect(done).toContainText('Didn’t make it');
   await shot(page, 'today-skipped');
   await page.getByRole('button', { name: 'Replan' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Replanning' })).toBeHidden({ timeout: 30_000 });
   await expect(page.getByRole('button', { name: 'Replan' })).toBeHidden();
 
-  // The plan shows what happened, and settled meals can't be swapped
+  // The plan shows what's been eaten as progress on each dish, not days
   await page.getByRole('link', { name: 'Plan' }).click();
-  await expect(page.getByTestId('meal-0:breakfast')).toContainText('Made');
+  await expect(page.getByRole('main')).toContainText(/\d+ of \d+ left|All done/);
   await shot(page, 'plan-underway');
-  await page.getByTestId('meal-0:dinner').click();
-  await expect(sheet(page).getByRole('button', { name: 'Swap' })).toBeDisabled();
-  await sheet(page).getByRole('button', { name: 'Close' }).click();
 
-  // Next morning: yesterday's open meals count as made by themselves
+  // Next morning: meals aren't tied to days, so nothing not ticked is assumed made; it's all still to eat
   await at(page, '2026-12-06T08:00:00');
-  await page.reload();
-  await page.getByRole('button', { name: /^Saturday · Dec 5 · done/ }).click();
-  await expect(page.getByTestId('meal-0:snack')).toContainText('Made', { timeout: 10_000 });
-  await expect(page.getByTestId('meal-0:dinner')).toContainText('Didn’t make it');
+  await page.goto('/');
+  await expect(left).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Done today' })).toHaveCount(0);
+  await expect(page.getByText('How did last week go?')).toBeHidden();
 
   // A week later: "How did last week go?"
   await at(page, '2026-12-12T09:00:00');

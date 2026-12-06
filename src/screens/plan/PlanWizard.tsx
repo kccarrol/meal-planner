@@ -9,13 +9,13 @@ import { db } from '../../data/db';
 import { todayISO, useIngredients, useSettings } from '../../data/hooks';
 import type { ISODate, MealType, Recipe, Settings } from '../../data/schema';
 import { listText, storeLists } from '../../data/shopping';
-import { addDays, daysBetween, shortDay, weekdayOf } from '../../domain/dates';
+import { addDays, daysBetween, weekdayOf } from '../../domain/dates';
 import { formatCents } from '../../domain/money';
 import { acceptPlan, shuffleRest } from '../../planner/edits';
 import type { Pick } from '../../planner/picks';
 import { planForWeek, plansAround, type PlanRecords } from '../../planner/plans';
 import { answersFromPlan, planFromAnswers, planTargets, tidyWeek, type PlanTarget, type WeekAnswers } from '../../planner/walkthrough';
-import { MAX_GUESTS, MAX_PLAN_DAYS, MIN_PLAN_DAYS, planDays, WEEK_DAYS, weekPeople } from '../../planner/weekPrefs';
+import { MAX_GUESTS, MAX_PLAN_DAYS, MIN_PLAN_DAYS, nightsOut, planDays, WEEK_DAYS, weekPeople } from '../../planner/weekPrefs';
 import { useRecipeCards } from '../recipes/useRecipes';
 import { fmtDate } from '../mealText';
 import { personNames } from './MealSheets';
@@ -28,7 +28,6 @@ const MEALS: { value: MealType; label: string }[] = [
 type PickType = Pick['mealType'];
 const PICK_LABEL: Record<PickType, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
 
-const dayChip = (d: ISODate) => `${shortDay(d)} ${Number(d.slice(8))}`;
 const hasDaycare = (s: Settings, d: ISODate) => (s.lunchSchedule[weekdayOf(d)] ?? []).some((g) => g.mode === 'daycare');
 
 export function PlanWizard() {
@@ -46,7 +45,7 @@ export function PlanWizard() {
   return <Wizard settings={settings} today={today} targets={targets} startAt={first} initial={answersFor(targets[first]!, plans)} plans={plans} />;
 }
 
-const blank = (startDate: ISODate): WeekAnswers => ({ startDate, week: {}, picks: [], daycareClosed: [], tightWeek: false });
+const blank = (startDate: ISODate): WeekAnswers => ({ startDate, week: {}, picks: [], tightWeek: false });
 
 /** Starting answers for a choice: blank for a new plan; a redo starts from that plan's answers, for the days it still covers. */
 function answersFor(t: PlanTarget, plans: Map<string, PlanRecords>): WeekAnswers {
@@ -57,8 +56,7 @@ function answersFor(t: PlanTarget, plans: Map<string, PlanRecords>): WeekAnswers
   const left = daysBetween(t.startDate, t.end) + 1;
   return {
     ...a, startDate: t.startDate, picks: [],
-    week: tidyWeek({ ...a.week, days: Math.max(MIN_PLAN_DAYS, left), noDinner: a.week.noDinner?.filter((d) => d >= t.startDate) }),
-    daycareClosed: a.daycareClosed.filter((d) => d >= t.startDate)
+    week: tidyWeek({ ...a.week, days: Math.max(MIN_PLAN_DAYS, left) })
   };
 }
 
@@ -85,11 +83,9 @@ function Wizard({ settings, today, targets, startAt, initial, plans }: {
   const daycareDays = days.filter((d) => hasDaycare(settings, d) && d >= today);
   const kidsHome = weekPeople(settings, { away: a.week.away }).some((p) => p.kind === 'child');
   const showDaycare = daycareDays.length > 0 && kidsHome && !off.has('lunch');
-  /** What the planner gets: tidy answers, no daycare-closed days that can't matter. */
-  const inPlan = new Set(days);
+  /** What the planner gets: tidy answers, no more daycare closures than daycare days. */
   const final: WeekAnswers = {
-    ...a, week: tidyWeek({ ...a.week, noDinner: a.week.noDinner?.filter((d) => inPlan.has(d)) }),
-    daycareClosed: showDaycare ? a.daycareClosed.filter((d) => daycareDays.includes(d)) : [],
+    ...a, week: tidyWeek({ ...a.week, daycareOff: showDaycare ? Math.min(daycareDays.length, a.week.daycareOff ?? 0) : 0 }),
     // a pick for a day the plan no longer covers goes on any day that suits it
     picks: a.picks.filter((p) => !off.has(p.mealType)).map(({ date: _date, ...p }) => p)
   };
@@ -193,12 +189,13 @@ function WeekStep({ a, setA, settings, days, daycareDays }: {
   const household = weekPeople(settings);
   const away = new Set(a.week.away ?? []);
   const off = new Set(a.week.mealsOff ?? []);
-  const noDinner = new Set(a.week.noDinner ?? []);
+  const out = nightsOut(a.week);
+  const closed = Math.min(daycareDays.length, a.week.daycareOff ?? 0);
   const guests = a.week.guests ?? 0;
   const setWeek = (p: Partial<WeekAnswers['week']>) => setA((x) => ({ ...x, week: { ...x.week, ...p } }));
   const toggle = <T,>(arr: T[] | undefined, v: T) => (arr ?? []).includes(v) ? (arr ?? []).filter((y) => y !== v) : [...(arr ?? []), v];
   const eating = household.filter((p) => !away.has(p.id)).length + guests;
-  const dinners = off.has('dinner') ? 0 : days.filter((d) => !noDinner.has(d)).length;
+  const dinners = off.has('dinner') ? 0 : days.length - out;
   const planned = MEALS.filter((m) => !off.has(m.value)).map((m) => m.label.toLowerCase());
 
   return (
@@ -245,30 +242,22 @@ function WeekStep({ a, setA, settings, days, daycareDays }: {
         ))}
       </div>
       {off.size > 0 && off.size < MEALS.length && (
-        <p className="mb-0 mt-2 text-[13px] text-muted">Meals you turn off aren’t planned or shopped for. The planner then can’t check the whole day’s calories and fruit and veg, so keep an eye on those yourself.</p>
+        <p className="mb-0 mt-2 text-[13px] text-muted">Meals you turn off aren’t planned or shopped for.</p>
       )}
 
       {!off.has('dinner') && (
         <>
           <SectionTitle>Nights off from cooking</SectionTitle>
-          <p className="mb-2 mt-0 text-[13px] text-muted">Eating out, takeout or at friends’: no dinner is planned.</p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Nights off from cooking">
-            {days.map((d) => (
-              <Chip key={d} selected={noDinner.has(d)} onToggle={() => setWeek({ noDinner: toggle(a.week.noDinner, d) })}>{dayChip(d)}</Chip>
-            ))}
-          </div>
+          <CountRow label="Nights out" hint="Eating out, takeout or at friends’: that many fewer dinners" value={out} max={days.length}
+            testId="nights-out" onChange={(n) => setWeek({ nightsOut: n, noDinner: undefined })} />
         </>
       )}
 
       {daycareDays.length > 0 && (
         <>
           <SectionTitle>Daycare closed</SectionTitle>
-          <p className="mb-2 mt-0 text-[13px] text-muted">The kids eat lunch at home with everyone on these days.</p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Daycare closed">
-            {daycareDays.map((d) => (
-              <Chip key={d} selected={a.daycareClosed.includes(d)} onToggle={() => setA((x) => ({ ...x, daycareClosed: toggle(x.daycareClosed, d) }))}>{dayChip(d)}</Chip>
-            ))}
-          </div>
+          <CountRow label="Days daycare is closed" hint={`The kids eat lunch at home with everyone instead. ${daycareDays.length} daycare ${daycareDays.length === 1 ? 'lunch' : 'lunches'} usually.`}
+            value={closed} max={daycareDays.length} testId="daycare-off" onChange={(n) => setWeek({ daycareOff: n })} />
         </>
       )}
 
@@ -283,6 +272,25 @@ function WeekStep({ a, setA, settings, days, daycareDays }: {
           : `${days.length} days · ${eating} ${eating === 1 ? 'person' : 'people'} · ${planned.length ? planned.join(', ') : 'no meals'}${planned.includes('dinner') ? ` · ${dinners} ${dinners === 1 ? 'dinner' : 'dinners'} to cook` : ''}`}
       </p>
     </>
+  );
+}
+
+/** A number with − and + (nights out, days daycare is closed). */
+function CountRow({ label, hint, value, max, testId, onChange }: {
+  label: string; hint: string; value: number; max: number; testId: string; onChange: (n: number) => void;
+}) {
+  return (
+    <Card className="flex min-h-14 items-center justify-between gap-3 px-3.5 py-2">
+      <span className="flex flex-col">
+        <span className="text-[15px]">{label}</span>
+        <span className="text-[13px] text-muted">{hint}</span>
+      </span>
+      <span className="flex items-center gap-2">
+        <Button aria-label={`Fewer: ${label}`} className="!h-11 !w-11 !px-0" disabled={value <= 0} onClick={() => onChange(value - 1)}>−</Button>
+        <span className="w-6 text-center font-display text-lg font-semibold tabular-nums" data-testid={testId}>{value}</span>
+        <Button aria-label={`More: ${label}`} className="!h-11 !w-11 !px-0" disabled={value >= max} onClick={() => onChange(value + 1)}>+</Button>
+      </span>
+    </Card>
   );
 }
 
@@ -387,7 +395,7 @@ function ReviewStep({ settings, today, start, notes, busy, run, made }: {
           </Banner>
         </div>
       )}
-      <PlanEditor r={r} recipes={recipes} settings={settings} today={today} busy={busy} run={run} layout="list" />
+      <PlanEditor r={r} recipes={recipes} settings={settings} today={today} busy={busy} run={run} prep={false} />
     </>
   );
 }

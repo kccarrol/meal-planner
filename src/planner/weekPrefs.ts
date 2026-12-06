@@ -38,22 +38,34 @@ export function guestNames(w?: WeekPrefs): [string, string][] {
   return Array.from({ length: Math.min(MAX_GUESTS, w?.guests ?? 0) }, (_, i) => [guestId(i), `Guest ${i + 1}`]);
 }
 
-/** Is this meal left out of the plan this week? */
-export function mealOff(w: WeekPrefs | undefined, mealType: MealType, date: ISODate): boolean {
-  if (!w) return false;
-  if (w.mealsOff?.includes(mealType)) return true;
-  return mealType === 'dinner' && !!w.noDinner?.includes(date);
+/** Nights out this week: a count (meals aren't tied to days). Plans saved before counts kept their dates. */
+export function nightsOut(w?: WeekPrefs): number {
+  const n = Math.round(w?.nightsOut ?? 0) + (w?.noDinner?.length ?? 0);
+  return Math.min(planDays(w), Math.max(0, n));
 }
 
 /**
- * Is part of this day's food left to the household (a meal off, a night out)? Then the day's calorie and produce
- * checks are skipped: the planner can't see what's eaten elsewhere.
+ * The plan's dates without a planned dinner. Nights out are a count; behind the scenes the planner leaves the dinners
+ * off the last nights of the plan, so food bought on shopping day is eaten while it's fresh.
  */
-export function partOfDayOff(w: WeekPrefs | undefined, date: ISODate): boolean {
-  return !!w && (!!w.mealsOff?.length || !!w.noDinner?.includes(date));
+export function noDinnerDates(start: ISODate, w?: WeekPrefs): Set<ISODate> {
+  const out = new Set<ISODate>(w?.noDinner ?? []);
+  for (let d = planDays(w) - 1; d >= 0 && out.size < nightsOut(w); d--) out.add(addDays(start, d));
+  return out;
+}
+
+/** Is this meal left out of the plan this week? `noDinner` comes from `noDinnerDates`. */
+export function mealOff(w: WeekPrefs | undefined, mealType: MealType, date: ISODate, noDinner: Set<ISODate> = new Set()): boolean {
+  if (w?.mealsOff?.includes(mealType)) return true;
+  return mealType === 'dinner' && noDinner.has(date);
+}
+
+/** Is part of this day's food left to the household (a meal off, a night out)? Then snacks aren't sized to close the day. */
+export function partOfDayOff(w: WeekPrefs | undefined, date: ISODate, noDinner: Set<ISODate> = new Set()): boolean {
+  return !!w?.mealsOff?.length || noDinner.has(date);
 }
 
 /** True when the answers change nothing, so the plan needn't store them. */
 export function isUsualWeek(w?: WeekPrefs): boolean {
-  return !w || (!w.away?.length && !w.guests && !w.mealsOff?.length && !w.noDinner?.length && planDays(w) === WEEK_DAYS);
+  return !w || (!w.away?.length && !w.guests && !w.mealsOff?.length && !nightsOut(w) && !w.daycareOff && planDays(w) === WEEK_DAYS);
 }

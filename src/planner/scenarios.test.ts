@@ -5,7 +5,6 @@ import { libraryFacts } from '../catalog/library';
 import type { Allergen, Ingredient, InventoryLot, Recipe, RecipeIngredient, Settings } from '../data/schema';
 import { addDays } from '../domain/dates';
 import { hazardsForAge } from '../domain/nutrition';
-import { sodiumLimitMg } from '../domain/health';
 import { defaultSettings } from './defaults';
 import { plan, type PlanResult } from './engine';
 import { bigLibrary, catalog, fakeClock, library, realInput } from './fixtures';
@@ -65,22 +64,11 @@ describe('every plan, whatever the seed', () => {
     }
   });
 
-  it('keeps every person within the calorie band, with at least 2 fruit and veg servings, every day', () => {
+  it('plans meals, not nutrition: no daily calorie or fruit-and-veg rules, and no health score', () => {
     for (const r of runs) {
-      expect(r.evaluation.personDays).toHaveLength(7 * 3);
-      for (const d of r.evaluation.personDays) {
-        expect(d.kcal / d.kcalRef).toBeGreaterThanOrEqual(0.85);
-        expect(d.kcal / d.kcalRef).toBeLessThanOrEqual(1.15);
-        expect(d.produceServings).toBeGreaterThanOrEqual(2);
-      }
-    }
-  });
-
-  it('keeps the toddler under 1,200 mg sodium a day, or the day’s score shows it', () => {
-    for (const r of runs) {
-      for (const d of r.evaluation.personDays.filter((x) => x.personId === 'toddler')) {
-        if (d.sodiumMg > sodiumLimitMg(2)) expect(d.score).toBeLessThan(100);
-      }
+      expect(r.evaluation.healthPenaltyCents).toBe(0);
+      expect(r.evaluation.personDays).toHaveLength(0);
+      expect(r.evaluation.violations.map((v) => v.rule)).not.toContain('calories');
     }
   });
 
@@ -104,16 +92,9 @@ describe('every plan, whatever the seed', () => {
 });
 
 describe('household', () => {
-  it('counts the toddler’s 2 cups of milk in their calories, and +400 kcal for breastfeeding', () => {
-    const days = base.evaluation.personDays;
-    expect(days.find((d) => d.personId === 'adult1')!.kcalRef).toBe(2800);
-    expect(days.find((d) => d.personId === 'adult2')!.kcalRef).toBe(2400);
+  it('buys the toddler’s 2 cups of milk a day', () => {
     const milk = base.evaluation.shopping.find((s) => s.ingredientId === 'wholeMilk')!;
     expect(milk.qtyBase).toBeGreaterThanOrEqual(473 * 7);
-    // the toddler's meals alone come to less than their day: the rest is milk
-    const mealsKcal = base.meals.filter((m) => m.slot.day === 1 && m.slot.mealType !== 'snack')
-      .reduce((t, m) => t + (m.portions.find((p) => p.personId === 'toddler')?.servings ?? 0) * facts.get(m.recipeId)!.perServing.kcal, 0);
-    expect(days.find((d) => d.day === 1 && d.personId === 'toddler')!.kcal).toBeGreaterThan(mealsKcal + 250);
   });
 
   it('a child who isn’t planned for (the baby) adds no meals and no cost', () => {
@@ -124,7 +105,7 @@ describe('household', () => {
     expect(r.evaluation.cashCents).toBe(base.evaluation.cashCents);
   });
 
-  it('the health penalty stays within $1.50 a day, however big the household', () => {
+  it('plans every meal for a big household, with no health penalty', () => {
     const s = defaultSettings();
     const big: Settings = {
       ...s,
@@ -132,8 +113,8 @@ describe('household', () => {
       kids: [...s.kids, { id: 'kid7', ageYears: 7, includeInPlans: true }, { id: 'kid12', ageYears: 12, includeInPlans: true }]
     };
     const r = plan(realInput({}, big));
-    expect(r.evaluation.healthPenaltyCents).toBeLessThanOrEqual(150 * 7);
-    expect(r.evaluation.personDays).toHaveLength(7 * 7);
+    expect(r.evaluation.healthPenaltyCents).toBe(0);
+    expect(r.meals.find((m) => m.slot.mealType === 'dinner')!.slot.people).toHaveLength(7);
   });
 });
 
@@ -208,6 +189,20 @@ describe('pantry', () => {
     expect(withPantry.meals.some((m) => m.explanation.includes('before it goes off'))).toBe(true);
   });
 
+  it('marks dishes to eat sooner: their food goes off before the week ends (meals aren’t tied to days)', () => {
+    const soon = withPantry.meals.filter((m) => m.eatSoon);
+    expect(soon.length).toBeGreaterThan(0);
+    for (const m of soon) {
+      expect(m.option.type).toBe('recipe');          // leftovers and food already made don't get the note
+      expect(m.eatSoon!.by < addDays('2026-12-05', 6)).toBe(true);
+      expect(m.eatSoon!.by >= m.slot.date).toBe(true); // the planner had it eaten in time
+      expect(m.eatSoon!.names.length).toBeGreaterThan(0);
+    }
+    // the owned spinach (good to Tuesday) puts its dish on the eat-soon list, by Tuesday at the latest
+    const spinach = soon.find((m) => m.eatSoon!.names.includes(byId.get('spinach')!.name));
+    if (spinach) expect(spinach.eatSoon!.by <= '2026-12-08').toBe(true);
+  });
+
   it('buys enough: what’s owned plus what’s bought covers every ingredient the plan needs', () => {
     // every shopping line covers its need; owned quantity plus bought quantity is never below the total need
     for (const line of withPantry.evaluation.shopping) {
@@ -232,14 +227,15 @@ describe('when no plan can meet the rules', () => {
     expect(r.ok).toBe(false);
     const blocked = r.evaluation.violations.filter((v) => v.rule === 'noOption');
     expect(blocked.length).toBeGreaterThan(0);
-    expect(blocked[0]!.message).toMatch(/^Nothing (fits|can be planned for) \w+day’s/);
+    expect(blocked[0]!.message).toMatch(/^Nothing (fits|can be planned for) an? \w+/);
     for (const m of r.meals) expect(facts.get(m.recipeId)!.allergens.filter((a) => s.allergies.includes(a))).toEqual([]);
   });
 
   it('names what a daycare lunch needs when nothing qualifies', () => {
     const r = plan(realInput({ recipes: library.recipes.map((x) => ({ ...x, packable: false })) }));
     const v = r.evaluation.violations.find((x) => x.slotKey === '2:lunch:kids')!;
-    expect(v.message).toContain('Monday’s daycare lunch');
+    expect(v.message).toContain('Nothing fits a daycare lunch');
+    expect(v.message).not.toMatch(/day’s/);
     expect(v.message).toContain('packable');
     expect(v.message).toContain('nut-free');
   });
@@ -318,7 +314,6 @@ describe('replan from a day (PLAN-15)', () => {
     const r = plan(realInput({ fromDate: tue }));
     expect(r.evaluation.violations).toEqual([]);
     expect(Math.min(...r.meals.map((m) => m.slot.day))).toBe(3);
-    expect(new Set(r.evaluation.personDays.map((d) => d.day))).toEqual(new Set([3, 4, 5, 6]));
     expect(r.evaluation.warnings).toEqual([]);              // no "before the shopping trip" mid-week
   });
 
@@ -334,7 +329,7 @@ describe('replan from a day (PLAN-15)', () => {
     const r = plan(realInput({ fromDate: tue, locked: { '3:lunch:adults': cookedLunch } }));
     const m = r.meals.find((x) => x.slot.key === '3:lunch:adults')!;
     expect(m.recipeId).toBe(dal);
-    expect(m.explanation).toContain('already in the fridge');
+    expect(m.explanation).toContain('already made, in the fridge');
     // with the lunch already cooked, the shopping list holds no more lentils than a plan without it
     const lentils = (x: PlanResult) => x.evaluation.shopping.find((l) => l.ingredientId === 'redLentils')?.qtyBase ?? 0;
     const usesDal = r.meals.some((x) => x.recipeId === dal && x.option.type === 'recipe');

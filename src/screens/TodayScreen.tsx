@@ -1,5 +1,6 @@
-// Today (DESIGN §4): today's meals with one tap to mark them made, what to use up soon, the shopping-day card, and
-// "How did last week go?" once a week ends (PLAN-23). Skipping a meal offers to replan the rest of the week (PLAN-22).
+// Today (DESIGN §4): the week's meals still to eat (they aren't tied to days), dishes to eat soon first, with one tap
+// to mark one made; what to use up soon, the shopping-day card, and "How did last week go?" once a week ends (PLAN-23).
+// Skipping a meal offers to replan the rest of the week (PLAN-22).
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -12,10 +13,11 @@ import { db } from '../data/db';
 import { todayISO, useIngredients, useSettings } from '../data/hooks';
 import { pantryRows } from '../data/inventory';
 import type { Id, ISODate, PlannedMeal, Recipe } from '../data/schema';
+import { CATEGORY_LABEL, categoryOf, mealListGroups, type MealListCategory, type MealListRow } from '../planner/mealList';
 import { nextPlanStart, plansAround } from '../planner/plans';
 import { planLastDay } from '../planner/weekPrefs';
 import { confirmWeek, isMade, OUTCOME_LABEL, outcomeOf, replanFromToday, setOutcome, weekToCheck, type Outcome } from '../planner/week';
-import { fmtDate, mealOrder, OutcomeTag, slotLabel } from './mealText';
+import { eatSoonText, fmtDate, OutcomeTag, slotLabel } from './mealText';
 
 const longDate = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
@@ -43,8 +45,12 @@ export function TodayScreen() {
   const due = settings ? backupDue(settings.lastBackupAt, true, today, settings.setupCompletedAt) : false;
   const { r, check, recipes } = data;
   const active = [r, data.next].find((x) => x && x.plan.status !== 'draft') ?? undefined;
-  const meals = active ? active.meals.filter((m) => m.date === today).sort((a, b) => mealOrder(a) - mealOrder(b)) : [];
-  const title = (m: PlannedMeal) => (m.recipeId ? recipes.get(m.recipeId)?.title : undefined) ?? 'A meal';
+  const titleOf = (id?: string) => (id ? recipes.get(id)?.title : undefined) ?? 'A meal';
+  const title = (m: PlannedMeal) => titleOf(m.recipeId);
+  const left = active ? active.meals.filter((m) => m.outcome === 'planned') : [];
+  const groups = mealListGroups(left, titleOf);
+  const byId = new Map((active?.meals ?? []).map((m) => [m.id, m]));
+  const doneToday = active ? active.meals.filter((m) => m.outcome !== 'planned' && m.outcomeAt === today) : [];
   const mark = (m: PlannedMeal, o: Outcome | 'planned') => run('Saving', async () => {
     await setOutcome(db, m.id, o, today);
     setMissed(o === 'skipped' || o === 'ateOut' ? m : null);
@@ -97,20 +103,42 @@ export function TodayScreen() {
         )}
 
         {active ? (
-          meals.length ? (
-            <section aria-label="Today’s meals">
-              <SectionTitle>Today’s meals</SectionTitle>
-              <Card className="divide-y divide-line-soft">
-                {meals.map((m) => (
-                  <MealRow key={m.id} meal={m} title={title(m)} busy={!!busy}
-                    onToggle={() => void mark(m, isMade(m) ? 'planned' : 'made')} onMore={() => setMore(m)} />
-                ))}
-              </Card>
-            </section>
+          today < active.plan.startDate ? (
+            <EmptyState title="Nothing to eat from the plan yet">{`The next plan starts ${fmtDate(active.plan.startDate)}.`}</EmptyState>
           ) : (
-            <EmptyState title="Nothing planned today">
-              {today < active.plan.startDate ? `The next plan starts ${fmtDate(active.plan.startDate)}.` : 'No meals are planned for today.'}
-            </EmptyState>
+            <>
+              {left.length ? (
+                <section aria-label="Still to eat this week">
+                  <SectionTitle>Still to eat this week · {left.length}</SectionTitle>
+                  <p className="m-0 mb-2 text-[13px] text-muted">Eat them in any order. Tick one when it’s made.</p>
+                  <div className="flex flex-col gap-2.5">
+                    {groups.map((g) => (
+                      <Card key={g.category} className="divide-y divide-line-soft">
+                        <h3 className="m-0 px-4 pb-1 pt-3 text-[13px] font-semibold text-muted">{g.label} · {g.count}</h3>
+                        {g.rows.map((row) => (
+                          <LeftRow key={row.key} row={row} title={titleOf(row.recipeId)} busy={!!busy}
+                            soon={row.eatSoon ? eatSoonText(row.eatSoon, active.plan.startDate, today) : undefined}
+                            onMade={() => void mark(byId.get(row.mealIds[0]!)!, 'made')} onMore={() => setMore(byId.get(row.mealIds[0]!)!)} />
+                        ))}
+                      </Card>
+                    ))}
+                  </div>
+                </section>
+              ) : (
+                <EmptyState title="All done">Every meal on this week’s plan is made or settled.</EmptyState>
+              )}
+              {doneToday.length > 0 && (
+                <section aria-label="Done today">
+                  <SectionTitle>Done today</SectionTitle>
+                  <Card className="divide-y divide-line-soft">
+                    {doneToday.map((m) => (
+                      <MealRow key={m.id} meal={m} title={title(m)} busy={!!busy}
+                        onToggle={() => void mark(m, isMade(m) ? 'planned' : 'made')} onMore={() => setMore(m)} />
+                    ))}
+                  </Card>
+                </section>
+              )}
+            </>
           )
         ) : !shoppingDay && (
           <EmptyState title="No plan for this week">
@@ -141,7 +169,7 @@ export function TodayScreen() {
       <BottomSheet open={!!more} onClose={() => setMore(null)} title={more ? title(more) : ''}>
         {more && (
           <div className="flex flex-col gap-2 pb-2">
-            <p className="m-0 text-sm text-muted">{slotLabel(more)} · {fmtDate(more.date)}</p>
+            <p className="m-0 text-sm text-muted">{slotLabel(more)}</p>
             {(['made', 'half', 'skipped', 'ateOut'] as Outcome[]).map((o) => (
               <Button key={o} block variant={outcomeOf(more) === o ? 'primary' : 'secondary'} aria-pressed={outcomeOf(more) === o}
                 onClick={() => { const m = more; setMore(null); void mark(m, o); }}>
@@ -187,6 +215,27 @@ function Step({ n, done }: { n: number; done: boolean }) {
   );
 }
 
+/** A dish still to eat: tick to mark one of its meals made. "×3" when it's eaten more than once. */
+function LeftRow({ row, title, soon, busy, onMade, onMore }: {
+  row: MealListRow; title: string; soon?: string; busy: boolean; onMade: () => void; onMore: () => void;
+}) {
+  return (
+    <div className="flex min-h-16 items-center gap-2 px-2 py-2" data-testid={`left-${row.key}`}>
+      <button type="button" role="checkbox" aria-checked={false} aria-label={`Mark ${title} as made`} disabled={busy} onClick={onMade}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent">
+        <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-control text-[15px] font-bold text-transparent">✓</span>
+      </button>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[15px] font-semibold">{title}{row.count > 1 && <span className="font-semibold tabular-nums text-muted" aria-label={`${row.count} left`}> ×{row.count}</span>}</span>
+        {soon && <span className="text-[13px] font-medium text-orange-ink" data-testid="eat-soon">{soon}</span>}
+        {row.leftovers && <span className="flex flex-wrap gap-1.5"><Tag tone="info">Leftovers</Tag></span>}
+      </span>
+      <button type="button" aria-label={`More options for ${title}`} onClick={onMore} disabled={busy}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent text-xl font-bold text-muted">⋯</button>
+    </div>
+  );
+}
+
 function MealRow({ meal, title, busy, onToggle, onMore }: { meal: PlannedMeal; title: string; busy: boolean; onToggle: () => void; onMore: () => void }) {
   const made = isMade(meal);
   const notMade = meal.outcome === 'skipped' || meal.outcome === 'ateOut';
@@ -216,21 +265,21 @@ function WeekCheck({ open, meals, title, today, planId, onClose }: {
 }) {
   const [changes, setChanges] = useState<Record<Id, Outcome>>({});
   const { busy: saving, error, run } = useBusy();
-  const days = [...new Set(meals.map((m) => m.date))];
+  const cats = [...new Set(meals.map(categoryOf))] as MealListCategory[];
   return (
     <BottomSheet open={open} onClose={onClose} title="How did last week go?"
       footer={<Button variant="primary" block disabled={!!saving}
         onClick={() => void run('Saving', async () => { await confirmWeek(db, planId, changes, today); onClose(); })}>{saving ? 'Saving…' : 'Looks right'}</Button>}>
       <p className="m-0 mb-2 text-sm text-muted">Change any meal that didn’t happen. The pantry is put right to match.</p>
       {error && <div className="mb-2"><Banner tone="orange" title="That didn’t save">{error}</Banner></div>}
-      {days.map((d) => (
-        <section key={d} aria-label={fmtDate(d)}>
-          <SectionTitle>{fmtDate(d)}</SectionTitle>
+      {cats.map((c) => (
+        <section key={c} aria-label={CATEGORY_LABEL[c]}>
+          <SectionTitle>{CATEGORY_LABEL[c]}</SectionTitle>
           <div className="flex flex-col gap-3">
-            {meals.filter((m) => m.date === d).sort((a, b) => mealOrder(a) - mealOrder(b)).map((m) => (
+            {meals.filter((m) => categoryOf(m) === c).map((m, i) => (
               <div key={m.id} className="flex flex-col gap-1.5">
                 <span className="text-[15px]"><span className="text-muted">{slotLabel(m)} · </span><span className="font-semibold">{title(m)}</span></span>
-                <SegmentedControl size="sm" label={`${slotLabel(m)}, ${fmtDate(d)}`} value={changes[m.id] ?? outcomeOf(m) ?? 'made'}
+                <SegmentedControl size="sm" label={`${title(m)}, ${slotLabel(m).toLowerCase()} ${i + 1}`} value={changes[m.id] ?? outcomeOf(m) ?? 'made'}
                   options={[{ value: 'made', label: 'Made' }, { value: 'half', label: 'Half' }, { value: 'skipped', label: 'Didn’t', warn: true }, { value: 'ateOut', label: 'Ate out' }]}
                   onChange={(v) => setChanges((c) => ({ ...c, [m.id]: v }))} />
               </div>
