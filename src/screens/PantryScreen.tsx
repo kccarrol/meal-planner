@@ -1,109 +1,46 @@
-// Pantry (DESIGN §4): count and value; weekly check banner; search; place filter; expiry badges; have/low/out for staples.
-import { useLiveQuery } from 'dexie-react-hooks';
-import { useMemo, useState } from 'react';
-import { ScreenHeader } from '../components/ScreenHeader';
-import { EmptyState } from '../components/EmptyState';
-import { Banner, Button, Card, SectionTitle, SegmentedControl, TextField } from '../components/ui';
-import { db } from '../data/db';
-import { todayISO, useIngredients, useSettings } from '../data/hooks';
-import { LOCATION_LABEL, LOCATIONS, lotValueCents, pantryCheckRows, pantryRows, type PantryRow } from '../data/inventory';
-import type { Location } from '../data/schema';
-import { normalizeName } from '../domain/match';
-import { AddItemSheet } from './pantry/AddItemSheet';
-import { LotSheet, StatusControl } from './pantry/LotSheet';
-import { PantryCheck } from './pantry/PantryCheck';
-
-type Filter = 'all' | Location;
+import { useState, type FormEvent } from 'react';
+import { Button, Card, Header } from '../components/ui';
+import { TrashIcon } from '../components/icons';
+import { db, newId, usePantry } from '../db';
 
 export function PantryScreen() {
-  const ings = useIngredients();
-  const settings = useSettings();
-  const lots = useLiveQuery(() => db.inventoryLots.toArray());
-  const prices = useLiveQuery(() => db.prices.toArray());
-  const [filter, setFilter] = useState<Filter>('all');
-  const [q, setQ] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [editing, setEditing] = useState<PantryRow | null>(null);
-  const [checking, setChecking] = useState(false);
-  const today = todayISO();
-  const soon = settings?.expiringSoonDays ?? 3;
+  const pantry = usePantry();
+  const [text, setText] = useState('');
+  if (!pantry) return null;
 
-  const rows = useMemo(() => (lots && ings ? pantryRows(lots, ings.byId, today, soon) : []), [lots, ings, today, soon]);
-  const checkRows = useMemo(() => pantryCheckRows(rows, today, soon), [rows, today, soon]);
-  const value = useMemo(() => (prices ? rows.reduce((t, r) => t + lotValueCents(r.lot, r.ingredient, prices), 0) : 0), [rows, prices]);
-  const shown = rows.filter((r) => (filter === 'all' || r.lot.location === filter)
-    && (!q || normalizeName([r.ingredient.name, ...r.ingredient.aliases].join(' ')).includes(normalizeName(q))));
-  const items = rows.filter((r) => r.ingredient.trackMode === 'quantity');
-  const staples = shown.filter((r) => r.ingredient.trackMode === 'status');
-  const food = shown.filter((r) => r.ingredient.trackMode === 'quantity');
-
-  if (checking) {
-    return (
-      <>
-        <ScreenHeader eyebrow="Pantry check" title="Still there?" />
-        <PantryCheck rows={checkRows} onDone={() => setChecking(false)} />
-      </>
-    );
-  }
+  const add = async (e: FormEvent) => {
+    e.preventDefault();
+    const have = new Set(pantry.map((p) => p.name.toLowerCase()));
+    // "rice, eggs, milk" adds three things.
+    const names = [...new Set(text.split(',').map((s) => s.trim()).filter((s) => s && !have.has(s.toLowerCase())))];
+    await db.pantry.bulkAdd(names.map((name) => ({ id: newId(), name })));
+    setText('');
+  };
 
   return (
     <>
-      <ScreenHeader title="Pantry" action={<Button variant="primary" onClick={() => setAdding(true)}>+ Add</Button>} />
-      {lots === undefined ? null : rows.length === 0 ? (
-        <EmptyState title="Nothing here yet">Tap “Add” to put in what’s in your fridge, freezer and cupboards. Rough is fine: dates are estimated for you.</EmptyState>
+      <Header title="Pantry" />
+      <p className="m-0 mb-3 text-[15px] text-muted">What you have at home. The plan favors recipes that use these, and they're left off the shopping list.</p>
+      <form onSubmit={(e) => void add(e)} className="mb-4 flex gap-2">
+        <input aria-label="Add to pantry" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. rice, eggs, milk"
+          className="min-h-11 flex-1 rounded-2xl border border-control bg-surface px-4 text-[16px] text-ink placeholder:text-muted" />
+        <Button type="submit" variant="primary">Add</Button>
+      </form>
+      {pantry.length === 0 ? (
+        <p className="m-0 text-[15px] text-muted">Nothing here yet.</p>
       ) : (
-        <div className="flex flex-col gap-3">
-          <p className="m-0 text-[15px]" data-testid="pantry-summary">
-            <span className="font-semibold">{items.length} {items.length === 1 ? 'item' : 'items'}</span>
-            <span className="text-muted"> · about ${Math.round(value / 100)} of food</span>
-          </p>
-          {checkRows.length > 0 && (
-            <Banner tone="orange" title={`${checkRows.length} ${checkRows.length === 1 ? 'item' : 'items'} to check`}
-              action={<Button onClick={() => setChecking(true)}>Check now</Button>}>
-              Expiring soon or running low
-            </Banner>
-          )}
-          <TextField label="Search your pantry" type="search" value={q} onChange={(e) => setQ(e.target.value)} />
-          <div className="overflow-x-auto">
-            <SegmentedControl label="Show" size="sm" value={filter} onChange={setFilter}
-              options={[{ value: 'all', label: 'All' }, ...LOCATIONS.map((l) => ({ value: l, label: LOCATION_LABEL[l] }))]} />
-          </div>
-          {food.length > 0 && (
-            <Card className="divide-y divide-line-soft">
-              {food.map((r) => (
-                <button key={r.lot.id} type="button" onClick={() => setEditing(r)}
-                  className="flex min-h-14 w-full items-center justify-between gap-3 bg-transparent px-3.5 py-2.5 text-left text-ink">
-                  <span className="flex flex-col">
-                    <span className="text-[15px] font-semibold">{r.ingredient.name}</span>
-                    <span className="text-[13px] text-muted">{r.amount} · {LOCATION_LABEL[r.lot.location]}{r.lot.expiryEstimated ? '' : ' · your date'}</span>
-                  </span>
-                  {r.badge && (
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${r.badge.kind === 'expired' ? 'bg-orange text-white' : 'bg-orange-tint text-orange-ink'}`}>
-                      {r.badge.text}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </Card>
-          )}
-          {staples.length > 0 && (
-            <>
-              <SectionTitle className="mt-2">Staples & spices</SectionTitle>
-              <Card className="divide-y divide-line-soft">
-                {staples.map((r) => (
-                  <div key={r.lot.id} className="flex min-h-14 items-center justify-between gap-2 px-3.5 py-2">
-                    <button type="button" onClick={() => setEditing(r)} className="bg-transparent p-0 text-left text-[15px] font-semibold text-ink">{r.ingredient.name}</button>
-                    <StatusControl lot={r.lot} label={`${r.ingredient.name}: have, low or out`} />
-                  </div>
-                ))}
-              </Card>
-            </>
-          )}
-          {shown.length === 0 && <p className="text-[14px] text-muted">Nothing matches.</p>}
-        </div>
+        <Card className="px-2">
+          <ul className="m-0 list-none p-0">
+            {pantry.map((p) => (
+              <li key={p.id} className="flex min-h-12 items-center border-t border-line-soft pl-2 first:border-t-0">
+                <span className="flex-1 text-[15px] first-letter:uppercase">{p.name}</span>
+                <button type="button" aria-label={`Remove ${p.name}`} onClick={() => void db.pantry.delete(p.id)}
+                  className="flex h-11 w-11 items-center justify-center border-0 bg-transparent text-muted"><TrashIcon /></button>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
-      {ings && <AddItemSheet open={adding} onClose={() => setAdding(false)} ingredients={ings.list} />}
-      <LotSheet row={editing} onClose={() => setEditing(null)} />
     </>
   );
 }

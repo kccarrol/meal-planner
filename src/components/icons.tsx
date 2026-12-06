@@ -6,9 +6,6 @@ const base = (size: number): SVGProps<SVGSVGElement> => ({
   strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true
 });
 
-export const HomeIcon = ({ size = 24, ...p }: IconProps) => (
-  <svg {...base(size)} {...p}><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /></svg>
-);
 export const CalendarIcon = ({ size = 24, ...p }: IconProps) => (
   <svg {...base(size)} {...p}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
 );
@@ -27,12 +24,15 @@ export const SlidersIcon = ({ size = 22, ...p }: IconProps) => (
 export const ShuffleIcon = ({ size = 20, ...p }: IconProps) => (
   <svg {...base(size)} {...p}><path d="M16 4h4v4M4 20 20 4M20 16v4h-4M15 15l5 5M4 4l5 5" /></svg>
 );
-export const ArrowRightIcon = ({ size = 20, ...p }: IconProps) => (
-  <svg {...base(size)} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-);
-export const RefreshIcon = ({ size = 20, ...p }: IconProps) => (
-  <svg {...base(size)} {...p}><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" /></svg>
-);
 export const CheckIcon = ({ size = 20, ...p }: IconProps) => (
   <svg {...base(size)} {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+);
+export const PlusIcon = ({ size = 20, ...p }: IconProps) => (
+  <svg {...base(size)} {...p}><path d="M12 5v14M5 12h14" /></svg>
+);
+export const StarIcon = ({ size = 20, filled, ...p }: IconProps & { filled?: boolean }) => (
+  <svg {...base(size)} {...p} fill={filled ? 'currentColor' : 'none'}><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></svg>
+);
+export const TrashIcon = ({ size = 20, ...p }: IconProps) => (
+  <svg {...base(size)} {...p}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
 );

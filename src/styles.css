@@ -6,7 +6,7 @@
 @import "@fontsource/space-grotesk/600.css";
 @import "@fontsource/space-grotesk/700.css";
 
-/* Design tokens: docs/DESIGN.md §2 */
+/* Theme colors (baby blue). Dark mode reuses the same names below. */
 @theme {
   --color-ink: #13202E;
   --color-muted: #5A6472;
@@ -23,17 +23,10 @@
   --color-brand-tint: #D6ECFD;
   --color-brand-wash: #EEF7FF;
   --color-brand-text: #1769C0;     /* blue words and links */
-  --color-on-brand-muted: #123D68;
-  /* The summary card's gradient keeps these values in both themes. */
-  --color-hero-from: #A8D8FB;
-  --color-hero-to: #5AAEF2;
   --color-orange: #A3480B;
   --color-orange-ink: #8A3D0A;
   --color-orange-tint: #FCEBDD;
-  --color-info-ink: #5B3FA6;
-  --color-info-tint: #EFEAFB;
   --radius-card: 20px;
-  --radius-hero: 24px;
   --font-sans: "Inter", system-ui, sans-serif;
   --font-display: "Space Grotesk", "Inter", sans-serif;
 }
@@ -49,7 +42,7 @@
 @utility shadow-nav { box-shadow: var(--elev-nav); }
 @utility shadow-hero { box-shadow: var(--elev-hero); }
 
-/* Dark theme: docs/DESIGN.md §2.1a. Same token names, so components need no dark: variants. */
+/* Dark theme. Same token names, so components need no dark: variants. */
 @media (prefers-color-scheme: dark) {
   :root {
     --color-ink: #E8EDF3;
@@ -67,8 +60,6 @@
     --color-brand-text: #8CC8F8;
     --color-orange-ink: #F4B183;
     --color-orange-tint: #3A2414;
-    --color-info-ink: #C5B5F2;
-    --color-info-tint: #241D3A;
     --elev-card: none;
     --elev-nav: 0 8px 28px rgb(0 0 0 / 0.45);
     --elev-hero: none;

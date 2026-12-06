@@ -18,7 +18,7 @@ export default defineConfig({
       manifest: {
         name: 'Meal Planner',
         short_name: 'Meals',
-        description: 'Budget-first family meal planning from what you already have.',
+        description: 'Plan the week, get a shopping list.',
         start_url: base,
         scope: base,
         display: 'standalone',
@@ -32,14 +32,13 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: `${base}index.html`
       }
     })
   ],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts', 'helper/**/*.test.ts'],
-    setupFiles: ['src/test-setup.ts']
+    include: ['src/**/*.test.ts']
   }
 });

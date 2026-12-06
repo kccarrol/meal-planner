@@ -6,7 +6,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60   # installing the browsers alone has taken ~40 min on a slow day
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,6 +16,5 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: node docs/design/worked-examples.mjs
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run e2e
