@@ -15,16 +15,28 @@ export interface Recipe {
 }
 export type NewRecipe = Omit<Recipe, 'id'>;
 
-export interface PantryItem { id: string; name: string; }
+export interface PantryItem {
+  id: string;
+  name: string;
+  /** No amount: "we have some", counted as enough. */
+  qty?: number;
+  unit?: string;
+  /** Use by (ISO date). */
+  expires?: string;
+}
 
 export interface PlanSlot {
   day: number;              // 0 = the plan's first day
   meal: Meal;
   recipeId: string | null;  // null: nothing fits (or the slot was cleared)
   kept: boolean;            // shuffles leave it alone
+  cooked?: boolean;         // its ingredients have been taken out of the pantry
 }
 
 export interface Plan { id: 'current'; start: string; days: number; slots: PlanSlot[]; }
+
+/** A price you corrected. key: "<food id>:<pack size>" for a built-in food, "item:<name>" for anything else. */
+export interface PriceRow { key: string; cents: number; }
 
 /** Something added to the shopping list by hand. */
 export interface ShopExtra { id: string; name: string; }

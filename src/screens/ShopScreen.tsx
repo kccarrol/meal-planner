@@ -1,28 +1,29 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useMemo, useState, type FormEvent } from 'react';
-import { Button, Card, Empty, Header, LinkButton, SectionTitle, StickyBar } from '../components/ui';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { BottomSheet, Button, Card, Empty, Header, LinkButton, SectionTitle, StickyBar, TextField } from '../components/ui';
 import { CheckIcon, TrashIcon } from '../components/icons';
-import { db, newId, usePantry, usePlan, useRecipes, useSettings } from '../db';
-import { pantryIndex, shoppingList, type ShopLine } from '../ingredients';
+import { db, newId, usePantry, usePlan, usePrices, useRecipes, useSettings } from '../db';
+import { estimateExpiry, itemKey, makePrices, packKey, shoppingList, type ShopLine } from '../kitchen';
+import { dollars, planUses } from '../planner';
+import type { PantryItem } from '../types';
 
 export function ShopScreen() {
   const plan = usePlan();
   const recipes = useRecipes();
   const pantry = usePantry();
   const settings = useSettings();
+  const priceRows = usePrices();
   const extras = useLiveQuery(() => db.extras.toArray());
   const checked = useLiveQuery(async () => new Set((await db.checked.toArray()).map((c) => c.key)));
   const [extra, setExtra] = useState('');
   const [copied, setCopied] = useState(false);
+  const [pricing, setPricing] = useState<ShopLine | null>(null);
 
+  const prices = useMemo(() => makePrices(priceRows ?? []), [priceRows]);
   const lines = useMemo(() => {
     if (!plan || !recipes || !pantry || !settings) return [];
-    const times = new Map<string, number>();
-    for (const s of plan.slots) if (s.recipeId) times.set(s.recipeId, (times.get(s.recipeId) ?? 0) + 1);
-    const uses = recipes.filter((r) => times.has(r.id))
-      .map((r) => ({ title: r.title, ingredients: r.ingredients, scale: (times.get(r.id)! * settings.people) / (r.servings || 1) }));
-    return shoppingList(uses, pantryIndex(pantry.map((p) => p.name)));
-  }, [plan, recipes, pantry, settings]);
+    return shoppingList(planUses(plan.slots, { recipes: new Map(recipes.map((r) => [r.id, r])), settings }), pantry, prices);
+  }, [plan, recipes, pantry, settings, prices]);
 
   if (plan === undefined || !extras || !checked) return null;
 
@@ -34,23 +35,30 @@ export function ShopScreen() {
     void db.extras.add({ id: newId(), name });
     setExtra('');
   };
-  const ticked = [...lines.filter((l) => checked.has(l.key)).map((l) => l.name), ...extras.filter((x) => checked.has(x.id)).map((x) => x.name)];
+  const tickedLines = lines.filter((l) => checked.has(l.key));
+  const tickedExtras = extras.filter((x) => checked.has(x.id));
   const toPantry = async () => {
+    const added: PantryItem[] = [
+      ...tickedLines.map((l) => ({ id: newId(), name: l.name, ...l.stocked, expires: estimateExpiry(l.name) })),
+      ...tickedExtras.map((x) => ({ id: newId(), name: x.name, expires: estimateExpiry(x.name) }))
+    ];
     await db.transaction('rw', db.pantry, db.extras, db.checked, async () => {
-      const have = new Set((await db.pantry.toArray()).map((p) => p.name.toLowerCase()));
-      await db.pantry.bulkAdd(ticked.filter((n) => !have.has(n.toLowerCase())).map((name) => ({ id: newId(), name })));
-      await db.extras.bulkDelete(extras.filter((x) => checked.has(x.id)).map((x) => x.id));
+      await db.pantry.bulkAdd(added.map((i) => Object.fromEntries(Object.entries(i).filter(([, v]) => v !== undefined)) as PantryItem));
+      await db.extras.bulkDelete(tickedExtras.map((x) => x.id));
       await db.checked.clear();
     });
   };
-  const asText = () => [...lines.map((l) => `- ${l.name}${l.amount ? ` (${l.amount})` : ''}`), ...extras.map((x) => `- ${x.name}`)].join('\n');
+  const total = lines.reduce((t, l) => t + (l.cents ?? 0), 0);
+  const unpriced = lines.filter((l) => l.cents === undefined).length;
+  const asText = () => [...lines.map((l) => `- ${l.name}${l.buy ? ` (${l.buy})` : l.amount ? ` (${l.amount})` : ''}`), ...extras.map((x) => `- ${x.name}`)].join('\n');
   const share = async () => {
-    const text = `Shopping list\n${asText()}`;
+    const text = `Shopping list (about ${dollars(total)})\n${asText()}`;
     if (navigator.share) { await navigator.share({ text }).catch(() => undefined); return; }
     await navigator.clipboard.writeText(text);
     setCopied(true);
   };
   const order = (a: { key: string }, b: { key: string }) => Number(checked.has(a.key)) - Number(checked.has(b.key));
+  const ticked = tickedLines.length + tickedExtras.length;
 
   return (
     <>
@@ -61,10 +69,29 @@ export function ShopScreen() {
         <Empty title="No plan yet"><LinkButton to="/" variant="primary">Plan a week</LinkButton></Empty>
       ) : (
         <>
+          {lines.length > 0 && (
+            <div className="mb-3 rounded-card bg-linear-to-br from-[#A8D8FB] to-[#5AAEF2] px-5 py-4 text-on-brand shadow-hero">
+              <span className="text-[13px] font-semibold">Estimated total</span>
+              <p className="m-0 font-display text-[28px] font-bold leading-tight">{dollars(total)}</p>
+              <span className="text-[12px]">{unpriced ? `${unpriced} item${unpriced === 1 ? ' has' : 's have'} no price · ` : ''}Tap a price to correct it</span>
+            </div>
+          )}
           <SectionTitle className="mb-2">For this week's plan · {lines.length}</SectionTitle>
           {lines.length === 0
             ? <p className="m-0 text-[15px] text-muted">You have everything the plan needs.</p>
-            : <Card className="px-2"><ul className="m-0 list-none p-0">{[...lines].sort(order).map((l) => <Row key={l.key} line={l} done={checked.has(l.key)} onToggle={() => void toggle(l.key)} />)}</ul></Card>}
+            : (
+              <Card className="px-2">
+                <ul className="m-0 list-none p-0">
+                  {[...lines].sort(order).map((l) => (
+                    <Row key={l.key} done={checked.has(l.key)} onToggle={() => void toggle(l.key)} name={l.name}
+                      detail={[l.buy ?? l.amount, l.recipes.length ? `for ${l.recipes.join(', ')}` : ''].filter(Boolean).join(' · ')}
+                      price={<button type="button" onClick={() => setPricing(l)} className="min-h-11 shrink-0 border-0 bg-transparent px-2 text-[15px] font-semibold text-brand-text">
+                        {l.cents === undefined ? 'Add price' : dollars(l.cents)}
+                      </button>} />
+                  ))}
+                </ul>
+              </Card>
+            )}
         </>
       )}
       <SectionTitle>Also buy</SectionTitle>
@@ -72,8 +99,9 @@ export function ShopScreen() {
         <Card className="mb-3 px-2">
           <ul className="m-0 list-none p-0">
             {extras.map((x) => ({ ...x, key: x.id })).sort(order).map((x) => (
-              <Row key={x.id} line={{ key: x.id, name: x.name, amount: '', recipes: [] }} done={checked.has(x.id)} onToggle={() => void toggle(x.id)}
-                onRemove={() => void db.transaction('rw', db.extras, db.checked, () => Promise.all([db.extras.delete(x.id), db.checked.delete(x.id)]))} />
+              <Row key={x.id} name={x.name} done={checked.has(x.id)} onToggle={() => void toggle(x.id)}
+                price={<button type="button" aria-label={`Remove ${x.name}`} onClick={() => void db.transaction('rw', db.extras, db.checked, () => Promise.all([db.extras.delete(x.id), db.checked.delete(x.id)]))}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center border-0 bg-transparent text-muted"><TrashIcon /></button>} />
             ))}
           </ul>
         </Card>
@@ -83,16 +111,17 @@ export function ShopScreen() {
           className="min-h-11 flex-1 rounded-2xl border border-control bg-surface px-4 text-[16px] text-ink placeholder:text-muted" />
         <Button type="submit">Add</Button>
       </form>
-      {ticked.length > 0 && (
+      {ticked > 0 && (
         <StickyBar>
-          <Button variant="primary" block onClick={() => void toPantry()}>Put {ticked.length} ticked in the pantry</Button>
+          <Button variant="primary" block onClick={() => void toPantry()}>Put {ticked} ticked in the pantry</Button>
         </StickyBar>
       )}
+      <PriceSheet line={pricing} onClose={() => setPricing(null)} priceOf={(k) => priceRows?.find((r) => r.key === k)?.cents} />
     </>
   );
 }
 
-function Row({ line, done, onToggle, onRemove }: { line: ShopLine; done: boolean; onToggle: () => void; onRemove?: () => void }) {
+function Row({ name, detail, done, onToggle, price }: { name: string; detail?: string; done: boolean; onToggle: () => void; price?: ReactNode }) {
   return (
     <li className="flex items-center border-t border-line-soft first:border-t-0">
       <button type="button" role="checkbox" aria-checked={done} onClick={onToggle}
@@ -101,11 +130,40 @@ function Row({ line, done, onToggle, onRemove }: { line: ShopLine; done: boolean
           {done && <CheckIcon size={16} />}
         </span>
         <span className={`flex flex-col ${done ? 'text-muted line-through' : ''}`}>
-          <span className="text-[15px] font-medium first-letter:uppercase">{line.name}{line.amount && <span className="font-normal text-muted"> · {line.amount}</span>}</span>
-          {line.recipes.length > 0 && <span className="text-[12px] text-muted">for {line.recipes.join(', ')}</span>}
+          <span className="text-[15px] font-medium first-letter:uppercase">{name}</span>
+          {detail && <span className="text-[12px] text-muted">{detail}</span>}
         </span>
       </button>
-      {onRemove && <button type="button" aria-label={`Remove ${line.name}`} onClick={onRemove} className="flex h-11 w-11 items-center justify-center border-0 bg-transparent text-muted"><TrashIcon /></button>}
+      {price}
     </li>
+  );
+}
+
+/** Correct the price of each pack size (built-in foods), or say what something usually costs (anything else). */
+function PriceSheet({ line, onClose, priceOf }: { line: ShopLine | null; onClose: () => void; priceOf: (key: string) => number | undefined }) {
+  const [values, setValues] = useState<Record<string, string>>({});
+  const rows = !line ? [] : line.food && line.packs
+    ? line.packs.map((p) => ({ key: packKey(line.food!, p), label: p.label, cents: priceOf(packKey(line.food!, p)) ?? p.cents }))
+    : [{ key: itemKey(line.key), label: `What you usually pay for ${line.name}`, cents: priceOf(itemKey(line.key)) }];
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    const puts = Object.entries(values).map(([key, v]) => ({ key, cents: Math.round(Number(v.replace(/[$,\s]/g, '')) * 100) }))
+      .filter((r) => Number.isFinite(r.cents) && r.cents >= 0);
+    await db.prices.bulkPut(puts);
+    setValues({});
+    onClose();
+  };
+  return (
+    <BottomSheet open={!!line} onClose={() => { setValues({}); onClose(); }} title={line ? `Price of ${line.name}` : ''}>
+      <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
+        {line?.food && <p className="m-0 text-[14px] text-muted">Built-in prices are estimates. Change them to what your store charges; the list buys whichever pack works out cheapest.</p>}
+        {rows.map((r) => (
+          <TextField key={r.key} label={r.label} inputMode="decimal" placeholder="$0.00"
+            value={values[r.key] ?? (r.cents !== undefined ? (r.cents / 100).toFixed(2) : '')}
+            onChange={(e) => setValues({ ...values, [r.key]: e.target.value })} />
+        ))}
+        <Button type="submit" variant="primary" block>Save</Button>
+      </form>
+    </BottomSheet>
   );
 }
