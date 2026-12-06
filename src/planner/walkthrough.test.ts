@@ -11,7 +11,7 @@ import { perPlan } from './context';
 import type { MealPlan } from '../data/schema';
 import { answersFromPlan, planFromAnswers, planTargets, tidyWeek, type WeekAnswers } from './walkthrough';
 import { setOutcome } from './week';
-import { isUsualWeek, planDays, planLastDay, weekPeople } from './weekPrefs';
+import { isUsualWeek, mealCount, mealDays, planDays, planLastDay, scaleCounts, spreadDays, usualWeek, weekPeople, withMealCounts } from './weekPrefs';
 import { weekToCheck } from './week';
 import { acceptPlan } from './edits';
 
@@ -212,10 +212,10 @@ describe('planning from the walkthrough', () => {
     const d = await ready();
     const pick = anyDinner(1);
     const a = answers({
-      week: tidyWeek({ away: [], guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'], days: 6 }), tightWeek: true,
+      week: tidyWeek({ away: [], guests: 2, mealCounts: { snack: 0, dinner: 5, lunch: 6 }, days: 6 }), tightWeek: true,
       picks: [{ recipeId: pick.id, mealType: 'dinner' }], daycareClosed: ['2026-12-08']
     });
-    expect(a.week).toEqual({ guests: 2, mealsOff: ['snack'], noDinner: ['2026-12-10'], days: 6 });
+    expect(a.week).toEqual({ guests: 2, mealCounts: { dinner: 5, snack: 0 }, days: 6 });
     await planFromAnswers(d, a, { seed: 1, timeBudgetMs: 150 });
     expect(answersFromPlan((await planForWeek(d, week))!)).toEqual(a);
   });
@@ -289,5 +289,56 @@ describe('planning from the walkthrough', () => {
   it('refuses a week with nobody eating', async () => {
     const d = await ready();
     await expect(planFromAnswers(d, answers({ week: { away: ['adult1', 'adult2', 'toddler'] } }))).rejects.toThrow('Nobody is eating');
+  });
+});
+
+describe('how many of each meal', () => {
+  it('spreads a count evenly over the plan, and lunches go after dinners first', () => {
+    expect(spreadDays([0, 1, 2, 3, 4, 5, 6], 3)).toEqual([1, 3, 5]);
+    expect(spreadDays([0, 1, 2, 3, 4, 5, 6], 5)).toEqual([0, 2, 3, 4, 6]);
+    expect(spreadDays([0, 1, 2], 5)).toEqual([0, 1, 2]);
+    const w = { mealCounts: { breakfast: 2, lunch: 3, dinner: 5 } };
+    expect(mealDays(w, 'dinner')).toEqual(new Set([0, 2, 3, 4, 6]));
+    expect(mealDays(w, 'breakfast')!.size).toBe(2);
+    // days after a dinner: 1, 3, 4, 5 → three of them, spread
+    const lunch = [...mealDays(w, 'lunch')!];
+    expect(lunch).toHaveLength(3);
+    expect(lunch.every((d) => mealDays(w, 'dinner')!.has(d - 1))).toBe(true);
+    expect(mealDays(w, 'snack')).toBeUndefined();
+    expect(mealCount({ mealCounts: { dinner: 20 } }, 'dinner')).toBe(7);
+    expect(mealCount({ days: 4, mealCounts: { dinner: -1 } }, 'dinner')).toBe(0);
+  });
+
+  it('the planner makes only that many of each meal, and the days without one skip the whole-day checks', () => {
+    const ctx = prepare(realInput({ week: { mealCounts: { breakfast: 2, lunch: 3, dinner: 5 } } }));
+    const count = (m: string) => new Set(ctx.slots.filter((x) => x.mealType === m && !x.smoothie).map((x) => x.day)).size;
+    expect([count('breakfast'), count('lunch'), count('dinner'), count('snack')]).toEqual([2, 3, 5, 7]);
+    expect(ctx.partialDays.size).toBe(7);
+    const r = plan(realInput({ week: { mealCounts: { breakfast: 2, lunch: 3, dinner: 5 } } }));
+    expect(r.meals.filter((m) => m.slot.mealType === 'dinner')).toHaveLength(5);
+    expect(new Set(r.meals.filter((m) => m.slot.mealType === 'lunch').map((m) => m.slot.day)).size).toBe(3);
+  });
+
+  it('smoothies can be counted too', () => {
+    const input = realInput({ week: { mealCounts: { smoothie: 3 } } });
+    input.settings.dailySmoothie = true;
+    const ctx = prepare(input);
+    expect(ctx.slots.filter((x) => x.smoothie)).toHaveLength(3);
+    expect(ctx.partialDays.size).toBe(0);    // a day without a smoothie is still a whole day
+  });
+
+  it('the usual week comes from Settings, scaled to the plan’s length', () => {
+    const s = { ...defaultSettings(), usualMealCounts: { breakfast: 2, dinner: 5, lunch: 7 } };
+    expect(usualWeek(s)).toEqual({ mealCounts: { breakfast: 2, dinner: 5 } });
+    expect(usualWeek(s, 14)).toEqual({ mealCounts: { breakfast: 4, dinner: 10 }, days: 14 });
+    expect(usualWeek(defaultSettings())).toEqual({});
+    expect(scaleCounts({ dinner: 1, snack: 0 }, 7, 3)).toEqual({ dinner: 1, snack: 0 });
+    expect(isUsualWeek({ mealCounts: { dinner: 7 } })).toBe(true);
+    expect(isUsualWeek({ mealCounts: { dinner: 5 } })).toBe(false);
+  });
+
+  it('an older plan’s meals off and nights out read back as counts', () => {
+    expect(withMealCounts({ guests: 1, mealsOff: ['breakfast'], noDinner: ['2026-12-08', '2026-12-09'] }))
+      .toEqual({ guests: 1, mealCounts: { breakfast: 0, dinner: 5 } });
   });
 });

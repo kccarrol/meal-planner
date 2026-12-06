@@ -7,7 +7,7 @@ import { isSettled } from './week';
 import { newId } from '../data/ids';
 import type { LunchOverride } from './engine';
 import { placePicks, type Pick } from './picks';
-import { planDays, planLastDay, WEEK_DAYS, weekPeople } from './weekPrefs';
+import { COUNTED_MEALS, mealCount, planDays, planLastDay, WEEK_DAYS, weekPeople, withMealCounts } from './weekPrefs';
 import { buildPlannerInput, loadPlan, nextPlanStart, runPlanner, savePlan, toRecords, type PlanRecords } from './plans';
 
 export interface WeekAnswers {
@@ -89,7 +89,7 @@ export function answersFromPlan(r: PlanRecords): WeekAnswers {
   const closed = (l: LunchOverride) => l.length === 1 && l[0]!.group === 'all' && l[0]!.mode === 'home';
   return {
     startDate: r.plan.startDate,
-    week: r.plan.week ?? {},
+    week: withMealCounts(r.plan.week ?? {}),
     picks: r.meals
       .filter((m) => m.locked && m.kind === 'recipe' && m.recipeId && m.slot !== 'snack' && !m.smoothie)
       .sort((a, b) => a.date.localeCompare(b.date))
@@ -99,11 +99,14 @@ export function answersFromPlan(r: PlanRecords): WeekAnswers {
   };
 }
 
-/** Week answers without empty parts, so a usual week stores nothing. */
+/** Week answers without empty parts, so a usual week stores nothing. A meal planned every day needs no count. */
 export function tidyWeek(w: WeekPrefs): WeekPrefs {
+  const counts = Object.fromEntries(COUNTED_MEALS.filter((m) => mealCount(w, m) < planDays(w) && w.mealCounts?.[m] !== undefined)
+    .map((m) => [m, mealCount(w, m)]));
   return {
     ...(w.away?.length ? { away: w.away } : {}),
     ...(w.guests ? { guests: w.guests } : {}),
+    ...(Object.keys(counts).length ? { mealCounts: counts } : {}),
     ...(w.mealsOff?.length ? { mealsOff: w.mealsOff } : {}),
     ...(w.noDinner?.length ? { noDinner: [...w.noDinner].sort() } : {}),
     ...(planDays(w) !== WEEK_DAYS ? { days: planDays(w) } : {})

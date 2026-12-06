@@ -10,6 +10,9 @@ import { backupFileName, BackupError, exportBackup, markBackedUp, parseBackup, r
 import { todayISO, useSettings } from '../data/hooks';
 import { getPersistenceState, type PersistenceState } from '../data/persistence';
 import { daysBetween } from '../domain/dates';
+import type { CountedMeal } from '../data/schema';
+import { WEEK_DAYS } from '../planner/weekPrefs';
+import { MealCountRows, stepCount } from './plan/MealCounts';
 
 const persistenceText: Record<PersistenceState, string> = {
   persisted: 'Protected: the browser won’t clear your data.',
@@ -56,6 +59,8 @@ function Section({ id, title, children }: { id?: string; title: string; children
   return <section id={id} className="flex flex-col gap-2"><SectionTitle className="mt-5">{title}</SectionTitle>{children}</section>;
 }
 
+const USUAL_MEALS: CountedMeal[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+
 function MealsSection() {
   const settings = useSettings();
   if (!settings) return null;
@@ -66,6 +71,10 @@ function MealsSection() {
           hint="Freezer packs made on prep day, blended with milk each morning. Nut-free, so the toddler can share."
           onChange={(v) => void updateSettings(db, (s) => ({ ...s, dailySmoothie: v }))} />
       </div>
+      <p className="m-0 mt-1 text-[13px] text-muted">Your usual week: how many of each meal to plan in 7 days. Each new plan starts from these, and you can change them for that week.</p>
+      <MealCountRows meals={settings.dailySmoothie ? [...USUAL_MEALS, 'smoothie'] : USUAL_MEALS} counts={settings.usualMealCounts}
+        max={WEEK_DAYS} every="Every day" label="Usual meals each week"
+        onStep={(m, by) => void updateSettings(db, (s) => ({ ...s, usualMealCounts: stepCount(s.usualMealCounts, m, by, WEEK_DAYS) }))} />
     </Section>
   );
 }
