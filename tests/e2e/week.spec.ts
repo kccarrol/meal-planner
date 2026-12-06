@@ -39,45 +39,39 @@ test('plan, shop, cook, replan and check the week', async ({ page }) => {
   await page.getByRole('link', { name: 'Pantry' }).click();
   await expect(page.getByRole('main')).toContainText(name);
 
-  // Today: no shopping card now; mark breakfast made, skip dinner, replan
+  // Today: no shopping card now; the plan's meals to make, in any order. Mark a breakfast made, skip a dinner, replan
   await page.getByRole('link', { name: 'Today' }).click();
   await expect(page.getByRole('heading', { name: 'It’s shopping day' })).toBeHidden();
-  const breakfast = page.getByTestId('today-0:breakfast').getByRole('checkbox');
-  await breakfast.click();
-  await expect(breakfast).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('today-0:breakfast')).toContainText('Made');
-  await page.getByTestId('today-0:dinner').getByRole('button', { name: /^More options/ }).click();
+  const toMake = page.getByRole('region', { name: 'Meals to make' });
+  const left = async () => Number((await toMake.getByRole('heading').first().textContent())!.match(/(\d+) left/)![1]);
+  const before = await left();
+  const breakfast = page.locator('[data-testid^="tomake-breakfast:"]').first();
+  const breakfastKey = (await breakfast.getAttribute('data-testid'))!;
+  await breakfast.getByRole('button', { name: /^Mark .* as made$/ }).click();
+  await expect.poll(left).toBe(before - 1);
+  await expect(page.getByTestId(breakfastKey)).toContainText('1 done');
+  const dinner = page.locator('[data-testid^="tomake-dinner:"]').first();
+  await dinner.getByRole('button', { name: /^More options/ }).click();
   await sheet(page).getByRole('button', { name: 'Didn’t make it' }).click();
-  await expect(page.getByTestId('today-0:dinner')).toContainText('Didn’t make it');
+  await expect.poll(left).toBe(before - 2);
   await shot(page, 'today-skipped');
   await page.getByRole('button', { name: 'Replan' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Replanning' })).toBeHidden({ timeout: 30_000 });
   await expect(page.getByRole('button', { name: 'Replan' })).toBeHidden();
 
-  // The plan shows what happened, and settled meals can't be swapped
+  // The plan shows what's done
   await page.getByRole('link', { name: 'Plan' }).click();
-  await expect(page.getByTestId('meal-0:breakfast')).toContainText('Made');
+  await expect(page.getByRole('region', { name: 'Breakfasts' })).toContainText('1 of');
   await shot(page, 'plan-underway');
-  await page.getByTestId('meal-0:dinner').click();
-  await expect(sheet(page).getByRole('button', { name: 'Swap' })).toBeDisabled();
-  await sheet(page).getByRole('button', { name: 'Close' }).click();
 
-  // Next morning: yesterday's open meals count as made by themselves
-  await at(page, '2026-12-06T08:00:00');
-  await page.reload();
-  await page.getByRole('button', { name: /^Saturday · Dec 5 · done/ }).click();
-  await expect(page.getByTestId('meal-0:snack')).toContainText('Made', { timeout: 10_000 });
-  await expect(page.getByTestId('meal-0:dinner')).toContainText('Didn’t make it');
-
-  // A week later: "How did last week go?"
+  // A week later: "How did it go?" — anything not ticked counts as made unless changed
   await at(page, '2026-12-12T09:00:00');
   await page.goto('/');
-  await page.goto('/');                              // autoComplete runs on load; the check appears once it has
-  await expect(page.getByText('How did last week go?')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('How did it go?')).toBeVisible({ timeout: 10_000 });
   await page.getByRole('button', { name: 'Check' }).click();
   await shot(page, 'week-check');
   await sheet(page).getByRole('radio', { name: 'Ate out' }).first().click();
   await sheet(page).getByRole('button', { name: 'Looks right' }).click();
-  await expect(page.getByRole('heading', { name: 'How did last week go?' })).toBeHidden({ timeout: 15_000 });
-  await expect(page.getByText('How did last week go?')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'How did it go?' })).toBeHidden({ timeout: 15_000 });
+  await expect(page.getByText('How did it go?')).toBeHidden();
 });

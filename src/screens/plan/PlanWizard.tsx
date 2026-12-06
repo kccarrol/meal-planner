@@ -17,7 +17,7 @@ import { planForWeek, plansAround, type PlanRecords } from '../../planner/plans'
 import { answersFromPlan, planFromAnswers, planTargets, tidyWeek, type PlanTarget, type WeekAnswers } from '../../planner/walkthrough';
 import { MAX_GUESTS, MAX_PLAN_DAYS, mealCount, MIN_PLAN_DAYS, PLAN_MEALS, planDays, WEEK_DAYS, weekPeople } from '../../planner/weekPrefs';
 import { useRecipeCards } from '../recipes/useRecipes';
-import { fmtDate } from '../mealText';
+import { fmtDate, planSpan } from '../mealText';
 import { personNames } from './MealSheets';
 import { Making, PlanEditor, ShuffleButton } from './PlanScreen';
 
@@ -108,7 +108,7 @@ function Wizard({ settings, today, targets, startAt, initial, plans }: {
           {step < 3 && <LinkButton to="/plan" variant="quiet" className="!min-h-9 !px-2 text-sm">Cancel</LinkButton>}
         </div>
         <h1 className="m-0 font-display text-[28px] font-bold leading-tight">{STEPS[step]}</h1>
-        <span className="text-[13px] text-muted">{length === WEEK_DAYS ? 'A week' : `${length} days`} of meals</span>
+        <span className="text-[13px] text-muted">{planSpan(a)}</span>
         <div className="mt-2 grid grid-cols-4 gap-1.5" aria-hidden>
           {STEPS.map((s, i) => <span key={s} className={`h-1.5 rounded-full ${i <= step ? 'bg-brand' : 'bg-line'}`} />)}
         </div>
