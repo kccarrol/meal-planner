@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meal Planner Theme Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* VOICE: friendly, tidy, practical, like the app itself.
+   IDEA: the app's own style sheet, laid out like a printed swatch book.
+   PICTURE: the app icon and a mini phone tab bar built from the real tokens.
+   COLOUR and TYPE: the app's baby blue, navy, orange and violet; Space Grotesk headings, Inter body.
+   LAYOUT: hero band, then swatches (light | dark), type, shape, icons, export blocks. */
+:root{color-scheme:light dark;
+--bg:light-dark(#EAF4FD,#11161D);--surface:light-dark(#FFFFFF,#1A212B);--ink:light-dark(#13202E,#E8EDF3);--muted:light-dark(#5A6472,#A3AEBD);
+--line:light-dark(#D5E7F8,#2C3541);--brand:light-dark(#62B3F4,#6CB8F5);--on-brand:#082440;--brand-text:light-dark(#1769C0,#8CC8F8);
+--brand-tint:light-dark(#D6ECFD,#15304A);--brand-ink:light-dark(#0E4C8C,#9CCFF9);
+--card:light-dark(0 1px 2px rgb(40 110 180/.05),none),light-dark(0 4px 16px rgb(40 110 180/.08),none)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}h3{font-size:18px}
+p{margin:0}.muted{color:var(--muted)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#A8D8FB,#5AAEF2);color:#082440}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5vw,52px);line-height:1.05}
+.hero p{color:#123D68;font-size:17px;max-width:60ch;margin-top:14px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;background:rgb(255 255 255/.55);color:#082440}
+.stage{display:grid;gap:18px;justify-items:center}
+.stage .app{width:min(200px,50vw);filter:drop-shadow(0 18px 30px rgb(8 36 64/.25))}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#fff;border-radius:26px;padding:6px;width:min(380px,100%);box-shadow:0 8px 28px rgb(40 110 180/.18)}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:2px;height:60px;justify-content:center;border-radius:20px;font-size:11px;font-weight:500;color:#5A6472}
+.nav span.on{background:#62B3F4;color:#082440;font-weight:700}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--surface);border-bottom:1px solid var(--line)}
+.toc a{flex:none;color:var(--brand-text);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px}
+.toc a:hover{background:var(--brand-tint)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.sw{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--card)}
+.chips{display:grid;grid-template-columns:1fr 1fr;height:78px}
+.chips button{border:0;cursor:pointer;font:600 12px/1 Inter,sans-serif;display:flex;align-items:end;padding:10px;text-align:left}
+.chips button:focus-visible{outline:3px solid var(--brand-text);outline-offset:-3px}
+.sw .b{padding:12px 14px}.sw code{font-size:13px;font-weight:700}.sw .use{font-size:13px;color:var(--muted);margin-top:2px}
+.sw .ct{font-size:12px;color:var(--brand-ink);margin-top:4px}
+.rules{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:22px}
+.rule{border-radius:20px;padding:16px;font-size:14px}
+.type{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--card)}
+.shape{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+.shape .demo{height:72px;background:var(--brand-tint);border:2px solid var(--brand);margin-bottom:10px}
+.icons{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.ic{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;justify-items:center;gap:8px;box-shadow:var(--card)}
+.ic svg{color:var(--ink)}.ic small{color:var(--muted);font-size:13px}
+.btn{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--brand-text);font:600 14px Inter,sans-serif;padding:0 16px;cursor:pointer}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#082440}
+.btn:focus-visible{outline:3px solid var(--brand-text);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs .btn[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#082440}
+pre{margin:0;overflow:auto;max-height:440px;background:#0F1720;color:#DCE7F3;border-radius:20px;padding:18px;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#082440;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div>
+    <h1>Meal Planner theme kit</h1>
+    <p>Every colour, font, corner and icon the app uses, for light and dark screens. Tap any swatch to copy its hex, or grab the full set as CSS, JSON or a Tailwind theme at the bottom.</p>
+    <div class="meta"><span class="pill">Design v1.3, baby blue</span><span class="pill">All text pairs ≥ 4.5:1</span><span class="pill">Follows the phone's dark mode</span></div>
+  </div>
+  <div class="stage" id="stage"></div>
+</div></header>
+<nav class="toc" aria-label="Sections"><a href="#colours">Colours</a><a href="#type">Type</a><a href="#shape">Shape and shadow</a><a href="#icons">Icons</a><a href="#export">Export</a></nav>
+
+<section class="band" id="colours"><div class="wrap">
+  <div class="sec-head"><div><h2>Colours</h2><p class="muted">Each swatch shows the light value on the left and the dark value on the right. Tap either half to copy it.</p></div></div>
+  <div class="grid" id="swatches"></div>
+  <div class="rules">
+    <div class="rule" style="background:var(--brand-tint);color:var(--brand-ink)"><b>Blue</b> means yours, saved, done, or the main action.</div>
+    <div class="rule" style="background:light-dark(#FCEBDD,#3A2414);color:light-dark(#8A3D0A,#F4B183)"><b>Orange</b> means it needs attention soon. It's the only warning colour.</div>
+    <div class="rule" style="background:light-dark(#EFEAFB,#241D3A);color:light-dark(#5B3FA6,#C5B5F2)"><b>Violet</b> means good to know, no action needed. Tips are never orange.</div>
+    <div class="rule card" style="box-shadow:none"><b>Grey chips</b> are plain facts: time, allergens, spice. Colour always comes with a text label.</div>
+  </div>
+</div></section>
+
+<section class="band" id="type" style="background:var(--surface)"><div class="wrap">
+  <div class="sec-head"><div><h2>Type</h2><p class="muted">Both fonts come from Google Fonts. The app bundles them so it works offline.</p></div></div>
+  <div class="type">
+    <div class="card" style="background:var(--bg)">
+      <p class="muted" style="font-size:13px">Headings and numbers: Space Grotesk 600–700</p>
+      <p style="font:700 30px/1.1 'Space Grotesk';margin-top:10px">This week</p>
+      <p style="font:600 18px/1.2 'Space Grotesk';margin-top:10px">Shopping list</p>
+      <p style="font:700 24px/1.2 'Space Grotesk';margin-top:10px">$84.20</p>
+      <p class="muted" style="font-size:13px;margin-top:10px">Screen title 30 px · section 18 px · numbers 20–24 px</p>
+    </div>
+    <div class="card" style="background:var(--bg)">
+      <p class="muted" style="font-size:13px">Body and interface: Inter 400–700</p>
+      <p style="font-size:15px;margin-top:10px">Chicken and rice bowls, made with what's already in the pantry.</p>
+      <p class="muted" style="font-size:13px;margin-top:8px">25 min · Serves 4 · Nut-free</p>
+      <p style="font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:10px">Dinner</p>
+      <p class="muted" style="font-size:13px;margin-top:10px">Body 14–15 px · meta 12–13 px · labels 11–12 px, uppercase, 0.04–0.06em spacing</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="shape"><div class="wrap">
+  <div class="sec-head"><div><h2>Shape and shadow</h2><p class="muted">Spacing runs on a 4 px grid with 20 px screen padding. Tap targets are at least 44 px. In the dark theme, cards are lighter than the page and shadows are turned off.</p></div></div>
+  <div class="shape" id="shapes"></div>
+</div></section>
+
+<section class="band" id="icons" style="background:var(--surface)"><div class="wrap">
+  <div class="sec-head"><div><h2>Icons</h2><p class="muted">A 24 px grid, 1.8 stroke, round caps and joins, drawn in <code>currentColor</code> so they take the text colour. Tap Copy for the SVG.</p></div></div>
+  <div class="icons" id="iconGrid"></div>
+</div></section>
+
+<section class="band" id="export"><div class="wrap">
+  <div class="sec-head"><div><h2>Export</h2><p class="muted">The same tokens in three formats. Copy one and paste it into your project.</p></div><button class="btn primary" id="copyExport">Copy this format</button></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <pre id="out"></pre>
+</div></section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const T=[
+['ink','#13202E','#E8EDF3','Primary text','15.5:1 on bg'],
+['muted','#5A6472','#A3AEBD','Secondary text, labels','6.0:1 on white'],
+['bg','#EAF4FD','#11161D','App background',''],
+['surface','#FFFFFF','#1A212B','Cards, sheets, nav',''],
+['line','#D5E7F8','#2C3541','Card borders, dividers',''],
+['line-soft','#E4F0FB','#232B36','Soft dividers',''],
+['control','#7C8798','#6B7684','Outlines of things you tap','3.6:1 on white'],
+['brand','#62B3F4','#6CB8F5','Primary buttons, selected chips, current tab','Navy text on it, 6.9:1'],
+['on-brand','#082440','#082440','Text and ticks on brand fills','6.9:1 on brand'],
+['brand-edge','#3389D8','#6CB8F5','Outline of brand fills, progress ring','3.7:1 on white'],
+['brand-text','#1769C0','#8CC8F8','Blue words, links, focus ring','5.5:1 on white'],
+['brand-ink','#0E4C8C','#9CCFF9','Made, Kept, In pantry, Saves $x','7.0:1 on tint'],
+['brand-tint','#D6ECFD','#15304A','Success chips and banners',''],
+['brand-wash','#EEF7FF','#142536','Selected option card, ticked row',''],
+['on-brand-muted','#123D68','#123D68','Secondary text on the summary card','7.3:1'],
+['hero-from','#A8D8FB','#A8D8FB','Summary card gradient start','Same in both themes'],
+['hero-to','#5AAEF2','#5AAEF2','Summary card gradient end','Same in both themes'],
+['orange','#A3480B','#A3480B','Solid warning, e.g. Low','White on it 6.0:1'],
+['orange-ink','#8A3D0A','#F4B183','Use soon, costs more, not bought','6.6:1 on tint'],
+['orange-tint','#FCEBDD','#3A2414','Warning chip background',''],
+['info-ink','#5B3FA6','#C5B5F2','Tips, toddler notes, leftovers','6.6:1 on tint'],
+['info-tint','#EFEAFB','#241D3A','Tip chip background','']];
+const R=[['card','20px','Cards'],['hero','24px','Summary card'],['input','16px','Inputs'],['pill','999px','Buttons, chips, segments'],['sheet','28px','Bottom sheets (top corners)'],['nav','26px','Floating nav bar']];
+const SH=[['shadow-card','0 1px 2px rgb(40 110 180 / 0.05), 0 4px 16px rgb(40 110 180 / 0.08)','Cards, chips, secondary buttons'],['shadow-nav','0 8px 28px rgb(40 110 180 / 0.18)','Floating nav'],['shadow-hero','0 10px 24px rgb(98 179 244 / 0.40)','Primary buttons, summary card']];
+const I=[
+['Home','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>','Today tab'],
+['Calendar','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>','Plan tab'],
+['Cart','<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L21 8H6.2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>','Shop tab'],
+['Box','<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>','Pantry tab'],
+['Book','<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>','Recipes tab'],
+['Sliders','<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','Settings'],
+['Shuffle','<path d="M16 4h4v4M4 20 20 4M20 16v4h-4M15 15l5 5M4 4l5 5"/>','Shuffle the rest'],
+['ArrowRight','<path d="M5 12h14M13 6l6 6-6 6"/>','Next step'],
+['Refresh','<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>','Swap, redo'],
+['Check','<path d="M5 12.5l4.5 4.5L19 7.5"/>','Mark as made']];
+const APP='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#62B3F4"/><g fill="none" stroke="#082440" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"><path d="M136 232h240a120 120 0 0 1-240 0z"/><path d="M200 176c0-24 24-24 24-48M264 176c0-24 24-24 24-48"/><path d="M176 388h160"/></g></svg>';
+const svg=(b,s=24)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const fg=h=>lum(h)>.3?'#13202E':'#FFFFFF';
+const $=id=>document.getElementById(id);
+const toast=$('toast');let tt;
+const copy=(txt,msg)=>{const done=()=>{toast.textContent=msg;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1400)};
+  try{navigator.clipboard.writeText(txt).then(done,()=>{toast.textContent='Copy was blocked. Select the text instead.';toast.classList.add('on')})}catch(e){toast.textContent='Copy was blocked. Select the text instead.';toast.classList.add('on')}};
+
+$('stage').innerHTML=`<div class="app">${APP}</div><div class="nav">${I.slice(0,5).map((x,i)=>`<span class="${i==0?'on':''}">${svg(x[1],22)}${['Today','Plan','Shop','Pantry','Recipes'][i]}</span>`).join('')}</div>`;
+$('swatches').innerHTML=T.map(([n,l,d,u,c])=>`<div class="sw"><div class="chips"><button data-c="${l}" style="background:${l};color:${fg(l)}" aria-label="Copy ${n} light ${l}">${l}</button><button data-c="${d}" style="background:${d};color:${fg(d)}" aria-label="Copy ${n} dark ${d}">${d}</button></div><div class="b"><code>${n}</code><div class="use">${u}</div>${c?`<div class="ct">${c}</div>`:''}</div></div>`).join('');
+$('swatches').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)copy(b.dataset.c,'Copied '+b.dataset.c)});
+$('shapes').innerHTML=R.map(([n,v,u])=>`<div class="card"><div class="demo" style="border-radius:${v==='999px'?'999px':n==='sheet'?'28px 28px 0 0':v}"></div><code>radius-${n}</code> <span class="muted">${v}</span><div class="muted" style="font-size:13px">${u}</div></div>`).join('')+
+ SH.map(([n,v,u])=>`<div class="card"><div class="demo" style="border:0;background:var(--surface);border-radius:20px;box-shadow:${v}"></div><code>${n}</code><div class="muted" style="font-size:13px">${u}</div></div>`).join('')+
+ `<div class="card"><div class="demo" style="border:0;border-radius:24px;background:linear-gradient(135deg,#A8D8FB,#5AAEF2)"></div><code>hero gradient</code><div class="muted" style="font-size:13px">#A8D8FB → #5AAEF2, 135°</div></div>`;
+$('iconGrid').innerHTML=`<div class="ic"><div style="width:48px">${APP}</div><b>App icon</b><small>512 px, rounded 112</small><button class="btn" data-i="app">Copy SVG</button></div>`+
+ I.map(([n,b,u],k)=>`<div class="ic">${svg(b,32)}<b>${n}</b><small>${u}</small><button class="btn" data-i="${k}">Copy SVG</button></div>`).join('');
+$('iconGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const k=b.dataset.i;copy(k==='app'?APP:svg(I[k][1]),'Copied '+(k==='app'?'app icon':I[k][0])+' SVG')});
+
+const lightVars=T.map(t=>`  --color-${t[0]}: ${t[1]};`).join('\n');
+const darkVars=T.filter(t=>t[1]!==t[2]).map(t=>`    --color-${t[0]}: ${t[2]};`).join('\n');
+const radii=R.map(r=>`  --radius-${r[0]}: ${r[1]};`).join('\n');
+const shadows=SH.map(s=>`  --${s[0]}: ${s[1]};`).join('\n');
+const fonts=`  --font-sans: "Inter", system-ui, sans-serif;\n  --font-display: "Space Grotesk", "Inter", sans-serif;`;
+const F={
+ 'CSS variables':`/* Meal Planner theme, v1.3 */\n@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap");\n\n:root {\n${lightVars}\n${radii}\n${fonts}\n${shadows}\n  --hero-gradient: linear-gradient(135deg, #A8D8FB, #5AAEF2);\n}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n${darkVars}\n    --shadow-card: none;\n    --shadow-hero: none;\n    --shadow-nav: 0 8px 28px rgb(0 0 0 / 0.45);\n    color-scheme: dark;\n  }\n}`,
+ 'JSON tokens':JSON.stringify({name:'Meal Planner',version:'1.3',color:Object.fromEntries(T.map(t=>[t[0],{light:t[1],dark:t[2],use:t[3]}])),radius:Object.fromEntries(R.map(r=>[r[0],r[1]])),shadow:Object.fromEntries(SH.map(s=>[s[0].replace('shadow-',''),{light:s[1],dark:s[0]==='shadow-nav'?'0 8px 28px rgb(0 0 0 / 0.45)':'none'}])),gradient:{hero:'linear-gradient(135deg, #A8D8FB, #5AAEF2)'},font:{display:{family:'Space Grotesk',weights:[600,700]},body:{family:'Inter',weights:[400,500,600,700]}},icon:{viewBox:'0 0 24 24',strokeWidth:1.8,linecap:'round',linejoin:'round',paths:Object.fromEntries(I.map(i=>[i[0],i[1]]))},pwa:{theme_color:'#62B3F4',background_color:'#EAF4FD',theme_color_dark:'#11161D'}},null,2),
+ 'Tailwind v4':`@import "tailwindcss";\n\n@theme {\n${lightVars}\n${radii.replace(/radius-(input|pill|sheet|nav)/g,'radius-$1')}\n${fonts}\n}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n${darkVars}\n  }\n}`};
+let cur='CSS variables';
+const render=()=>{$('tabs').innerHTML=Object.keys(F).map(k=>`<button class="btn" role="tab" aria-selected="${k===cur}">${k}</button>`).join('');$('out').textContent=F[cur]};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.textContent;render()}});
+$('copyExport').addEventListener('click',()=>copy(F[cur],'Copied '+cur));
+render();
+}
+</script>
+</body>
+</html>
