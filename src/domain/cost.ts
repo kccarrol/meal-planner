@@ -35,13 +35,6 @@ export interface CostLedger {
   wastePenaltyCents: number;
 }
 
-export const emptyLedger = (): CostLedger => ({ cashCents: 0, drawdownCents: 0, creditCents: 0, wastePenaltyCents: 0 });
-
 export function trueCostCents(l: CostLedger): number {
   return l.cashCents + l.drawdownCents - l.creditCents;
-}
-
-/** The money part of the planner's score (health, variety and favorites are added by the planner). */
-export function costScoreCents(l: CostLedger): number {
-  return trueCostCents(l) + l.wastePenaltyCents;
 }

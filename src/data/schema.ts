@@ -193,9 +193,14 @@ export interface WeekPrefs {
   away?: Id[];
   /** Extra adults eating every planned meal (visiting family). */
   guests?: number;
-  /** Meals not planned at all this week (e.g. breakfast is on your own). */
+  /**
+   * How many of each meal to plan (0 up to the plan's length; each one feeds everyone eating). Missing = one a day,
+   * and smoothies one a day only with Settings › Daily smoothie. The planner spreads them over the plan itself.
+   */
+  counts?: Partial<Record<RecipeMeal, number>>;
+  /** Older plans: meals not planned at all (now a count of 0). */
   mealsOff?: MealType[];
-  /** Eating out or not cooking: no dinner planned on these dates. */
+  /** Older plans: no dinner planned on these dates. */
   noDinner?: ISODate[];
   /** How many days the plan covers, from shopping day (2–14). Missing = a week. */
   days?: number;

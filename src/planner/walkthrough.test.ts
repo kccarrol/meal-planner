@@ -11,7 +11,7 @@ import { perPlan } from './context';
 import type { MealPlan } from '../data/schema';
 import { answersFromPlan, planFromAnswers, planTargets, tidyWeek, type WeekAnswers } from './walkthrough';
 import { setOutcome } from './week';
-import { isUsualWeek, planDays, planLastDay, weekPeople } from './weekPrefs';
+import { isUsualWeek, mealCount, planDays, planLastDay, spreadDay, weekPeople } from './weekPrefs';
 import { weekToCheck } from './week';
 import { acceptPlan } from './edits';
 
@@ -44,6 +44,62 @@ describe('week answers in the planner', () => {
     const dinner = r.meals.find((m) => m.slot.key === '0:dinner')!;
     expect(dinner.portions.map((p) => p.personId).sort()).toEqual(['adult1', 'adult2', 'guest1']);
     expect(r.evaluation.violations.filter((v) => v.rule === 'calories')).toEqual([]);
+  });
+});
+
+describe('how many of each meal', () => {
+  it('one a day unless counted; smoothies only with the daily-smoothie setting; counts stay within the plan', () => {
+    expect(mealCount(undefined, 'dinner', false)).toBe(7);
+    expect(mealCount(undefined, 'smoothie', false)).toBe(0);
+    expect(mealCount(undefined, 'smoothie', true)).toBe(7);
+    expect(mealCount({ days: 5 }, 'lunch', false)).toBe(5);
+    expect(mealCount({ counts: { dinner: 4, smoothie: 3 } }, 'dinner', false)).toBe(4);
+    expect(mealCount({ counts: { smoothie: 3 } }, 'smoothie', false)).toBe(3);
+    expect(mealCount({ days: 3, counts: { dinner: 9 } }, 'dinner', false)).toBe(3);
+    expect(mealCount({ mealsOff: ['breakfast'] }, 'breakfast', false)).toBe(0);   // older plans
+  });
+
+  it('spreads a count over the plan, leaning early', () => {
+    const on = (count: number, days: number) => Array.from({ length: days }, (_, d) => spreadDay(count, days, d) ? 1 : 0);
+    expect(on(7, 7)).toEqual([1, 1, 1, 1, 1, 1, 1]);
+    expect(on(1, 7)).toEqual([1, 0, 0, 0, 0, 0, 0]);
+    expect(on(5, 7).filter(Boolean)).toHaveLength(5);
+    expect(on(0, 7)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+  });
+
+  it('the plan holds exactly the meals counted, smoothies included, and keeps the rules', () => {
+    const r = plan(realInput({ week: { counts: { breakfast: 7, lunch: 7, dinner: 5, snack: 3, smoothie: 4 } } }));
+    const n = (f: (m: (typeof r.meals)[number]) => boolean) => r.meals.filter(f).length;
+    expect(n((m) => m.slot.mealType === 'dinner')).toBe(5);
+    expect(n((m) => m.slot.mealType === 'snack' && !m.slot.smoothie)).toBe(3);
+    expect(n((m) => !!m.slot.smoothie)).toBe(4);
+    expect(r.evaluation.violations.filter((v) => v.rule !== 'calories' && v.rule !== 'produce')).toEqual([]);
+    expect(isUsualWeek({ counts: { dinner: 5 } })).toBe(false);
+    expect(tidyWeek({ counts: { dinner: 5 } })).toEqual({ counts: { dinner: 5 } });
+  });
+});
+
+describe('picking snacks and smoothies', () => {
+  it('a picked snack goes in a snack slot and a picked smoothie in a smoothie slot, both kept, and the plan uses them', () => {
+    const lib = realInput().recipes;
+    const snack = lib.find((r) => r.mealTypes.includes('snack'))!;
+    const smoothie = lib.find((r) => r.mealTypes.includes('smoothie'))!;
+    const input = realInput({ week: { counts: { smoothie: 3 } } });
+    const p = placePicks(input, [{ recipeId: snack.id, mealType: 'snack' }, { recipeId: smoothie.id, mealType: 'smoothie' }]);
+    expect(p.notes).toEqual([]);
+    const [s1, s2] = p.placed;
+    expect(s1!.slotKey).toMatch(/^\d+:snack$/);
+    expect(s2!.slotKey).toMatch(/^\d+:smoothie$/);
+    const r = plan({ ...input, locked: p.locked });
+    expect(r.meals.find((m) => m.slot.key === s1!.slotKey)!.recipeId).toBe(snack.id);
+    expect(r.meals.find((m) => m.slot.key === s2!.slotKey)!.recipeId).toBe(smoothie.id);
+  });
+
+  it('a smoothie can’t be picked when no smoothies are planned, and says so', () => {
+    const smoothie = realInput().recipes.find((r) => r.mealTypes.includes('smoothie'))!;
+    const p = placePicks(realInput(), [{ recipeId: smoothie.id, mealType: 'smoothie' }]);
+    expect(p.placed).toEqual([]);
+    expect(p.notes[0]).toMatch(/couldn’t be planned: there are no smoothies/);
   });
 });
 
@@ -81,7 +137,7 @@ describe('longer plans', () => {
     const dinners = new Map<string, number>();
     for (const m of r.meals) if (m.slot.mealType === 'dinner' && m.option.type === 'recipe') dinners.set(m.recipeId, (dinners.get(m.recipeId) ?? 0) + 1);
     expect(Math.max(...dinners.values())).toBeLessThanOrEqual(4);
-    expect(r.evaluation.warnings.some((w) => /^Top up .*whole milk.* by \w+day \d+\/\d+: /.test(w))).toBe(true);
+    expect(r.evaluation.warnings.some((w) => /^Top up .*whole milk.* about \d+ days in: /.test(w))).toBe(true);
   });
 
   it('weekly limits stay as they are up to a week and scale beyond it', () => {
@@ -135,7 +191,7 @@ describe('placing picked dishes', () => {
     const input = realInput({ recipes: base.recipes.map((r) => (r.id === slow.id ? slow : r)) });
     const p = placePicks(input, [{ recipeId: slow.id, mealType: 'dinner', date: '2026-12-08' }]);
     expect(['0:dinner', '1:dinner']).toContain(p.placed[0]!.slotKey);
-    expect(p.notes[0]).toMatch(/instead of Tuesday: it takes 70 minutes hands-on, and Tuesday allows 45/);
+    expect(p.notes[0]).toMatch(/instead of Tuesday: it takes 70 minutes hands-on, and a weekday dinner allows 45/);
   });
 
   it('a dish with a household allergy is never placed', () => {

@@ -40,7 +40,7 @@ export interface Curated {
   kcalNote?: string;                   // why calories don't follow protein/carb/fat (alcohol, acids, minerals)
 }
 
-const LB = 453.6, OZ = 28.35, FLOZ = 29.57, GAL = 3785, QT = 946, PT = 473;
+const OZ = 28.35, GAL = 3785, QT = 946, PT = 473;
 const r = Math.round;
 
 type O = Omit<Curated, 'id' | 'name' | 'usda' | 'aisle' | 'pk'>;
@@ -657,6 +657,3 @@ export const CURATED: Curated[] = [
   spice('everythingSeasoning', 'everything bagel seasoning', 'Seeds, sesame seeds, whole, dried', 3, { allergens: ['sesame'], notAllergens: ['wheat'], nutrition: { sodiumMg: 9000 }, nova: 3,
     note: 'nutrition from sesame seeds, with sodium for the added salt' })
 ];
-
-// Sizes used by recipes that aren't obvious: kept here so the M2b library and receipts agree.
-export const COMMON_SIZES = { LB, OZ, FLOZ, GAL, QT, PT };

@@ -91,9 +91,9 @@ export function answersFromPlan(r: PlanRecords): WeekAnswers {
     startDate: r.plan.startDate,
     week: r.plan.week ?? {},
     picks: r.meals
-      .filter((m) => m.locked && m.kind === 'recipe' && m.recipeId && m.slot !== 'snack' && !m.smoothie)
+      .filter((m) => m.locked && m.kind === 'recipe' && m.recipeId)
       .sort((a, b) => a.date.localeCompare(b.date))
-      .map((m) => ({ recipeId: m.recipeId!, mealType: m.slot as Pick['mealType'] })),
+      .map((m) => ({ recipeId: m.recipeId!, mealType: m.smoothie ? 'smoothie' : m.slot })),
     daycareClosed: Object.entries(r.plan.overrides).filter(([, l]) => closed(l)).map(([d]) => d).sort(),
     tightWeek: !!r.plan.tightWeek
   };
@@ -104,6 +104,7 @@ export function tidyWeek(w: WeekPrefs): WeekPrefs {
   return {
     ...(w.away?.length ? { away: w.away } : {}),
     ...(w.guests ? { guests: w.guests } : {}),
+    ...(w.counts && Object.keys(w.counts).length ? { counts: w.counts } : {}),
     ...(w.mealsOff?.length ? { mealsOff: w.mealsOff } : {}),
     ...(w.noDinner?.length ? { noDinner: [...w.noDinner].sort() } : {}),
     ...(planDays(w) !== WEEK_DAYS ? { days: planDays(w) } : {})

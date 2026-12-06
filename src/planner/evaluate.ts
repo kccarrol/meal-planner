@@ -2,14 +2,14 @@
 // variety and house rules. A full re-simulation each time, so every change is scored exactly.
 import type { ISODate, Ingredient, MealType } from '../data/schema';
 import { drawdownCents } from '../domain/cost';
-import { dayName, daysBetween } from '../domain/dates';
+import { daysBetween } from '../domain/dates';
 import { healthPenaltyCents, householdDayScore, personDayScore, produceServingsFor, type PersonDayIntake } from '../domain/health';
 import { scaleNutrition } from '../domain/nutrition';
 import { cheapestMix, type PackageMix } from '../domain/packages';
 import { isYoung, servingsFor, TODDLER_MILK_ML, withinCalorieBand } from '../domain/portions';
 import type { Evaluation, PersonDay, ShoppingLine, Side, Violation } from './types';
 import { varietyAndRules } from './variety';
-import { WEEK_DAYS } from './weekPrefs';
+import { mealOn, WEEK_DAYS } from './weekPrefs';
 import {
   HARD, MID_PLAN_TOPUP, PRE_SHOP_TOPUP, SAFETY_REASONS, SIDES, SIDE_MIN_GAP_KCAL, SNACK_MIN_FACTOR, SNACK_SKIP_ABOVE, VEG_SIDE_BELOW, VEG_SIDE_G, UNSAFE,
   ineligibleReason, recipeOf, rootSlot, slotName, slotServings, wantedServings, type Assignment, type Ctx
@@ -26,7 +26,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
   let topUp = 0;
   const { s, cost } = ctx;
   const kcalPer = (rid: string) => Math.max(1, ctx.facts.get(rid)!.perServing.kcal);
-  const dayAt = (d: number) => dayName(ctx.dates[d]!);
+  const sentenceCase = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
   // 1. portions
   const intake = new Map<string, PersonDayIntake>();       // `${day}|${person}`
@@ -73,7 +73,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       continue;
     }
     const rid = recipeOf(a, slot.key);
-    if (!rid) { violations.push({ rule: 'leftover', message: `${slotName(slot)} is leftovers of a meal that isn’t cooked`, slotKey: slot.key }); continue; }
+    if (!rid) { violations.push({ rule: 'leftover', message: `${sentenceCase(slotName(slot))} is leftovers of a meal that isn’t cooked`, slotKey: slot.key }); continue; }
     const per = new Map<string, number>();
     const gap = new Map<string, number>();
     for (const p of slot.people) {
@@ -92,10 +92,10 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     if (opt.type !== 'recipe') {
       const madeDay = root.type === 'cooked' ? daysBetween(ctx.input.startDate, root.madeOn) : ctx.slotByKey.get(cookKey)!.day;
       const r = ctx.recipes.get(rid)!;
-      if (slot.day - madeDay > r.leftoverShelfLifeDays) violations.push({ rule: 'leftover', message: `${slotName(slot)}: leftovers of ${r.title} would be too old`, slotKey: slot.key });
+      if (slot.day - madeDay > r.leftoverShelfLifeDays) violations.push({ rule: 'leftover', message: `${sentenceCase(slotName(slot))}: leftovers of ${r.title} would be too old`, slotKey: slot.key });
       const why = ineligibleReason(ctx, r, slot, true);
       if (why) {
-        violations.push({ rule: 'leftover', message: `${slotName(slot)}: ${r.title} isn’t allowed there`, slotKey: slot.key });
+        violations.push({ rule: 'leftover', message: `${sentenceCase(slotName(slot))}: ${r.title} isn’t allowed there`, slotKey: slot.key });
         if (SAFETY_REASONS.has(why)) unsafe++;
       }
     }
@@ -154,7 +154,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       if (why && !a.get(slot.key)) violations.push({ rule: 'noOption', message: why, slotKey: slot.key });
       continue;
     }
-    const minFactor = s.dailySmoothie ? SNACK_MIN_FACTOR.withSmoothie : SNACK_MIN_FACTOR.normal;
+    const minFactor = mealOn(ctx.input.week, 'smoothie', slot.day, slot.date, s.dailySmoothie) ? SNACK_MIN_FACTOR.withSmoothie : SNACK_MIN_FACTOR.normal;
     const per = new Map<string, number>();
     for (const p of slot.people) {
       const have = intake.get(intakeKey(slot.day, p.id))?.kcal ?? 0;
@@ -242,7 +242,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
 
   if (preShop.length) {
     const list = preShop.length === 1 ? preShop[0]! : `${preShop.slice(0, -1).join(', ')} and ${preShop[preShop.length - 1]}`;
-    warnings.push(`${dayAt(0)} breakfast needs ${list} before the shopping trip`);
+    warnings.push(`The first breakfast needs ${list} before the shopping trip`);
   }
 
   // 4. owned food: drawdown and waste
@@ -267,7 +267,7 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     if (lastDate > expires) {
       // over a week, some fresh food can't last from one trip (the toddler's milk): it's bought again partway through
       if (ctx.days > WEEK_DAYS) { topUps.push({ name: ing.name, by: expires }); topUp += MID_PLAN_TOPUP; }
-      else violations.push({ rule: 'keeps', message: `${ing.name} bought on ${dayAt(0)} won’t keep until ${dayName(lastDate)}` });
+      else violations.push({ rule: 'keeps', message: `${ing.name} won’t keep from the shopping trip to the end of the plan` });
     }
     const byStore = new Map<string, PackageMix>();
     const q = Math.ceil(qty * 100) / 100; // 0.01 base-unit resolution keeps the cache effective
@@ -290,7 +290,8 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
     const by = topUps.reduce((m, x) => (x.by < m ? x.by : m), topUps[0]!.by);
     const names = topUps.map((x) => x.name);
     const list = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-    warnings.push(`Top up ${list} by ${dayName(by)} ${Number(by.slice(5, 7))}/${Number(by.slice(8))}: ${names.length === 1 ? 'it won’t' : 'they won’t'} keep from the shopping trip to the end of the plan`);
+    const n = daysBetween(ctx.input.startDate, by);
+    warnings.push(`Top up ${list} about ${n} ${n === 1 ? 'day' : 'days'} in: ${names.length === 1 ? 'it won’t' : 'they won’t'} keep from the shopping trip to the end of the plan`);
   }
 
   const storeIds = ctx.input.stores.map((x) => x.id);
@@ -343,9 +344,9 @@ export function evaluate(ctx: Ctx, a: Assignment, complete: boolean): Evaluation
       if (complete && !ctx.partialDays.has(d)) {
         const who = ctx.personLabel.get(p.id) ?? p.id;
         if (!withinCalorieBand(it.kcal, p.kcalRef, s.calorieBand)) {
-          violations.push({ rule: 'calories', message: `On ${dayAt(d)}, ${who} would get ${Math.round(it.kcal)} calories (aim: about ${p.kcalRef})` });
+          violations.push({ rule: 'calories', message: `One day’s meals would give ${who} ${Math.round(it.kcal)} calories (aim: about ${p.kcalRef})` });
         }
-        if (produce < s.produceFloorPerPerson) violations.push({ rule: 'produce', message: `On ${dayAt(d)}, ${who} would get under ${s.produceFloorPerPerson} servings of fruit and vegetables` });
+        if (produce < s.produceFloorPerPerson) violations.push({ rule: 'produce', message: `One day’s meals would give ${who} under ${s.produceFloorPerPerson} servings of fruit and vegetables` });
       }
     }
     const sc = householdDayScore(ppl);

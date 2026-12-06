@@ -21,4 +21,4 @@ To try it on a phone, run `npm run build && npm run preview -- --host`, open the
 
 ## Status
 
-M0 (project setup) is done. Next: M1 core library and the planner spike. See [docs/PLAN.md §7](docs/PLAN.md).
+Milestones M0–M8 are done (setup, pantry, recipes, planner, plan screen, shopping, recipe import, barcode scanning). Next: the MVP checkpoint (a real week with the family), then M9 receipt import. See [docs/PLAN.md §7](docs/PLAN.md).

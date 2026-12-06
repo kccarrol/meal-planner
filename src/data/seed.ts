@@ -44,10 +44,12 @@ export async function seedDatabase(
       await db.recipes.bulkPut(fresh);
       await db.recipeIngredients.bulkPut(library.recipeIngredients.filter((l) => freshIds.has(l.recipeId)));
       // Before library 4 a smoothie was a snack tagged 'smoothie': the user's own copies become smoothie recipes too.
-      await db.recipes.filter((r) => r.tags.includes('smoothie')).modify((r) => {
-        r.mealTypes = ['smoothie'];
-        r.tags = r.tags.filter((t) => t !== 'smoothie');
-      });
+      if (meta.starterLibraryVersion < 4) {
+        await db.recipes.filter((r) => r.tags.includes('smoothie')).modify((r) => {
+          r.mealTypes = ['smoothie'];
+          r.tags = r.tags.filter((t) => t !== 'smoothie');
+        });
+      }
       await db.meta.update('meta', { starterLibraryVersion: library.version });
     }
   });

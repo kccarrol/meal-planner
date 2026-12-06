@@ -4,12 +4,12 @@ import type {
 } from '../data/schema';
 import { defaultHouseRules, defaultVariety } from './defaults';
 import type { CostSettings } from '../domain/cost';
-import { addDays, dayName, daysBetween, weekdayOf } from '../domain/dates';
+import { addDays, daysBetween, weekdayOf } from '../domain/dates';
 import { hazardsForAge, recipeFacts } from '../domain/nutrition';
 import type { PackageMix } from '../domain/packages';
 import { isYoung, servingsFor, STAPLE, type Person } from '../domain/portions';
 import type { LunchOverride, Option, PlannerInput, SlotDef } from './types';
-import { guestNames, mealOff, partOfDayOff, planDays, weekPeople } from './weekPrefs';
+import { guestNames, mealOn, partOfDayOff, planDays, weekPeople } from './weekPrefs';
 
 export const HARD = 10_000;                 // cents per broken hard rule during search
 export const UNSAFE = 100_000;              // a leftover that isn't safe where it's eaten: worse than breaking any other rule
@@ -116,12 +116,12 @@ function buildSlots(s: Settings, people: Person[], start: ISODate, overrides: Re
     const wd = weekdayOf(date);
     const weekday = wd !== 'sat' && wd !== 'sun';
     const add = (mealType: MealType, group: Group, who: Person[], extra: Partial<SlotDef> = {}) => {
-      if (!who.length || mealOff(week, mealType, date)) return;
+      if (!who.length || !mealOn(week, mealType, day, date, s.dailySmoothie)) return;
       const key = `${day}:${mealType}${group === 'all' ? '' : ':' + group}`;
       slots.push({ key, day, date, mealType, group, people: who, daycare: false, order: day * 10 + SLOT_RANK[mealType], ...extra });
     };
     add('breakfast', 'all', people, weekday ? { capMin: s.caps.weekdayBreakfastMin } : {});
-    if (s.dailySmoothie) {
+    if (mealOn(week, 'smoothie', day, date, s.dailySmoothie)) {
       slots.push({ key: `${day}:smoothie`, day, date, mealType: 'snack', group: 'all', people, daycare: false, smoothie: true, order: day * 10 + 0.5 });
     }
     const sched = overrides[date] ?? s.lunchSchedule[wd] ?? [{ group: 'all', mode: 'home' }];
@@ -161,12 +161,12 @@ export function eligible(ctx: Ctx, r: Recipe, slot: SlotDef, asLeftover: boolean
   return ineligibleReason(ctx, r, slot, asLeftover) === undefined;
 }
 
+/** "a dinner", "a daycare lunch", "a lunch for the kids": a slot in words, without its day. */
 export function slotName(slot: SlotDef): string {
-  const day = dayName(slot.date);
-  if (slot.smoothie) return `${day}’s smoothie`;
-  if (slot.daycare) return `${day}’s daycare lunch`;
+  if (slot.smoothie) return 'a smoothie';
+  if (slot.daycare) return 'a daycare lunch';
   const who = slot.group === 'kids' ? ' for the kids' : slot.group === 'adults' ? ' for the adults' : '';
-  return `${day}’s ${slot.mealType}${who}`;
+  return `a ${slot.mealType}${who}`;
 }
 
 /** Plain-language reason a slot has no recipe at all, naming what it needs. */
@@ -235,8 +235,8 @@ export function prepare(input: PlannerInput): Ctx {
   const fromDay = input.fromDate ? Math.max(0, daysBetween(input.startDate, input.fromDate)) : 0;
   const slots = buildSlots(s, people, input.startDate, input.lunchOverrides ?? {}, input.week).filter((x) => x.day >= fromDay && !skip.has(x.key));
   const partialDays = new Set(input.skipSlots?.map((k) => Number(k.split(':')[0])).filter((d) => d >= fromDay) ?? []);
-  // a meal off or a night out: the planner can't see what's eaten instead, so the day isn't checked as a whole
-  for (let d = fromDay; d < days; d++) if (partOfDayOff(input.week, addDays(input.startDate, d))) partialDays.add(d);
+  // a meal not planned that day: the planner can't see what's eaten instead, so the day isn't checked as a whole
+  for (let d = fromDay; d < days; d++) if (partOfDayOff(input.week, d, addDays(input.startDate, d))) partialDays.add(d);
   const rules = s.houseRules ?? defaultHouseRules();
   const ctx: Ctx = {
     input, s, v: { ...defaultVariety(), ...s.variety }, people, personLabel, ingredients, recipes, lines, facts, slots,

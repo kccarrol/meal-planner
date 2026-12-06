@@ -4,32 +4,32 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRightIcon } from '../../components/icons';
-import { Banner, Button, Card, ChoiceCard, Chip, LinkButton, SectionTitle, SegmentedControl, StickyBar, Switch, Tag, TextField, useBusy } from '../../components/ui';
+import { Banner, Button, Card, ChoiceCard, Chip, LinkButton, SectionTitle, SegmentedControl, Stepper, StickyBar, Switch, Tag, TextField, useBusy } from '../../components/ui';
 import { db } from '../../data/db';
 import { todayISO, useIngredients, useSettings } from '../../data/hooks';
-import type { ISODate, MealType, Recipe, Settings } from '../../data/schema';
-import { listText, storeLists } from '../../data/shopping';
-import { addDays, daysBetween, shortDay, weekdayOf } from '../../domain/dates';
+import type { ISODate, Recipe, RecipeMeal, Settings } from '../../data/schema';
+import { listText, orDefaultStore, storeLists } from '../../data/shopping';
+import { addDays, daysBetween } from '../../domain/dates';
 import { formatCents } from '../../domain/money';
 import { acceptPlan, shuffleRest } from '../../planner/edits';
 import type { Pick } from '../../planner/picks';
 import { planForWeek, plansAround, type PlanRecords } from '../../planner/plans';
 import { answersFromPlan, planFromAnswers, planTargets, tidyWeek, type PlanTarget, type WeekAnswers } from '../../planner/walkthrough';
-import { MAX_GUESTS, MAX_PLAN_DAYS, MIN_PLAN_DAYS, planDays, WEEK_DAYS, weekPeople } from '../../planner/weekPrefs';
+import { MAX_GUESTS, MAX_PLAN_DAYS, mealCount, MIN_PLAN_DAYS, PLAN_MEALS, planDays, WEEK_DAYS, weekPeople } from '../../planner/weekPrefs';
 import { useRecipeCards } from '../recipes/useRecipes';
-import { fmtDate } from '../mealText';
+import { fmtDate, planSpan } from '../mealText';
 import { personNames } from './MealSheets';
 import { Making, PlanEditor, ShuffleButton } from './PlanScreen';
 
 const STEPS = ['This week', 'Dishes you want', 'Your plan', 'Shopping list'];
-const MEALS: { value: MealType; label: string }[] = [
-  { value: 'breakfast', label: 'Breakfast' }, { value: 'lunch', label: 'Lunch' }, { value: 'dinner', label: 'Dinner' }, { value: 'snack', label: 'Snacks' }
-];
+const COUNT_LABEL: Record<RecipeMeal, string> = { breakfast: 'Breakfasts', lunch: 'Lunches', dinner: 'Dinners', snack: 'Snacks', smoothie: 'Smoothies' };
+const ONE_LABEL: Record<RecipeMeal, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack', smoothie: 'Smoothie' };
 type PickType = Pick['mealType'];
-const PICK_LABEL: Record<PickType, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
+const PICK_LABEL: Record<PickType, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack', smoothie: 'Smoothie' };
 
-const dayChip = (d: ISODate) => `${shortDay(d)} ${Number(d.slice(8))}`;
-const hasDaycare = (s: Settings, d: ISODate) => (s.lunchSchedule[weekdayOf(d)] ?? []).some((g) => g.mode === 'daycare');
+/** How many of each meal the answers plan (one a day unless changed). */
+const countsOf = (w: WeekAnswers['week'], s: Settings) =>
+  Object.fromEntries(PLAN_MEALS.map((m) => [m, mealCount(w, m, s.dailySmoothie)])) as Record<RecipeMeal, number>;
 
 export function PlanWizard() {
   const settings = useSettings();
@@ -79,19 +79,14 @@ function Wizard({ settings, today, targets, startAt, initial, plans }: {
   useEffect(() => { top.current?.closest('main')?.scrollTo(0, 0); }, [step]);
 
   const length = planDays(a.week);
-  const days = useMemo(() => Array.from({ length }, (_, i) => addDays(a.startDate, i)), [a.startDate, length]);
+  const lastDay = addDays(a.startDate, length - 1);
   const people = weekPeople(settings, a.week);
-  const off = new Set(a.week.mealsOff ?? []);
-  const daycareDays = days.filter((d) => hasDaycare(settings, d) && d >= today);
-  const kidsHome = weekPeople(settings, { away: a.week.away }).some((p) => p.kind === 'child');
-  const showDaycare = daycareDays.length > 0 && kidsHome && !off.has('lunch');
-  /** What the planner gets: tidy answers, no daycare-closed days that can't matter. */
-  const inPlan = new Set(days);
+  const counts = countsOf(a.week, settings);
+  /** What the planner gets: tidy answers, every count spelled out (so the plan keeps them), picks on any day. */
   const final: WeekAnswers = {
-    ...a, week: tidyWeek({ ...a.week, noDinner: a.week.noDinner?.filter((d) => inPlan.has(d)) }),
-    daycareClosed: showDaycare ? a.daycareClosed.filter((d) => daycareDays.includes(d)) : [],
-    // a pick for a day the plan no longer covers goes on any day that suits it
-    picks: a.picks.filter((p) => !off.has(p.mealType)).map(({ date: _date, ...p }) => p)
+    ...a, week: tidyWeek({ ...a.week, counts, mealsOff: undefined, noDinner: a.week.noDinner?.filter((d) => d <= lastDay) }),
+    daycareClosed: a.daycareClosed.filter((d) => d <= lastDay),
+    picks: a.picks.filter((p) => counts[p.mealType] > 0).map(({ date: _date, ...p }) => p)
   };
   const key = JSON.stringify({ final, endBefore });
 
@@ -103,7 +98,7 @@ function Wizard({ settings, today, targets, startAt, initial, plans }: {
   // the plan is (re)made on arriving at step 3 with new answers; coming back unchanged keeps any swaps
   useEffect(() => { if (step === 2 && madeKey !== key && !busy) void make(); }, [step]);
 
-  const blockNext = step === 0 && (!people.length ? 'Someone has to be eating this week.' : off.size === MEALS.length ? 'Pick at least one meal to plan.' : null);
+  const blockNext = step === 0 && (!people.length ? 'Someone has to be eating this week.' : !PLAN_MEALS.some((m) => counts[m]) ? 'Plan at least one meal.' : null);
 
   return (
     <div ref={top} className="flex min-h-full flex-col">
@@ -113,7 +108,7 @@ function Wizard({ settings, today, targets, startAt, initial, plans }: {
           {step < 3 && <LinkButton to="/plan" variant="quiet" className="!min-h-9 !px-2 text-sm">Cancel</LinkButton>}
         </div>
         <h1 className="m-0 font-display text-[28px] font-bold leading-tight">{STEPS[step]}</h1>
-        <span className="text-[13px] text-muted">{fmtDate(a.startDate)} – {fmtDate(days[days.length - 1]!)}{length !== WEEK_DAYS ? ` · ${length} days` : ''}</span>
+        <span className="text-[13px] text-muted">{planSpan(a)}</span>
         <div className="mt-2 grid grid-cols-4 gap-1.5" aria-hidden>
           {STEPS.map((s, i) => <span key={s} className={`h-1.5 rounded-full ${i <= step ? 'bg-brand' : 'bg-line'}`} />)}
         </div>
@@ -123,12 +118,12 @@ function Wizard({ settings, today, targets, startAt, initial, plans }: {
         {step === 0 && (
           <>
             {targets.length > 1 && <WhichPlan targets={targets} chosen={ti} onChoose={choose} />}
-            <WeekStep a={a} setA={setA} settings={settings} days={days} daycareDays={showDaycare ? daycareDays : []} />
+            <WeekStep a={a} setA={setA} settings={settings} />
           </>
         )}
-        {step === 1 && <PicksStep a={a} setA={setA} />}
+        {step === 1 && <PicksStep a={a} setA={setA} counts={counts} />}
         {step === 2 && <ReviewStep settings={settings} today={today} start={a.startDate} notes={notes} busy={busy} run={run} made={madeKey === key} />}
-        {step === 3 && <ListStep start={a.startDate} end={days[days.length - 1]!} />}
+        {step === 3 && <ListStep start={a.startDate} />}
       </div>
 
       {error && <div className="mt-4"><Banner tone="orange" title={step === 2 ? 'The plan couldn’t be made' : 'That didn’t work'}>{error}</Banner></div>}
@@ -186,36 +181,33 @@ function WhichPlan({ targets, chosen, onChoose }: { targets: PlanTarget[]; chose
   );
 }
 
-function WeekStep({ a, setA, settings, days, daycareDays }: {
-  a: WeekAnswers; setA: (f: (x: WeekAnswers) => WeekAnswers) => void; settings: Settings; days: ISODate[]; daycareDays: ISODate[];
-}) {
+function WeekStep({ a, setA, settings }: { a: WeekAnswers; setA: (f: (x: WeekAnswers) => WeekAnswers) => void; settings: Settings }) {
   const names = personNames(settings);
   const household = weekPeople(settings);
   const away = new Set(a.week.away ?? []);
-  const off = new Set(a.week.mealsOff ?? []);
-  const noDinner = new Set(a.week.noDinner ?? []);
   const guests = a.week.guests ?? 0;
+  const length = planDays(a.week);
   const setWeek = (p: Partial<WeekAnswers['week']>) => setA((x) => ({ ...x, week: { ...x.week, ...p } }));
   const toggle = <T,>(arr: T[] | undefined, v: T) => (arr ?? []).includes(v) ? (arr ?? []).filter((y) => y !== v) : [...(arr ?? []), v];
   const eating = household.filter((p) => !away.has(p.id)).length + guests;
-  const dinners = off.has('dinner') ? 0 : days.filter((d) => !noDinner.has(d)).length;
-  const planned = MEALS.filter((m) => !off.has(m.value)).map((m) => m.label.toLowerCase());
+  const counts = countsOf(a.week, settings);
+  const total = PLAN_MEALS.reduce((t, m) => t + counts[m], 0);
 
   return (
     <>
-      <p className="mt-0 text-[15px] text-muted">Just for this week. Your usual week stays as it is in Settings.</p>
+      <p className="mt-0 text-[15px] text-muted">Just for this plan. Your usual week stays as it is in Settings.</p>
 
       <SectionTitle>How long</SectionTitle>
       <label className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-line bg-surface px-3.5 py-2 shadow-card">
         <span className="flex flex-col">
-          <span className="text-[15px]">Plan through</span>
-          <span className="text-[13px] text-muted">Fewer days if you’re away; up to two weeks if you shop less often.</span>
+          <span className="text-[15px]">Plan for</span>
+          <span className="text-[13px] text-muted">Until your next shopping trip: up to two weeks.</span>
         </span>
-        <select value={days.length} aria-label="Plan through"
+        <select value={length} aria-label="Plan for"
           onChange={(e) => setWeek({ days: Number(e.target.value) })}
           className="min-h-11 rounded-2xl border border-control bg-surface px-3 text-[16px] text-ink">
           {Array.from({ length: MAX_PLAN_DAYS - MIN_PLAN_DAYS + 1 }, (_, i) => MIN_PLAN_DAYS + i).map((n) => (
-            <option key={n} value={n}>{fmtDate(addDays(a.startDate, n - 1))} · {n === WEEK_DAYS ? 'a week' : n === MAX_PLAN_DAYS ? 'two weeks' : `${n} days`}</option>
+            <option key={n} value={n}>{n === WEEK_DAYS ? 'A week' : n === MAX_PLAN_DAYS ? 'Two weeks' : `${n} days`}</option>
           ))}
         </select>
       </label>
@@ -226,50 +218,23 @@ function WeekStep({ a, setA, settings, days, daycareDays }: {
           <Chip key={p.id} selected={!away.has(p.id)} onToggle={() => setWeek({ away: toggle(a.week.away, p.id) })}>{names.get(p.id) ?? p.id}</Chip>
         ))}
       </div>
-      <Card className="mt-3 flex min-h-14 items-center justify-between gap-3 px-3.5 py-2">
-        <span className="flex flex-col">
-          <span className="text-[15px]">Guests</span>
-          <span className="text-[13px] text-muted">Planned as adults, at every meal</span>
-        </span>
-        <span className="flex items-center gap-2">
-          <Button aria-label="Fewer guests" className="!h-11 !w-11 !px-0" disabled={!guests} onClick={() => setWeek({ guests: guests - 1 })}>−</Button>
-          <span className="w-6 text-center font-display text-lg font-semibold tabular-nums" data-testid="guests">{guests}</span>
-          <Button aria-label="More guests" className="!h-11 !w-11 !px-0" disabled={guests >= MAX_GUESTS} onClick={() => setWeek({ guests: guests + 1 })}>+</Button>
-        </span>
+      <Card className="mt-3">
+        <Stepper label="Guests" hint="Planned as adults, at every meal" value={guests} max={MAX_GUESTS} testId="guests"
+          onChange={(v) => setWeek({ guests: v })} />
       </Card>
 
       <SectionTitle>Meals to plan</SectionTitle>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Meals to plan">
-        {MEALS.map((m) => (
-          <Chip key={m.value} selected={!off.has(m.value)} onToggle={() => setWeek({ mealsOff: toggle(a.week.mealsOff, m.value) })}>{m.label}</Chip>
-        ))}
-      </div>
-      {off.size > 0 && off.size < MEALS.length && (
-        <p className="mb-0 mt-2 text-[13px] text-muted">Meals you turn off aren’t planned or shopped for. The planner then can’t check the whole day’s calories and fruit and veg, so keep an eye on those yourself.</p>
-      )}
-
-      {!off.has('dinner') && (
-        <>
-          <SectionTitle>Nights off from cooking</SectionTitle>
-          <p className="mb-2 mt-0 text-[13px] text-muted">Eating out, takeout or at friends’: no dinner is planned.</p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Nights off from cooking">
-            {days.map((d) => (
-              <Chip key={d} selected={noDinner.has(d)} onToggle={() => setWeek({ noDinner: toggle(a.week.noDinner, d) })}>{dayChip(d)}</Chip>
-            ))}
-          </div>
-        </>
-      )}
-
-      {daycareDays.length > 0 && (
-        <>
-          <SectionTitle>Daycare closed</SectionTitle>
-          <p className="mb-2 mt-0 text-[13px] text-muted">The kids eat lunch at home with everyone on these days.</p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Daycare closed">
-            {daycareDays.map((d) => (
-              <Chip key={d} selected={a.daycareClosed.includes(d)} onToggle={() => setA((x) => ({ ...x, daycareClosed: toggle(x.daycareClosed, d) }))}>{dayChip(d)}</Chip>
-            ))}
-          </div>
-        </>
+      <p className="mb-2 mt-0 text-[13px] text-muted">Each one feeds everyone eating. Fewer than one a day if you’ll eat out or have leftovers of your own.</p>
+      <Card className="divide-y divide-line-soft" >
+        <div role="group" aria-label="Meals to plan" className="divide-y divide-line-soft">
+          {PLAN_MEALS.map((m) => (
+            <Stepper key={m} label={COUNT_LABEL[m]} value={counts[m]} max={length} testId={`count-${m}`}
+              onChange={(v) => setWeek({ counts: { ...counts, [m]: v } })} />
+          ))}
+        </div>
+      </Card>
+      {PLAN_MEALS.some((m) => m !== 'smoothie' && counts[m] < length) && (
+        <p className="mb-0 mt-2 text-[13px] text-muted">With fewer meals than days, the planner can’t check every day’s calories and fruit and veg, so keep an eye on those yourself.</p>
       )}
 
       <SectionTitle>Budget</SectionTitle>
@@ -280,7 +245,7 @@ function WeekStep({ a, setA, settings, days, daycareDays }: {
 
       <p className="mb-0 mt-4 text-[13px] text-muted" data-testid="week-summary">
         {eating === 0 ? 'Nobody is eating yet.'
-          : `${days.length} days · ${eating} ${eating === 1 ? 'person' : 'people'} · ${planned.length ? planned.join(', ') : 'no meals'}${planned.includes('dinner') ? ` · ${dinners} ${dinners === 1 ? 'dinner' : 'dinners'} to cook` : ''}`}
+          : `${eating} ${eating === 1 ? 'person' : 'people'} · ${total} ${total === 1 ? 'meal' : 'meals'}${total ? `: ${PLAN_MEALS.filter((m) => counts[m]).map((m) => `${counts[m]} ${(counts[m] === 1 ? ONE_LABEL[m] : COUNT_LABEL[m]).toLowerCase()}`).join(', ')}` : ''}`}
       </p>
     </>
   );
@@ -288,10 +253,9 @@ function WeekStep({ a, setA, settings, days, daycareDays }: {
 
 // ---------------------------------------------------------------- step 2: dishes you want
 
-function PicksStep({ a, setA }: { a: WeekAnswers; setA: (f: (x: WeekAnswers) => WeekAnswers) => void }) {
+function PicksStep({ a, setA, counts }: { a: WeekAnswers; setA: (f: (x: WeekAnswers) => WeekAnswers) => void; counts: Record<RecipeMeal, number> }) {
   const cards = useRecipeCards();
-  const off = new Set(a.week.mealsOff ?? []);
-  const types = (['dinner', 'lunch', 'breakfast'] as const).filter((t) => !off.has(t));
+  const types = (['dinner', 'lunch', 'breakfast', 'snack', 'smoothie'] as const).filter((t) => counts[t] > 0);
   const [type, setType] = useState<PickType>(types[0] ?? 'dinner');
   const [q, setQ] = useState('');
   const byId = useMemo(() => new Map((cards ?? []).map((c) => [c.recipe.id, c])), [cards]);
@@ -306,11 +270,11 @@ function PicksStep({ a, setA }: { a: WeekAnswers; setA: (f: (x: WeekAnswers) => 
   }, [cards, q, type, a.picks]);
 
   if (!types.length) {
-    return <p className="mt-0 text-[15px] text-muted">There’s nothing to pick: only snacks are planned this week. Tap “Make my plan”.</p>;
+    return <p className="mt-0 text-[15px] text-muted">There’s nothing to pick: no meals are planned. Go back a step.</p>;
   }
   const add = (r: Recipe) => setA((x) => ({ ...x, picks: [...x.picks, { recipeId: r.id, mealType: type }] }));
   const remove = (i: number) => setA((x) => ({ ...x, picks: x.picks.filter((_, j) => j !== i) }));
-  const shown = a.picks.map((p, i) => ({ p, i })).filter(({ p }) => !off.has(p.mealType));
+  const shown = a.picks.map((p, i) => ({ p, i })).filter(({ p }) => counts[p.mealType] > 0);
 
   return (
     <>
@@ -319,7 +283,7 @@ function PicksStep({ a, setA }: { a: WeekAnswers; setA: (f: (x: WeekAnswers) => 
       {shown.length > 0 && (
         <>
           <SectionTitle>Your picks ({shown.length})</SectionTitle>
-          <Card className="divide-y divide-line-soft">
+          <Card>
             <ul className="m-0 list-none p-0" aria-label="Your picks">
               {shown.map(({ p, i }) => {
                 const r = byId.get(p.recipeId)?.recipe;
@@ -342,7 +306,7 @@ function PicksStep({ a, setA }: { a: WeekAnswers; setA: (f: (x: WeekAnswers) => 
 
       <SectionTitle>Add a dish</SectionTitle>
       {types.length > 1 && (
-        <div className="mb-3"><SegmentedControl label="Meal" value={type} options={types.map((t) => ({ value: t, label: PICK_LABEL[t] }))} onChange={setType} /></div>
+        <div className="mb-3 overflow-x-auto"><SegmentedControl label="Meal" size="sm" value={type} options={types.map((t) => ({ value: t, label: PICK_LABEL[t] }))} onChange={setType} /></div>
       )}
       <TextField label="Search recipes" placeholder={type === 'dinner' ? 'e.g. chili, chicken, pasta' : 'Search by name'} value={q} onChange={(e) => setQ(e.target.value)} />
       <p className="mb-2 mt-3 text-[13px] text-muted">{q ? `${hits.length ? 'Matches' : 'No matches'}` : 'Favorites and most made'}</p>
@@ -387,7 +351,7 @@ function ReviewStep({ settings, today, start, notes, busy, run, made }: {
           </Banner>
         </div>
       )}
-      <PlanEditor r={r} recipes={recipes} settings={settings} today={today} busy={busy} run={run} layout="list" />
+      <PlanEditor r={r} recipes={recipes} settings={settings} today={today} busy={busy} run={run} />
     </>
   );
 }
@@ -414,19 +378,19 @@ function ReviewBar({ start, today, busy, made, onBack, run, onDone }: {
 
 // ---------------------------------------------------------------- step 4: the shopping list
 
-function ListStep({ start, end }: { start: ISODate; end: ISODate }) {
+function ListStep({ start }: { start: ISODate }) {
   const ings = useIngredients();
   const data = useLiveQuery(async () => ({ r: await planForWeek(db, start), stores: await db.stores.orderBy('sortOrder').toArray() }), [start]);
   const [copied, setCopied] = useState<string | null>(null);
   const lists = useMemo(() => {
     if (!data?.r || !ings) return [];
-    return storeLists(data.r.shopping, ings.byId, data.stores.length ? data.stores : [{ id: 'store', name: 'Store', sortOrder: 0 }]);
+    return storeLists(data.r.shopping, ings.byId, orDefaultStore(data.stores));
   }, [data, ings]);
   if (!data || !ings) return null;
   if (!data.r) return <Banner tone="orange" title="The plan is gone">Go back to the week plan and make a new one.</Banner>;
   const total = lists.reduce((t, l) => t + l.totalCents, 0);
   const count = lists.reduce((t, l) => t + l.aisles.reduce((n, x) => n + x.rows.length, 0), 0);
-  const text = listText(lists, `Groceries for ${fmtDate(start)} – ${fmtDate(end)}`);
+  const text = listText(lists, 'Groceries');
   const share = async () => {
     try {
       if (navigator.share) { await navigator.share({ title: 'Shopping list', text }); setCopied('Shared'); return; }

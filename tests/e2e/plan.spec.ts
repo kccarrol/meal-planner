@@ -2,8 +2,6 @@ import { expect, test, type Page } from '@playwright/test';
 import { completeSetup } from './helpers';
 
 const sheet = (page: Page) => page.getByRole('dialog');
-const mealTitle = async (page: Page, key: string) =>
-  (await page.getByTestId(`meal-${key}`).locator('span.font-semibold').first().textContent())!;
 
 test('plan a week, keep and swap meals, shuffle the rest, and approve it', async ({ page }) => {
   test.setTimeout(90_000);
@@ -14,24 +12,26 @@ test('plan a week, keep and swap meals, shuffle the rest, and approve it', async
   await expect(page.getByTestId('plan-cash')).toContainText(/\$\d+\.\d\d groceries/, { timeout: 30_000 });
   await expect(page.getByText(/Health: (Great|Good|Fair|Needs work)/)).toBeVisible();
 
-  // 7 day cards; the first is open
-  const days = page.getByRole('main').locator('button[aria-expanded]');
-  await expect(days).toHaveCount(7);
-  await expect(days.first()).toHaveAttribute('aria-expanded', 'true');
+  // The plan is a list of meals by kind, no days: 7 of each meal
+  await expect(page.getByRole('main').locator('button[aria-expanded]')).toHaveCount(0);
+  const dinners = page.getByRole('region', { name: 'Dinners' });
+  await expect(dinners.getByRole('heading')).toHaveText('Dinners · 7');
+  await expect(page.getByRole('region', { name: 'Breakfasts' }).getByRole('heading')).toHaveText('Breakfasts · 7');
 
-  // Keep the first dinner
-  const dinner = await mealTitle(page, '0:dinner');
-  await page.getByTestId('meal-0:dinner').click();
+  // Keep a dinner
+  const dinnerRow = dinners.getByRole('button').first();
+  const dinner = (await dinnerRow.locator('span.font-semibold').first().textContent())!;
+  await dinnerRow.click();
   await expect(sheet(page).getByRole('heading', { name: dinner })).toBeVisible();
   await expect(sheet(page)).toContainText('Who eats what');
   await sheet(page).getByRole('button', { name: 'Keep this' }).click();
   await expect(sheet(page).getByRole('button', { name: '✓ Kept' })).toBeVisible();
   await sheet(page).getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByTestId('meal-0:dinner')).toContainText('Kept');
+  await expect(dinners.getByRole('button').filter({ hasText: dinner }).filter({ hasText: 'Kept' })).toHaveCount(1);
 
-  // Swap the first breakfast: alternatives are priced against the plan
-  const before = await page.getByTestId('plan-cash').textContent();
-  await page.getByTestId('meal-0:breakfast').click();
+  // Swap a breakfast: alternatives are priced against the plan
+  const breakfasts = page.getByRole('region', { name: 'Breakfasts' });
+  await breakfasts.getByRole('button').first().click();
   await sheet(page).getByRole('button', { name: 'Swap' }).click();
   const choices = page.getByRole('radiogroup', { name: 'Other meals' }).getByRole('radio');
   await expect(choices.first()).toBeVisible({ timeout: 15_000 });
@@ -39,18 +39,16 @@ test('plan a week, keep and swap meals, shuffle the rest, and approve it', async
   const pick = (await choices.first().locator('span.font-semibold').first().textContent())!.replace(' (leftovers)', '');
   await choices.first().click();
   await page.getByRole('button', { name: 'Use this meal' }).click();
-  await expect(page.getByTestId('meal-0:breakfast')).toContainText(pick);
-  await expect(page.getByTestId('meal-0:breakfast')).toContainText('Kept');
-  expect(before).toBeTruthy();
+  await expect(breakfasts.getByRole('button').filter({ hasText: pick }).filter({ hasText: 'Kept' })).toHaveCount(1, { timeout: 15_000 });
 
   // Shuffle the rest: kept meals stay
   await page.getByRole('button', { name: 'Shuffle the rest' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Shuffling' })).toBeHidden({ timeout: 30_000 });
-  await expect(page.getByTestId('meal-0:dinner')).toContainText(dinner);
-  await expect(page.getByTestId('meal-0:breakfast')).toContainText(pick);
+  await expect(dinners.getByRole('button').filter({ hasText: dinner }).filter({ hasText: 'Kept' })).toHaveCount(1);
+  await expect(breakfasts.getByRole('button').filter({ hasText: pick }).filter({ hasText: 'Kept' })).toHaveCount(1);
 
   // Recipe opens and comes back to the plan
-  await page.getByTestId('meal-0:dinner').click();
+  await dinners.getByRole('button').filter({ hasText: dinner }).click();
   await sheet(page).getByRole('link', { name: 'Recipe' }).click();
   await expect(page.getByRole('heading', { level: 1, name: dinner })).toBeVisible();
   await page.getByRole('link', { name: '‹ Plan' }).click();

@@ -25,6 +25,9 @@ export function packagesText(item: ShoppingItem, ing: Ingredient): string {
   }).join(' + ');
 }
 
+/** The household's stores, or one plain "Store" before any are set up. */
+export const orDefaultStore = (stores: Store[]): Store[] => (stores.length ? stores : [{ id: 'store', name: 'Store', sortOrder: 0 }]);
+
 export const itemCents = (i: ShoppingItem) => i.actualCents ?? i.estCents;
 
 /** The list for each store that has something on it, aisles in the store's order, then extras. */

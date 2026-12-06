@@ -3,6 +3,7 @@
 import type { MealPlannerDB } from '../data/db';
 import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem, Weekday, WeekPrefs } from '../data/schema';
 import { newId } from '../data/ids';
+import { orDefaultStore } from '../data/shopping';
 import { addDays, weekStart, weekdayOf } from '../domain/dates';
 import { withSettingsDefaults } from './defaults';
 import { isUsualWeek, planDays, planLastDay, WEEK_DAYS } from './weekPrefs';
@@ -44,7 +45,7 @@ export async function buildPlannerInput(db: MealPlannerDB, o: PlanOptions): Prom
       settings: tightSettings(withSettingsDefaults(row.value), o.tightWeek),
       ingredients, recipes, recipeIngredients,
       inventory: inventory.filter((l) => l.qtyBase > 0 || l.status !== undefined),
-      prices, stores: stores.length ? stores : [{ id: 'store', name: 'Store', sortOrder: 0 }], ratings,
+      prices, stores: orDefaultStore(stores), ratings,
       locked: lockedOptions(o.locked ?? []),
       lunchOverrides: o.lunchOverrides ?? {},
       ...(isUsualWeek(o.week) ? {} : { week: o.week }),
@@ -127,7 +128,7 @@ export function toRecords(
       wastePenaltyCents: e.wastePenaltyCents, healthPenaltyCents: e.healthPenaltyCents, healthAvg, score: e.score
     },
     warnings: e.warnings,
-    blockingRules: e.violations.map((v) => v.message),
+    blockingRules: [...new Set(e.violations.map((v) => v.message))],     // the same rule can break at several meals
     createdAt: new Date().toISOString(),
     ...extra
   };
@@ -164,11 +165,13 @@ export function runPlanner(input: PlannerInput): Promise<PlanResult> {
   });
 }
 
-/** Makes this week's plan from the database and saves it as a draft. */
-export async function generatePlan(db: MealPlannerDB, o: PlanOptions): Promise<{ records: PlanRecords; result: PlanResult }> {
+/** Makes this week's plan from the database and saves it (as a draft, unless `extra` says otherwise). */
+export async function generatePlan(
+  db: MealPlannerDB, o: PlanOptions, extra: Partial<MealPlan> = {}
+): Promise<{ records: PlanRecords; result: PlanResult }> {
   const input = await buildPlannerInput(db, o);
   const result = await runPlanner(input);
-  const records = toRecords(input, result, newId(), o.tightWeek ? { tightWeek: true } : {});
+  const records = toRecords(input, result, newId(), { ...(o.tightWeek ? { tightWeek: true } : {}), ...extra });
   await savePlan(db, records);
   return { records, result };
 }

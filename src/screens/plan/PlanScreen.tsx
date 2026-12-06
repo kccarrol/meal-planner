@@ -1,5 +1,5 @@
-// Week plan (DESIGN §4, M5b): one money number, a day card per day, and each meal's Swap · Keep this · Recipe.
-// "Shuffle the rest" re-plans around kept meals; "Looks good" makes it the week's plan. Sunday prep is a view of it.
+// Week plan (DESIGN §4, M5b): one money number, the plan's meals by kind, and each meal's Swap · Keep this · Recipe.
+// "Shuffle the rest" re-plans around kept meals; "Looks good" makes it the plan to shop for. Prep ahead is a view of it.
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -10,17 +10,13 @@ import { Banner, Button, Card, LinkButton, SectionTitle, StickyBar, Switch, useB
 import { db } from '../../data/db';
 import { todayISO, useSettings } from '../../data/hooks';
 import type { ISODate, PlannedMeal, PlanTotals, Recipe, Settings } from '../../data/schema';
-import { weekdayOf } from '../../domain/dates';
 import { healthWord } from '../../domain/health';
 import { formatCents } from '../../domain/money';
 import { acceptPlan, setKept, setTightWeek, shuffleRest, swapMeal } from '../../planner/edits';
-import type { LunchOverride } from '../../planner/engine';
 import { generatePlan, nextPlanStart, plansAround, type PlanRecords } from '../../planner/plans';
-import { dayList, sundayPreps } from '../../planner/prep';
-import { changeLunches } from '../../planner/week';
-import { planLastDay } from '../../planner/weekPrefs';
-import { fmtDate, mealOrder, servingsText } from '../mealText';
-import { DayCard } from './DayCard';
+import { sundayPreps } from '../../planner/prep';
+import { planDays, planLastDay, WEEK_DAYS } from '../../planner/weekPrefs';
+import { planSpan, servingsText } from '../mealText';
 import { MealList } from './MealList';
 import { MealSheet, personNames, SwapSheet } from './MealSheets';
 
@@ -47,12 +43,12 @@ export function PlanScreen() {
   if (!current) {
     return (
       <>
-        <ScreenHeader eyebrow={`From ${fmtDate(newStart)}`} title="Week plan" action={busy ? undefined : <NewPlanLink />} />
+        <ScreenHeader title="Week plan" action={busy ? undefined : <NewPlanLink />} />
         {busy ? <Making /> : (
           <EmptyState title="No plan yet">
             <p className="m-0 mb-3">A few quick questions about this week (who’s home, nights out, dishes you want), then the planner picks the rest from your recipes, using what you have first and spending as little as it can.</p>
             <div className="flex flex-col gap-2">
-              <LinkButton to="/plan/new" variant="primary" block>Plan the week from {fmtDate(newStart)}</LinkButton>
+              <LinkButton to="/plan/new" variant="primary" block>Plan my meals</LinkButton>
               <Button block onClick={() => void run('Making your plan', () => generatePlan(db, { startDate: newStart }))}>
                 Skip the questions · plan my usual week
               </Button>
@@ -67,9 +63,9 @@ export function PlanScreen() {
   const planId = current.plan.id;
   return (
     <>
-      <ScreenHeader eyebrow={`${fmtDate(current.plan.startDate)} – ${fmtDate(planLastDay(current.plan))}`} title="Week plan"
+      <ScreenHeader eyebrow={planSpan(current.plan)} title="Week plan"
         action={busy ? undefined : <NewPlanLink />} />
-      <PlanEditor r={current} recipes={recipes} settings={settings} today={today} busy={busy} run={run} />
+      <PlanEditor r={current} recipes={recipes} settings={settings} today={today} busy={busy} run={run} prep />
       {error && <div className="mt-3"><Banner tone="orange" title="That didn’t work">{error}</Banner></div>}
 
       <StickyBar status={busy}>
@@ -108,11 +104,11 @@ export function ShuffleButton({ disabled, onClick }: { disabled: boolean; onClic
  * A week's plan with everything that changes it in place: open a meal (Swap · Keep this · Recipe), tight week and a
  * day's lunches. Used by the Plan screen and the "Plan a week" walkthrough; the caller owns the action bar.
  */
-export function PlanEditor({ r, recipes, settings, today, busy, run, layout = 'days' }: {
+export function PlanEditor({ r, recipes, settings, today, busy, run, prep = false }: {
   r: PlanRecords; recipes: Map<string, Recipe>; settings: Settings; today: ISODate; busy: string | null;
   run: (what: string, f: () => Promise<unknown>) => Promise<void>;
-  /** 'days': a card per day (Plan screen). 'list': the week's meals by kind, in no order of days (walkthrough). */
-  layout?: 'days' | 'list';
+  /** Show what to make ahead (the Plan screen; the walkthrough leaves it out). */
+  prep?: boolean;
 }) {
   const [openMeal, setOpenMeal] = useState<string | null>(null);   // meal id
   const [swapFor, setSwapFor] = useState<string | null>(null);     // meal id
@@ -122,10 +118,9 @@ export function PlanEditor({ r, recipes, settings, today, busy, run, layout = 'd
   return (
     <>
       <PlanView
-        r={r} recipes={recipes} settings={settings} today={today} busy={!!busy} layout={layout}
+        r={r} recipes={recipes} settings={settings} busy={!!busy} prep={prep}
         onOpen={setOpenMeal}
         onTight={(v) => void run('Re-planning for a tight week', () => setTightWeek(db, planId, v, today))}
-        onLunches={(date, l) => void run('Re-planning that day’s lunches', () => changeLunches(db, planId, date, l, today))}
       />
       <MealSheet
         meal={meal} recipe={meal?.recipeId ? recipes.get(meal.recipeId) : undefined} names={personNames(settings, r.plan.week)}
@@ -156,19 +151,11 @@ export function Making() {
   );
 }
 
-function PlanView({ r, recipes, settings, today, busy, layout, onOpen, onTight, onLunches }: {
-  r: PlanRecords; recipes: Map<string, Recipe>; settings: Settings; today: ISODate; busy: boolean; layout: 'days' | 'list';
-  onOpen: (mealId: string) => void; onTight: (v: boolean) => void; onLunches: (date: ISODate, l: LunchOverride | null) => void;
+function PlanView({ r, recipes, settings, busy, prep, onOpen, onTight }: {
+  r: PlanRecords; recipes: Map<string, Recipe>; settings: Settings; busy: boolean; prep: boolean;
+  onOpen: (mealId: string) => void; onTight: (v: boolean) => void;
 }) {
-  const days = useMemo(() => {
-    const by = new Map<ISODate, PlannedMeal[]>();
-    for (const m of [...r.meals].sort((a, b) => a.date.localeCompare(b.date) || mealOrder(a) - mealOrder(b))) by.set(m.date, [...(by.get(m.date) ?? []), m]);
-    return [...by.entries()];
-  }, [r.meals]);
   const blocking = r.plan.blockingRules ?? [];
-  const title = (m: PlannedMeal) => (m.recipeId ? recipes.get(m.recipeId)?.title : undefined) ?? 'A meal';
-  const openDay = today > r.plan.startDate ? today : r.plan.startDate;
-
   return (
     <div className="flex flex-col gap-3">
       {blocking.length > 0 && (
@@ -179,39 +166,28 @@ function PlanView({ r, recipes, settings, today, busy, layout, onOpen, onTight, 
           </span>
         </Banner>
       )}
-      {r.plan.totals && <WeekCost totals={r.plan.totals} healthWeightCentsPerDay={settings.healthWeightCentsPerDay} />}
+      {r.plan.totals && <WeekCost totals={r.plan.totals} days={planDays(r.plan.week)} healthWeightCentsPerDay={settings.healthWeightCentsPerDay} />}
       {(r.plan.warnings ?? []).map((w) => <Banner key={w} tone="info" title={w.startsWith('Top up') ? 'Partway through' : 'Before you shop'}>{w}.</Banner>)}
       <Card className="px-4 py-1.5">
         <Switch label="Tight week" hint="Spend the least at the till, even if bigger packs would save later"
           checked={!!r.plan.tightWeek} onChange={(v) => !busy && onTight(v)} />
       </Card>
-
-      {layout === 'list' ? <MealList meals={r.meals} recipes={recipes} onOpen={onOpen} /> : (<>
-      <SectionTitle>The week</SectionTitle>
-      <div className="flex flex-col gap-2.5">
-        {days.map(([date, meals]) => (
-          <DayCard key={date} date={date} meals={meals} title={title} onOpen={onOpen}
-            defaultOpen={date === openDay} past={date < today}
-            override={r.plan.overrides[date]} usual={settings.lunchSchedule[weekdayOf(date)]}
-            onLunches={date >= today && !busy ? (l) => onLunches(date, l) : undefined} />
-        ))}
-      </div>
-
-      <SundayPrep meals={r.meals} recipes={recipes} startDate={r.plan.startDate} lastDay={planLastDay(r.plan)} />
-      </>)}
+      <MealList meals={r.meals} recipes={recipes} onOpen={onOpen} />
+      {prep && <PrepAhead meals={r.meals} recipes={recipes} startDate={r.plan.startDate} lastDay={planLastDay(r.plan)} />}
     </div>
   );
 }
 
 /** The one money number, and how it's worked out. */
-function WeekCost({ totals: t, healthWeightCentsPerDay }: { totals: PlanTotals; healthWeightCentsPerDay: number }) {
+function WeekCost({ totals: t, days, healthWeightCentsPerDay }: { totals: PlanTotals; days: number; healthWeightCentsPerDay: number }) {
   const usedPantry = t.pantryUsedCents >= 50;
+  const span = days === WEEK_DAYS ? 'This week' : days === 2 * WEEK_DAYS ? 'These two weeks' : `These ${days} days`;
   return (
     <>
-      <section aria-label="This week" className="relative overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to px-5 py-5 text-on-brand shadow-hero">
+      <section aria-label={span} className="relative overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to px-5 py-5 text-on-brand shadow-hero">
         <span aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/25" />
         <span aria-hidden className="pointer-events-none absolute -bottom-16 right-12 h-32 w-32 rounded-full bg-white/15" />
-        <p className="relative m-0 text-[13px] font-semibold uppercase tracking-[0.06em] text-on-brand-muted">This week</p>
+        <p className="relative m-0 text-[13px] font-semibold uppercase tracking-[0.06em] text-on-brand-muted">{span}</p>
         <p className="relative m-0 mt-1 font-display text-[30px] font-bold leading-tight" data-testid="plan-cash">{formatCents(t.cashCents)} groceries</p>
         <p className="relative m-0 mt-1 text-[15px] text-on-brand-muted">
           {usedPantry ? `Used ${formatCents(t.pantryUsedCents)} of food you had · ` : ''}Health: {healthWord(t.healthAvg)}
@@ -221,7 +197,7 @@ function WeekCost({ totals: t, healthWeightCentsPerDay }: { totals: PlanTotals; 
         <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold text-brand-text">How is this worked out?</summary>
         <div className="flex flex-col gap-2 pb-3 text-sm leading-relaxed text-muted">
           <p className="m-0">{formatCents(t.cashCents)} is what the shopping list should cost at the till, from the prices you’ve entered or our estimates.</p>
-          {t.creditCents > 0 && <p className="m-0">Some of it buys bigger packs that will still be good next week, so this week’s food really costs about {formatCents(t.trueCostCents)}.</p>}
+          {t.creditCents > 0 && <p className="m-0">Some of it buys bigger packs that will still be good next week, so this food really costs about {formatCents(t.trueCostCents)}.</p>}
           {usedPantry && <p className="m-0">It also uses {formatCents(t.pantryUsedCents)} of food you already had, starting with what goes off soonest.</p>}
           <p className="m-0">The planner looks for the cheapest week that keeps everyone in their calorie range with fruit and vegetables every day, follows your house rules, and isn’t too samey. It will spend up to {formatCents(healthWeightCentsPerDay)} a day more for a healthier week.</p>
         </div>
@@ -230,32 +206,32 @@ function WeekCost({ totals: t, healthWeightCentsPerDay }: { totals: PlanTotals; 
   );
 }
 
-/** What to make ahead on Sunday (smoothie packs, packed lunches, batch dishes). Nothing shows when there's nothing to prep. */
-function SundayPrep({ meals, recipes, startDate, lastDay }: { meals: PlannedMeal[]; recipes: Map<string, Recipe>; startDate: ISODate; lastDay: ISODate }) {
+/** What to make ahead on prep day (smoothie packs, packed lunches, batch dishes). Nothing shows when there's nothing to prep. */
+function PrepAhead({ meals, recipes, startDate, lastDay }: { meals: PlannedMeal[]; recipes: Map<string, Recipe>; startDate: ISODate; lastDay: ISODate }) {
   const preps = useMemo(() => sundayPreps(meals, recipes, startDate, lastDay), [meals, recipes, startDate, lastDay]);
   if (!preps.length) return null;
   return (
     <>
-      <SectionTitle>Sunday prep</SectionTitle>
+      <SectionTitle>Prep ahead</SectionTitle>
       <div className="flex flex-col gap-2.5">
-      {preps.map((prep) => (
-      <Card key={prep.sunday} className="divide-y divide-line-soft">
-        <p className="m-0 px-4 py-3 text-sm text-muted">Make these on {fmtDate(prep.sunday)} so weekday mornings and packed lunches are quick.</p>
-        <ul className="m-0 list-none p-0" aria-label={preps.length > 1 ? `Sunday prep, ${fmtDate(prep.sunday)}` : 'Sunday prep'}>
-          {prep.items.map((it) => (
-            <li key={it.recipeId} className="flex min-h-14 items-center justify-between gap-3 border-t border-line-soft px-4 py-2.5">
-              <span className="flex min-w-0 flex-col">
-                <Link to={`/recipes/${encodeURIComponent(it.recipeId)}`} state={{ back: '/plan' }} className="text-[15px] font-semibold text-ink no-underline">{it.title}</Link>
-                <span className="text-[13px] text-muted">
-                  {it.why === 'smoothie packs' ? 'Freezer packs' : it.why === 'packed lunch' ? 'Packed lunch' : 'Make ahead'} for {dayList(it.dates)}
-                </span>
-              </span>
-              <span className="shrink-0 text-[13px] font-semibold tabular-nums">{servingsText(it.servings)}</span>
-            </li>
-          ))}
-        </ul>
-      </Card>
-      ))}
+        {preps.map((prep, i) => (
+          <Card key={prep.sunday} className="divide-y divide-line-soft">
+            <p className="m-0 px-4 py-3 text-sm text-muted">
+              {preps.length > 1 ? `Prep session ${i + 1}: make` : 'Make'} these ahead so busy mornings and packed lunches are quick.
+            </p>
+            <ul className="m-0 list-none divide-y divide-line-soft p-0" aria-label={preps.length > 1 ? `Prep ahead, session ${i + 1}` : 'Prep ahead'}>
+              {prep.items.map((it) => (
+                <li key={it.recipeId} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5">
+                  <span className="flex min-w-0 flex-col">
+                    <Link to={`/recipes/${encodeURIComponent(it.recipeId)}`} state={{ back: '/plan' }} className="text-[15px] font-semibold text-ink no-underline">{it.title}</Link>
+                    <span className="text-[13px] text-muted">{it.why === 'smoothie packs' ? 'Freezer packs' : it.why === 'packed lunch' ? 'Packed lunches' : 'Make ahead'}</span>
+                  </span>
+                  <span className="shrink-0 text-[13px] font-semibold tabular-nums">{servingsText(it.servings)}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ))}
       </div>
     </>
   );

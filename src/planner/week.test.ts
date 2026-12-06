@@ -9,7 +9,7 @@ import { defaultSettings } from './defaults';
 import { acceptPlan, swapChoices, swapMeal, underWay } from './edits';
 import { generatePlan, loadPlan } from './plans';
 import {
-  autoComplete, changeLunches, confirmWeek, refreshList, replanFromToday, setOutcome, weekToCheck
+  changeLunches, confirmWeek, refreshList, replanFromToday, setOutcome, weekToCheck
 } from './week';
 
 const week = '2026-12-05';
@@ -130,26 +130,21 @@ describe('cooking', () => {
     expect(used).toBeLessThanOrEqual((line.qtyBase * servings) / recipe.servings + 1e-6);
   });
 
-  it('meals whose day has passed are assumed made; the end-of-week check corrects and closes the week', async () => {
+  it('meals nobody marked count as made at the end-of-plan check, which corrects and closes the plan', async () => {
     const { d, planId } = await planned();
     await buyEverything(d, planId);
-    expect(await autoComplete(d, day(3))).toBeGreaterThan(0);
-    const r = await loadPlan(d, planId);
-    expect(r.meals.filter((m) => m.date < day(3)).every((m) => m.outcome === 'unknown')).toBe(true);
-    expect(r.meals.filter((m) => m.date >= day(3)).every((m) => m.outcome === 'planned')).toBe(true);
-    expect(await autoComplete(d, day(3))).toBe(0);              // only once
-
-    expect(await weekToCheck(d, day(5))).toBeUndefined();       // the week isn't over yet
-    await autoComplete(d, day(7));                              // the rest of the week passes
+    const made = (await loadPlan(d, planId)).meals.find((m) => m.slotKey === '1:dinner')!;
+    await setOutcome(d, made.id, 'made', day(1));               // ticked as made, then it turns out they ate out
+    expect(await weekToCheck(d, day(5))).toBeUndefined();       // the plan isn't over yet
     const check = (await weekToCheck(d, day(7)))!;
     expect(check.plan.id).toBe(planId);
-    const dinner = check.meals.find((m) => m.slotKey === '1:dinner')!;
-    const before = await stock(d);
+    expect(check.meals.filter((m) => m.id !== made.id).every((m) => m.outcome === 'planned')).toBe(true);
+    const dinner = (await d.plannedMeals.get(made.id))!;
     await confirmWeek(d, planId, { [dinner.id]: 'ateOut' }, day(7));
-    const after = await stock(d);
     const back = (dinner.deducted ?? []).length;
     expect(back).toBeGreaterThan(0);
-    expect([...after.values()].reduce((a, b) => a + b, 0)).toBeGreaterThan([...before.values()].reduce((a, b) => a + b, 0) - 1e-6);
+    expect((await d.plannedMeals.get(dinner.id))!.deducted).toEqual([]);          // what it took is back in the pantry
+    expect((await loadPlan(d, planId)).meals.filter((m) => m.id !== dinner.id).every((m) => m.outcome === 'cooked')).toBe(true);
     expect((await d.plannedMeals.get(dinner.id))!.outcome).toBe('ateOut');
     expect((await d.mealPlans.get(planId))!.status).toBe('done');
     expect(await weekToCheck(d, day(7))).toBeUndefined();
