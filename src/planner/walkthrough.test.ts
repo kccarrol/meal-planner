@@ -79,6 +79,30 @@ describe('how many of each meal', () => {
   });
 });
 
+describe('picking snacks and smoothies', () => {
+  it('a picked snack goes in a snack slot and a picked smoothie in a smoothie slot, both kept, and the plan uses them', () => {
+    const lib = realInput().recipes;
+    const snack = lib.find((r) => r.mealTypes.includes('snack'))!;
+    const smoothie = lib.find((r) => r.mealTypes.includes('smoothie'))!;
+    const input = realInput({ week: { counts: { smoothie: 3 } } });
+    const p = placePicks(input, [{ recipeId: snack.id, mealType: 'snack' }, { recipeId: smoothie.id, mealType: 'smoothie' }]);
+    expect(p.notes).toEqual([]);
+    const [s1, s2] = p.placed;
+    expect(s1!.slotKey).toMatch(/^\d+:snack$/);
+    expect(s2!.slotKey).toMatch(/^\d+:smoothie$/);
+    const r = plan({ ...input, locked: p.locked });
+    expect(r.meals.find((m) => m.slot.key === s1!.slotKey)!.recipeId).toBe(snack.id);
+    expect(r.meals.find((m) => m.slot.key === s2!.slotKey)!.recipeId).toBe(smoothie.id);
+  });
+
+  it('a smoothie can’t be picked when no smoothies are planned, and says so', () => {
+    const smoothie = realInput().recipes.find((r) => r.mealTypes.includes('smoothie'))!;
+    const p = placePicks(realInput(), [{ recipeId: smoothie.id, mealType: 'smoothie' }]);
+    expect(p.placed).toEqual([]);
+    expect(p.notes[0]).toMatch(/couldn’t be planned: there are no smoothies/);
+  });
+});
+
 describe('shorter plans', () => {
   it('a 5-day plan has meals only for those days, keeps the rules, and costs less than the whole week', () => {
     const full = plan(realInput());

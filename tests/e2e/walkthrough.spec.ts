@@ -42,6 +42,14 @@ test('plan a week with the walkthrough: answers, a picked dish, the plan, then t
   await first.click();
   await expect(page.getByRole('list', { name: 'Your picks' })).toContainText(title);
   await expect(page.getByRole('combobox')).toHaveCount(0);          // no day to choose: it just joins the week
+  // smoothies can be picked too (snacks are off this week, so there's no Snack choice)
+  const meal = page.getByRole('radiogroup', { name: 'Meal' });
+  await expect(meal.getByRole('radio', { name: 'Snack' })).toHaveCount(0);
+  await meal.getByRole('radio', { name: 'Smoothie' }).click();
+  const firstSmoothie = page.getByRole('list', { name: 'Recipes to add' }).getByRole('button').first();
+  const smoothie = (await firstSmoothie.getAttribute('aria-label'))!.replace(/^Add /, '');
+  await firstSmoothie.click();
+  await expect(page.getByRole('list', { name: 'Your picks' })).toContainText(`Smoothie`);
   await page.getByRole('button', { name: 'Make my plan' }).click();
 
   // 3. Your plan: a list of the meals, no days; the pick is one of the dinners, kept
@@ -52,6 +60,7 @@ test('plan a week with the walkthrough: answers, a picked dish, the plan, then t
   await expect(dinners.getByRole('heading')).toHaveText('Dinners · 5');
   await expect(page.getByRole('region', { name: 'Breakfasts' }).getByRole('heading')).toHaveText('Breakfasts · 6');
   await expect(page.getByRole('region', { name: 'Smoothies' }).getByRole('heading')).toHaveText('Smoothies · 2');
+  await expect(page.getByRole('region', { name: 'Smoothies' }).getByRole('button').filter({ hasText: smoothie })).toContainText('Kept');
   await expect(page.getByRole('region', { name: 'Snacks' })).toHaveCount(0);
   const pick = dinners.getByRole('button').filter({ hasText: title });
   await expect(pick).toContainText('Kept');

@@ -25,7 +25,7 @@ const STEPS = ['This week', 'Dishes you want', 'Your plan', 'Shopping list'];
 const COUNT_LABEL: Record<RecipeMeal, string> = { breakfast: 'Breakfasts', lunch: 'Lunches', dinner: 'Dinners', snack: 'Snacks', smoothie: 'Smoothies' };
 const ONE_LABEL: Record<RecipeMeal, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack', smoothie: 'Smoothie' };
 type PickType = Pick['mealType'];
-const PICK_LABEL: Record<PickType, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
+const PICK_LABEL: Record<PickType, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack', smoothie: 'Smoothie' };
 
 /** How many of each meal the answers plan (one a day unless changed). */
 const countsOf = (w: WeekAnswers['week'], s: Settings) =>
@@ -255,7 +255,7 @@ function WeekStep({ a, setA, settings }: { a: WeekAnswers; setA: (f: (x: WeekAns
 
 function PicksStep({ a, setA, counts }: { a: WeekAnswers; setA: (f: (x: WeekAnswers) => WeekAnswers) => void; counts: Record<RecipeMeal, number> }) {
   const cards = useRecipeCards();
-  const types = (['dinner', 'lunch', 'breakfast'] as const).filter((t) => counts[t] > 0);
+  const types = (['dinner', 'lunch', 'breakfast', 'snack', 'smoothie'] as const).filter((t) => counts[t] > 0);
   const [type, setType] = useState<PickType>(types[0] ?? 'dinner');
   const [q, setQ] = useState('');
   const byId = useMemo(() => new Map((cards ?? []).map((c) => [c.recipe.id, c])), [cards]);
@@ -270,7 +270,7 @@ function PicksStep({ a, setA, counts }: { a: WeekAnswers; setA: (f: (x: WeekAnsw
   }, [cards, q, type, a.picks]);
 
   if (!types.length) {
-    return <p className="mt-0 text-[15px] text-muted">There’s nothing to pick: no breakfasts, lunches or dinners are planned. Tap “Make my plan”.</p>;
+    return <p className="mt-0 text-[15px] text-muted">There’s nothing to pick: no meals are planned. Go back a step.</p>;
   }
   const add = (r: Recipe) => setA((x) => ({ ...x, picks: [...x.picks, { recipeId: r.id, mealType: type }] }));
   const remove = (i: number) => setA((x) => ({ ...x, picks: x.picks.filter((_, j) => j !== i) }));
@@ -306,7 +306,7 @@ function PicksStep({ a, setA, counts }: { a: WeekAnswers; setA: (f: (x: WeekAnsw
 
       <SectionTitle>Add a dish</SectionTitle>
       {types.length > 1 && (
-        <div className="mb-3"><SegmentedControl label="Meal" value={type} options={types.map((t) => ({ value: t, label: PICK_LABEL[t] }))} onChange={setType} /></div>
+        <div className="mb-3 overflow-x-auto"><SegmentedControl label="Meal" size="sm" value={type} options={types.map((t) => ({ value: t, label: PICK_LABEL[t] }))} onChange={setType} /></div>
       )}
       <TextField label="Search recipes" placeholder={type === 'dinner' ? 'e.g. chili, chicken, pasta' : 'Search by name'} value={q} onChange={(e) => setQ(e.target.value)} />
       <p className="mb-2 mt-3 text-[13px] text-muted">{q ? `${hits.length ? 'Matches' : 'No matches'}` : 'Favorites and most made'}</p>

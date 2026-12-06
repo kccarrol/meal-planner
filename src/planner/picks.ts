@@ -1,13 +1,14 @@
 // Dishes the household asks for in the "Plan a week" walkthrough (PLAN-25): each is put in a slot where it's allowed
 // and kept there, and the planner fills in the rest of the week around them.
-import type { ISODate, MealType } from '../data/schema';
+import type { ISODate, RecipeMeal } from '../data/schema';
 import { dayName } from '../domain/dates';
 import { ineligibleReason, prepare, type Ctx } from './context';
 import type { Option, PlannerInput, SlotDef } from './types';
 
 export interface Pick {
   recipeId: string;
-  mealType: Exclude<MealType, 'snack'>;
+  /** The meal it's for: a smoothie goes in a daily-smoothie slot, a snack in a snack slot. */
+  mealType: RecipeMeal;
   /** The day asked for; missing = any day that suits it. */
   date?: ISODate;
 }
@@ -50,7 +51,7 @@ export function placePicks(input: PlannerInput, picks: Pick[], ctx: Ctx = prepar
   for (const p of ordered) {
     const title = ctx.recipes.get(p.recipeId)?.title;
     if (!title) continue;
-    const ofType = ctx.slots.filter((s) => s.mealType === p.mealType && !s.smoothie);
+    const ofType = ctx.slots.filter((s) => (p.mealType === 'smoothie' ? !!s.smoothie : s.mealType === p.mealType && !s.smoothie));
     const allowed = ofType.filter((s) => !taken.has(s.key) && !ineligibleReason(ctx, ctx.recipes.get(p.recipeId)!, s, false));
     const rank = (s: SlotDef) => GROUP_RANK[s.group] + (s.daycare ? 3 : 0);
     let slot: SlotDef | undefined;
