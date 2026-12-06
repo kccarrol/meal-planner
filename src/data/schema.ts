@@ -85,6 +85,9 @@ export interface Price {
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';   // the planner's slots
 /** What a recipe is for: a meal slot, or a smoothie (its own kind, never a snack; the daily smoothie slot takes these). */
 export type RecipeMeal = MealType | 'smoothie';
+/** The meals a plan can have a number of (the daily smoothie counts as its own meal). */
+export type CountedMeal = MealType | 'smoothie';
+export type MealCounts = Partial<Record<CountedMeal, number>>;
 
 export interface Recipe {
   id: Id;
@@ -178,6 +181,8 @@ export interface Settings {
   freezeCookedMeals: boolean;              // false
   /** A smoothie every morning from the smoothie recipes (freezer packs made on prep day). */
   dailySmoothie: boolean;                  // false
+  /** The household's usual number of each meal in a 7-day week (missing = every day). The walkthrough starts from it. */
+  usualMealCounts?: MealCounts;
   importHelperUrl?: string;
   lastBackupAt?: ISODate;
   setupCompletedAt?: ISODate;              // first-run setup finished (the first backup reminder counts from here)
@@ -193,9 +198,14 @@ export interface WeekPrefs {
   away?: Id[];
   /** Extra adults eating every planned meal (visiting family). */
   guests?: number;
-  /** Meals not planned at all this week (e.g. breakfast is on your own). */
+  /**
+   * How many of each meal the plan has (e.g. 2 breakfasts, 3 lunches, 5 dinners); the planner picks the days. A meal
+   * left out is planned every day, 0 means not at all. Days without a meal aren't planned or shopped for.
+   */
+  mealCounts?: MealCounts;
+  /** Older plans: meals not planned at all. New plans use `mealCounts` (0). */
   mealsOff?: MealType[];
-  /** Eating out or not cooking: no dinner planned on these dates. */
+  /** Older plans: no dinner planned on these dates. New plans use `mealCounts.dinner`. */
   noDinner?: ISODate[];
   /** How many days the plan covers, from shopping day (2–14). Missing = a week. */
   days?: number;

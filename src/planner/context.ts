@@ -116,12 +116,12 @@ function buildSlots(s: Settings, people: Person[], start: ISODate, overrides: Re
     const wd = weekdayOf(date);
     const weekday = wd !== 'sat' && wd !== 'sun';
     const add = (mealType: MealType, group: Group, who: Person[], extra: Partial<SlotDef> = {}) => {
-      if (!who.length || mealOff(week, mealType, date)) return;
+      if (!who.length || mealOff(week, mealType, day, date)) return;
       const key = `${day}:${mealType}${group === 'all' ? '' : ':' + group}`;
       slots.push({ key, day, date, mealType, group, people: who, daycare: false, order: day * 10 + SLOT_RANK[mealType], ...extra });
     };
     add('breakfast', 'all', people, weekday ? { capMin: s.caps.weekdayBreakfastMin } : {});
-    if (s.dailySmoothie) {
+    if (s.dailySmoothie && !mealOff(week, 'smoothie', day, date)) {
       slots.push({ key: `${day}:smoothie`, day, date, mealType: 'snack', group: 'all', people, daycare: false, smoothie: true, order: day * 10 + 0.5 });
     }
     const sched = overrides[date] ?? s.lunchSchedule[wd] ?? [{ group: 'all', mode: 'home' }];
@@ -236,7 +236,7 @@ export function prepare(input: PlannerInput): Ctx {
   const slots = buildSlots(s, people, input.startDate, input.lunchOverrides ?? {}, input.week).filter((x) => x.day >= fromDay && !skip.has(x.key));
   const partialDays = new Set(input.skipSlots?.map((k) => Number(k.split(':')[0])).filter((d) => d >= fromDay) ?? []);
   // a meal off or a night out: the planner can't see what's eaten instead, so the day isn't checked as a whole
-  for (let d = fromDay; d < days; d++) if (partOfDayOff(input.week, addDays(input.startDate, d))) partialDays.add(d);
+  for (let d = fromDay; d < days; d++) if (partOfDayOff(input.week, d, addDays(input.startDate, d))) partialDays.add(d);
   const rules = s.houseRules ?? defaultHouseRules();
   const ctx: Ctx = {
     input, s, v: { ...defaultVariety(), ...s.variety }, people, personLabel, ingredients, recipes, lines, facts, slots,
