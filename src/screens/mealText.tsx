@@ -24,10 +24,10 @@ export function slotLabel(m: PlannedMeal): string {
 }
 
 const RANK = { breakfast: 0, lunch: 2, dinner: 3, snack: 4 } as const;
-/** Order of meals within a day. */
-export const mealOrder = (m: PlannedMeal) => RANK[m.slot] + (m.smoothie ? 1 : 0) + (m.group === 'kids' ? 0.5 : 0);
+/** Order of meals within a day: the daily smoothie (a snack-type slot) comes right after breakfast, as the planner has it. */
+export const mealOrder = (m: PlannedMeal) => (m.smoothie ? 1 : RANK[m.slot]) + (m.group === 'kids' ? 0.5 : 0);
 
-/** What happened to a meal, as a tag. Assumed meals (their day passed) read "Made?" until the weekly check. */
+/** What happened to a meal, as a tag. Assumed meals (their day passed) get a plain, not a brand-colored, tag until the weekly check. */
 export function OutcomeTag({ meal }: { meal: PlannedMeal }) {
   switch (meal.outcome) {
     case 'cooked': return <Tag tone="brand">{meal.madeFraction === 0.5 ? 'Made half' : 'Made'}</Tag>;

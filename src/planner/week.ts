@@ -2,6 +2,7 @@
 // PLAN-15, PLAN-22, PLAN-23, INV-5.
 import type { MealPlannerDB } from '../data/db';
 import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem } from '../data/schema';
+import { itemCents } from '../data/shopping';
 import { isYoung, STAPLE, TODDLER_MILK_ML } from '../domain/portions';
 import { planLastDay, weekPeople } from './weekPrefs';
 import type { LunchOverride, Option, PlannerInput, PlanResult } from './engine';
@@ -23,6 +24,16 @@ export function outcomeOf(m: PlannedMeal): Outcome | undefined {
   return undefined;
 }
 
+/** These meals and every leftover made from them (followed through leftovers of leftovers). */
+function withLeftovers(all: PlannedMeal[], ids: Iterable<Id>): Set<Id> {
+  const out = new Set<Id>(ids);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const m of all) if (m.leftoverOfMealId && out.has(m.leftoverOfMealId) && !out.has(m.id)) { out.add(m.id); grew = true; }
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- pantry deductions
 
 /** What making a meal uses: its recipe for everyone eating it now or as leftovers later, its staple side, the veg side. */
@@ -32,12 +43,8 @@ async function mealNeeds(db: MealPlannerDB, meal: PlannedMeal, all: PlannedMeal[
   if (meal.kind === 'recipe' && meal.recipeId) {
     const recipe = await db.recipes.get(meal.recipeId);
     if (recipe) {
-      // leftovers are cooked with the meal they come from (followed through leftovers of leftovers)
-      const takers = new Set<Id>([meal.id]);
-      for (let grew = true; grew;) {
-        grew = false;
-        for (const m of all) if (m.leftoverOfMealId && takers.has(m.leftoverOfMealId) && !takers.has(m.id)) { takers.add(m.id); grew = true; }
-      }
+      // leftovers are cooked with the meal they come from
+      const takers = withLeftovers(all, [meal.id]);
       const servings = all.filter((m) => takers.has(m.id)).reduce((t, m) => t + m.servings, 0);
       const lines = await db.recipeIngredients.where('recipeId').equals(recipe.id).toArray();
       for (const l of lines) if (l.ingredientId && !l.optional) add(l.ingredientId, (l.qtyBase * servings) / recipe.servings);
@@ -129,13 +136,11 @@ export async function autoComplete(db: MealPlannerDB, today: ISODate): Promise<n
 
 /** A finished week with meals assumed made, waiting for "How did last week go?". */
 export async function weekToCheck(db: MealPlannerDB, today: ISODate): Promise<{ plan: MealPlan; meals: PlannedMeal[] } | undefined> {
-  const plans = (await db.mealPlans.where('status').equals('active').toArray())
-    .filter((p) => planLastDay(p) < today).sort((a, b) => a.startDate.localeCompare(b.startDate));
-  for (const p of plans) {
-    const meals = (await db.plannedMeals.where('planId').equals(p.id).toArray()).filter((m) => m.outcome === 'unknown' || m.outcome === 'planned');
-    return { plan: p, meals: meals.sort((a, b) => a.date.localeCompare(b.date) || a.slotKey.localeCompare(b.slotKey)) };
-  }
-  return undefined;
+  const [p] = (await db.mealPlans.where('status').equals('active').toArray())
+    .filter((x) => planLastDay(x) < today).sort((a, b) => a.startDate.localeCompare(b.startDate));
+  if (!p) return undefined;
+  const meals = (await db.plannedMeals.where('planId').equals(p.id).toArray()).filter((m) => m.outcome === 'unknown' || m.outcome === 'planned');
+  return { plan: p, meals: meals.sort((a, b) => a.date.localeCompare(b.date) || a.slotKey.localeCompare(b.slotKey)) };
 }
 
 /** "Looks right": the changes are applied, everything else counts as made, and the week is closed. */
@@ -168,7 +173,7 @@ export async function remainingInput(
       const src = byId.get(m.leftoverOfMealId);
       if (src && (isSettled(src) || src.date < from)) {
         // the source was made before the replan: its food is in the fridge (or it wasn't made, so this lunch is free)
-        if (src && isMade(src) && src.recipeId) return { type: 'cooked', recipeId: src.recipeId, madeOn: src.date, mealId: src.id };
+        if (isMade(src) && src.recipeId) return { type: 'cooked', recipeId: src.recipeId, madeOn: src.date, mealId: src.id };
         return undefined;
       }
     }
@@ -216,7 +221,7 @@ export async function saveRemaining(db: MealPlannerDB, r: PlanRecords, input: Pl
   return fresh;
 }
 
-const boughtCents = (items: ShoppingItem[]) => items.filter((i) => i.state === 'bought' && !i.isExtra).reduce((t, i) => t + (i.actualCents ?? i.estCents), 0);
+const boughtCents = (items: ShoppingItem[]) => items.filter((i) => i.state === 'bought' && !i.isExtra).reduce((t, i) => t + itemCents(i), 0);
 
 /** "Replan from today" (PLAN-15): keeps what's been eaten and cooked, and plans the rest around the pantry as it is now. */
 export async function replanFromToday(db: MealPlannerDB, planId: Id, today: ISODate, timeBudgetMs?: number, seed?: number): Promise<PlanResult> {
@@ -237,11 +242,8 @@ export async function changeLunches(db: MealPlannerDB, planId: Id, date: ISODate
   if (lunches) overrides[date] = lunches; else delete overrides[date];
   await db.mealPlans.update(planId, { overrides });
   const r = await loadPlan(db, planId);
-  const changing = new Set(r.meals.filter((m) => m.date === date && m.slot === 'lunch').map((m) => m.id));
-  for (let grew = true; grew;) {           // leftovers of those lunches follow them
-    grew = false;
-    for (const m of r.meals) if (m.leftoverOfMealId && changing.has(m.leftoverOfMealId) && !changing.has(m.id)) { changing.add(m.id); grew = true; }
-  }
+  // leftovers of those lunches follow them
+  const changing = withLeftovers(r.meals, r.meals.filter((m) => m.date === date && m.slot === 'lunch').map((m) => m.id));
   // everything else open stays exactly as it is, kept or not
   const { input, current, kept, open } = await remainingInput(db, r, today, (m) => changing.has(m.id), timeBudgetMs);
   for (const m of open) if (!changing.has(m.id) && current[m.slotKey]) input.locked![m.slotKey] = current[m.slotKey]!;
