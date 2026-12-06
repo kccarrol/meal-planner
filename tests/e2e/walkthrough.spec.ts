@@ -12,8 +12,9 @@ test('plan a week with the walkthrough: answers, a picked dish, the plan, then t
   await page.getByRole('button', { name: 'More guests' }).click();
   await expect(page.getByTestId('guests')).toHaveText('1');
   await page.getByRole('group', { name: 'Meals to plan' }).getByRole('button', { name: 'Snacks' }).click();
-  const nights = page.getByRole('group', { name: 'Nights off from cooking' }).getByRole('button');
-  await nights.last().click();
+  // nights out are a count, not days
+  await page.getByRole('button', { name: 'More: Nights out' }).click();
+  await expect(page.getByTestId('nights-out')).toHaveText('1');
   await expect(page.getByTestId('week-summary')).toHaveText('7 days · 4 people · breakfast, lunch, dinner · 6 dinners to cook');
   // nobody eating blocks the next step
   for (const chip of await page.getByRole('group', { name: 'Who’s eating' }).getByRole('button').all()) await chip.click();
@@ -21,11 +22,12 @@ test('plan a week with the walkthrough: answers, a picked dish, the plan, then t
   await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
   for (const chip of await page.getByRole('group', { name: 'Who’s eating' }).getByRole('button').all()) await chip.click();
   await page.getByRole('button', { name: 'More guests' }).click();
-  // a 6-day plan: the night off was its last day, so it drops out
+  // a 6-day plan still has the night out
   await page.getByRole('combobox', { name: 'Plan through' }).selectOption('6');
-  await expect(page.getByTestId('week-summary')).toHaveText('6 days · 4 people · breakfast, lunch, dinner · 6 dinners to cook');
-  await nights.last().click();
   await expect(page.getByTestId('week-summary')).toHaveText('6 days · 4 people · breakfast, lunch, dinner · 5 dinners to cook');
+  // daycare closed is a count too
+  await page.getByRole('button', { name: 'More: Days daycare is closed' }).click();
+  await expect(page.getByTestId('daycare-off')).toHaveText('1');
   await page.getByRole('button', { name: 'Next' }).click();
 
   // 2. Dishes you want
@@ -99,7 +101,7 @@ test('New plan on a draft opens the walkthrough with its answers; on an approved
   await expect(page.getByTestId('guests')).toHaveText('2');          // a redo starts from that plan's answers
 });
 
-test('a two-week plan: 14 dinners on the list, a top-up note, the list for the fortnight, then 14 days on the Plan tab', async ({ page }) => {
+test('a two-week plan: 14 dinners on the list, a top-up note, the list for the fortnight, then the same list on the Plan tab', async ({ page }) => {
   test.setTimeout(90_000);
   await completeSetup(page);
   await page.getByRole('link', { name: 'Plan' }).click();
@@ -111,12 +113,13 @@ test('a two-week plan: 14 dinners on the list, a top-up note, the list for the f
   await page.getByRole('button', { name: 'Skip · make my plan' }).click();
   await expect(page.getByTestId('plan-cash')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('region', { name: 'Dinners' }).getByRole('heading')).toHaveText('Dinners · 14');
-  await expect(page.getByText(/^Top up .* by \w+day \d+\/\d+/)).toBeVisible();
+  await expect(page.getByText(/^Top up .* after \d+ days/)).toBeVisible();
   await page.getByRole('button', { name: 'Looks good' }).click();
   await expect(page.getByTestId('list-total')).toBeVisible();
   await page.getByRole('button', { name: 'Start shopping' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Shopping' })).toBeVisible();
-  // the Plan tab still lays the plan out by day, with a suggested day for each meal
+  // the Plan tab shows the same list of meals: nothing is tied to a day
   await page.getByRole('link', { name: 'Plan', exact: true }).click();
-  await expect(page.getByRole('main').locator('button[aria-expanded]')).toHaveCount(14);
+  await expect(page.getByRole('region', { name: 'Dinners' }).getByRole('heading')).toHaveText('Dinners · 14');
+  await expect(page.getByRole('main').locator('button[aria-expanded]')).toHaveCount(0);
 });

@@ -1,7 +1,7 @@
 // The week's loop through the database (M6): plan → shop → cook → replan, with the pantry following along.
 import { describe, expect, it } from 'vitest';
 import { addExtra, doneShopping, setPrice, storageFor, storeLists, toggleBought } from '../data/shopping';
-import type { Id, PlannedMeal } from '../data/schema';
+import type { Id } from '../data/schema';
 import type { MealPlannerDB } from '../data/db';
 import { byId, catalog, library, seededDb } from '../data/testDb';
 import { addDays } from '../domain/dates';
@@ -9,7 +9,7 @@ import { defaultSettings } from './defaults';
 import { acceptPlan, swapChoices, swapMeal, underWay } from './edits';
 import { generatePlan, loadPlan } from './plans';
 import {
-  autoComplete, changeLunches, confirmWeek, refreshList, replanFromToday, setOutcome, weekToCheck
+  autoComplete, confirmWeek, refreshList, replanFromToday, setOutcome, weekToCheck
 } from './week';
 
 const week = '2026-12-05';
@@ -130,17 +130,16 @@ describe('cooking', () => {
     expect(used).toBeLessThanOrEqual((line.qtyBase * servings) / recipe.servings + 1e-6);
   });
 
-  it('meals whose day has passed are assumed made; the end-of-week check corrects and closes the week', async () => {
+  it('meals aren’t tied to days: nothing is assumed made until the plan ends; the end-of-week check corrects and closes it', async () => {
     const { d, planId } = await planned();
     await buyEverything(d, planId);
-    expect(await autoComplete(d, day(3))).toBeGreaterThan(0);
-    const r = await loadPlan(d, planId);
-    expect(r.meals.filter((m) => m.date < day(3)).every((m) => m.outcome === 'unknown')).toBe(true);
-    expect(r.meals.filter((m) => m.date >= day(3)).every((m) => m.outcome === 'planned')).toBe(true);
-    expect(await autoComplete(d, day(3))).toBe(0);              // only once
+    expect(await autoComplete(d, day(3))).toBe(0);              // mid-week: every meal not ticked is still to eat
+    expect((await loadPlan(d, planId)).meals.every((m) => m.outcome === 'planned')).toBe(true);
 
     expect(await weekToCheck(d, day(5))).toBeUndefined();       // the week isn't over yet
-    await autoComplete(d, day(7));                              // the rest of the week passes
+    expect(await autoComplete(d, day(7))).toBeGreaterThan(0);   // the plan has ended: the rest count as made
+    expect((await loadPlan(d, planId)).meals.every((m) => m.outcome === 'unknown')).toBe(true);
+    expect(await autoComplete(d, day(7))).toBe(0);              // only once
     const check = (await weekToCheck(d, day(7)))!;
     expect(check.plan.id).toBe(planId);
     const dinner = check.meals.find((m) => m.slotKey === '1:dinner')!;
@@ -180,6 +179,8 @@ describe('replan from today', () => {
     // leftovers of Saturday's dinner, if still planned, come from the fridge and point at it
     for (const m of r.meals.filter((x) => x.leftoverOfMealId === satDinner.id)) expect(m.kind).toBe('leftover');
     expect((await d.mealPlans.get(planId))!.replannedAt).toBe(day(1));
+    // meals the planner had pencilled in before today but not yet eaten are still to come, not lost
+    expect(r.meals.filter((m) => m.outcome === 'planned').length).toBe(r0.meals.length - r0.meals.filter((x) => x.date === day(0)).length - 1);
     // bought items stay bought
     expect((await d.shoppingItems.where('planId').equals(planId).toArray()).filter((i) => i.state === 'bought').length)
       .toBe(r0.shopping.length);
@@ -216,24 +217,19 @@ describe('changing a week that’s under way', () => {
   });
 });
 
-describe('daycare closed (one-off lunch change)', () => {
-  it('re-plans only that day’s lunches and what came from them', async () => {
+describe('this week in counts (meals aren’t tied to days)', () => {
+  it('daycare closed on 2 days: 2 fewer daycare lunches, the kids eat at home instead', async () => {
     const { d, planId } = await planned();
-    const r0 = await loadPlan(d, planId);
-    const monday = day(2);
-    await changeLunches(d, planId, monday, [{ group: 'all', mode: 'home' }], week);
-    const r = await loadPlan(d, planId);
-    expect(r.plan.overrides[monday]).toEqual([{ group: 'all', mode: 'home' }]);
-    const lunches = r.meals.filter((m) => m.date === monday && m.slot === 'lunch');
-    expect(lunches.map((m) => [m.group, !!m.daycare])).toEqual([['all', false]]);
-    const changed = new Set(r0.meals.filter((m) => m.date === monday && m.slot === 'lunch').map((m) => m.id));
-    const follow = (m: PlannedMeal) => m.leftoverOfMealId && changed.has(m.leftoverOfMealId);
-    for (const was of r0.meals.filter((m) => !changed.has(m.id) && !follow(m))) {
-      expect(r.meals.find((x) => x.slotKey === was.slotKey)?.recipeId).toBe(was.recipeId);
-    }
-    // and back again
-    await changeLunches(d, planId, monday, null, week);
-    const r2 = await loadPlan(d, planId);
-    expect(r2.meals.filter((m) => m.date === monday && m.slot === 'lunch').some((m) => m.daycare)).toBe(true);
+    const usual = (await loadPlan(d, planId)).meals.filter((m) => m.daycare).length;
+    const { records } = await generatePlan(d, { startDate: day(7), seed: 1, timeBudgetMs: 200, week: { daycareOff: 2 } });
+    expect(records.meals.filter((m) => m.daycare).length).toBe(usual - 2);
+    expect(records.plan.week).toEqual({ daycareOff: 2 });
+  });
+
+  it('2 nights out: 2 fewer dinners', async () => {
+    const { d, planId } = await planned();
+    const usual = (await loadPlan(d, planId)).meals.filter((m) => m.slot === 'dinner').length;
+    const { records } = await generatePlan(d, { startDate: day(7), seed: 1, timeBudgetMs: 200, week: { nightsOut: 2 } });
+    expect(records.meals.filter((m) => m.slot === 'dinner').length).toBe(usual - 2);
   });
 });

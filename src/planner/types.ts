@@ -27,6 +27,8 @@ export interface PlannerInput {
   fromDate?: ISODate;
   /** Slots already eaten or decided on the replan day, left out of the new plan. */
   skipSlots?: string[];
+  /** The week is under way (shopping done): replanning what's still to eat, not the shopping-day morning. */
+  underWay?: boolean;
   timeBudgetMs?: number;              // default 2000
   now?: () => number;                 // injectable clock for tests
 }
@@ -61,6 +63,8 @@ export interface PlannedSlot {
   portions: { personId: string; servings: number }[];
   side?: Side;                         // staple side that tops the meal up (fruit, yogurt, milk, bread)
   prepNotes: string[];                 // for young children: "Grapes: quarter lengthwise", spicy food set aside
+  /** Eat this one sooner: its food goes off by this date (before the plan ends). */
+  eatSoon?: { by: ISODate; names: string[] };
   explanation: string;
 }
 
@@ -74,7 +78,7 @@ export interface ShoppingLine {
 
 /** A hard rule the plan breaks, in plain words. `rule` groups them for the UI. */
 export interface Violation {
-  rule: 'noOption' | 'calories' | 'produce' | 'dinnerRepeat' | 'houseRule' | 'leftover' | 'keeps' | 'noPrice';
+  rule: 'noOption' | 'dinnerRepeat' | 'houseRule' | 'leftover' | 'keeps' | 'noPrice';
   message: string;
   slotKey?: string;
 }
@@ -100,6 +104,8 @@ export interface Evaluation {
   warnings: string[];               // soft issues shown to the user, e.g. a pre-shopping top-up
   shopping: ShoppingLine[];
   usedExpiring: Map<string, string[]>; // slot key → owned ingredient names expiring during the plan
+  /** Cooked meal's slot key → the soonest its food goes off before the plan ends, and which food. */
+  eatSoon: Map<string, { by: ISODate; names: string[] }>;
   vegSides: Map<string, number>;       // dinner slot key → grams of frozen-veg side added (house rule)
   sides: Map<string, Side>;            // slot key → staple side
   portions: Map<string, Map<string, number>>; // slot key → person → servings eaten (snacks sized to close the day)

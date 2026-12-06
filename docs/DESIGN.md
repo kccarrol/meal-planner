@@ -101,8 +101,8 @@ Drawn on the canvas (all clickable; nav and buttons work):
 
 | Screen | Key content | Interactions shown | States still to draw |
 |---|---|---|---|
-| **Today** | "$78.40 groceries · Used $23.60 of food you had · Health: Good"; one card per meal (slot, title, one reason line, toddler note); "Use soon" | Round check to mark made; ⋯ → Didn't make it / We ate out / Swap | No plan yet ("Plan my first week"); shopping-day card ("1. Check the plan 2. Shop") |
-| **Week Plan** | Same headline; "How is this worked out?"; **Tight week** switch; 7 day cards showing the dinner plus a one-line summary | Expand a day; tap a meal → Swap / Keep this / Recipe; Shuffle the rest; "Looks good · make my list" | Generating; can't-plan message naming the blocking rule |
+| **Today** | The week's meals still to eat, by kind, eat-soon first ("Eat in the next 2 days: spinach"); Done today; "Use soon" | Round check to mark one made; ⋯ → Didn't make it / We ate out / Swap | No plan yet ("Plan my first week"); shopping-day card ("1. Check the plan 2. Shop") |
+| **Week Plan** | Same headline; "How is this worked out?"; **Tight week** switch; the week's meals as a list by kind (not tied to days), eat-soon notes first; Prep day list | Tap a dish → Swap / Keep this / Recipe; Shuffle the rest; "Looks good · make my list" | Generating; can't-plan message naming the blocking rule |
 | **Swap sheet** | 4 best alternatives with "Saves $x / Costs $x more", a health word, time and a one-line reason | Select, Use this meal, close | No alternatives |
 | **Recipe detail** | One summary line; allergen chips; toddler note; ingredients marked In pantry / Use by / On list (already sized by the planner); steps | Mark as made | Unverified recipe ("Not checked for nuts") |
 | **Shopping** | Store tabs; aisles; in-cart total | Check off; switch store; Done shopping → one message (not bought / prices still estimated) | Empty list |

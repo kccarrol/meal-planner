@@ -10,5 +10,5 @@ export type * from './types';
 export { isYoung } from '../domain/portions';
 export { evaluate } from './evaluate';
 export { plan, rng } from './search';
-export { planFixed, swapOptions, type HealthWord, type SwapOption } from './explain';
+export { planFixed, swapOptions, type SwapOption } from './explain';
 export { prepare as _prepareForTests } from './context';

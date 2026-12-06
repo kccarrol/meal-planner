@@ -195,8 +195,12 @@ export interface WeekPrefs {
   guests?: number;
   /** Meals not planned at all this week (e.g. breakfast is on your own). */
   mealsOff?: MealType[];
-  /** Eating out or not cooking: no dinner planned on these dates. */
+  /** Nights eating out or not cooking: that many fewer dinners planned. */
+  nightsOut?: number;
+  /** Older plans: nights out by date. Read as a count. */
   noDinner?: ISODate[];
+  /** Daycare lunches that won't happen this week (daycare closed): the kids eat lunch at home instead. */
+  daycareOff?: number;
   /** How many days the plan covers, from shopping day (2–14). Missing = a week. */
   days?: number;
 }
@@ -240,6 +244,8 @@ export interface PlannedMeal {
   side?: { ingredientId: Id; qtyBase: number };
   vegSideGrams?: number;                   // frozen-veg side (house rule: a vegetable with every dinner)
   prepNotes?: string[];                    // for young children
+  /** Eat this one sooner: food in it goes off by this date, before the plan ends (meals aren't tied to days). */
+  eatSoon?: { by: ISODate; names: string[] };
   locked: boolean;
   /** planned → cooked (ticked or confirmed), skipped ("Didn't make it"), ateOut, or unknown (its day passed: assumed made). */
   outcome: 'planned' | 'cooked' | 'skipped' | 'ateOut' | 'unknown';

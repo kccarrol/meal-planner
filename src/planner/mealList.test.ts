@@ -36,4 +36,18 @@ describe('the week as a list of meals', () => {
     ], title)[0]!.rows;
     expect(rows.map((r) => [title(r.recipeId), r.leftovers, r.count])).toEqual([['Tacos', false, 1], ['Chili', true, 2]]);
   });
+
+  it('dishes to eat soon come first, soonest first; each row counts how many are already settled', () => {
+    const rows = mealListGroups([
+      meal('2026-12-05', 'dinner', 'tacos'),
+      meal('2026-12-06', 'dinner', 'chili', { eatSoon: { by: '2026-12-09', names: ['peppers'] } }),
+      meal('2026-12-07', 'dinner', 'chili', { outcome: 'cooked' }),
+      meal('2026-12-08', 'dinner', 'soup', { eatSoon: { by: '2026-12-07', names: ['spinach'] } }),
+      meal('2026-12-09', 'dinner', 'oats', { eatSoon: { by: '2026-12-06', names: ['milk'] }, outcome: 'cooked' })
+    ], title)[0]!.rows;
+    expect(rows.map((r) => title(r.recipeId))).toEqual(['Soup', 'Chili', 'Oats', 'Tacos']);
+    expect(rows[0]!.eatSoon).toEqual({ by: '2026-12-07', names: ['spinach'] });
+    expect(rows[1]).toMatchObject({ count: 2, settled: 1 });
+    expect(rows[2]!.eatSoon).toBeUndefined();               // already made: nothing to hurry
+  });
 });

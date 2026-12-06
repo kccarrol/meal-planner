@@ -94,7 +94,6 @@ describe('changing a plan', () => {
     expect(choices.every((c) => c.recipeId !== dinner.recipeId)).toBe(true);
     for (let i = 1; i < choices.length; i++) expect(choices[i]!.scoreDelta).toBeGreaterThanOrEqual(choices[i - 1]!.scoreDelta);
     expect(new Set(choices.map((c) => c.recipeId)).size).toBe(choices.length);
-    for (const c of choices) expect(['Healthier', 'About the same', 'Less healthy']).toContain(c.health);
   });
 
   it('a swap puts the meal in, keeps it, re-prices the week and changes nothing else that was planned', async () => {

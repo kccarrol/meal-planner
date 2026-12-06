@@ -4,7 +4,7 @@ import type { MealPlannerDB } from '../data/db';
 import type { Id, ISODate, MealPlan, PlannedMeal, ShoppingItem } from '../data/schema';
 import { isYoung, STAPLE, TODDLER_MILK_ML } from '../domain/portions';
 import { planLastDay, weekPeople } from './weekPrefs';
-import type { LunchOverride, Option, PlannerInput, PlanResult } from './engine';
+import type { Option, PlannerInput, PlanResult } from './engine';
 import { planFixed } from './engine';
 import { assignmentOf, buildPlannerInput, loadPlan, runPlanner, toRecords, type PlanRecords } from './plans';
 
@@ -110,15 +110,16 @@ export async function setOutcome(db: MealPlannerDB, mealId: Id, outcome: Outcome
 }
 
 /**
- * Meals whose day has passed count as made (INV-5), so the pantry stays roughly right without any taps.
- * The end-of-week check confirms or corrects them. Returns how many were filled in.
+ * Meals aren't tied to days, so a meal not marked made stays on the list until the plan ends. Then the rest count as
+ * made (INV-5), so the pantry stays roughly right without any taps; the end-of-week check confirms or corrects them.
+ * Returns how many were filled in.
  */
 export async function autoComplete(db: MealPlannerDB, today: ISODate): Promise<number> {
-  const plans = await db.mealPlans.where('status').equals('active').toArray();
+  const plans = (await db.mealPlans.where('status').equals('active').toArray()).filter((p) => planLastDay(p) < today);
   let n = 0;
   for (const p of plans) {
     const due = (await db.plannedMeals.where('planId').equals(p.id).toArray())
-      .filter((m) => m.outcome === 'planned' && m.date < today)
+      .filter((m) => m.outcome === 'planned')
       .sort((a, b) => a.date.localeCompare(b.date));
     for (const m of due) { await setOutcome(db, m.id, 'made', today, true); n++; }
   }
@@ -152,21 +153,21 @@ export async function confirmWeek(db: MealPlannerDB, planId: Id, changes: Record
 // ---------------------------------------------------------------- replanning (PLAN-15, PLAN-22)
 
 /**
- * The plan from `fromDate` on, as planner input: meals already settled stay out, kept meals stay put, and leftovers of
- * meals already made come from the fridge. `unlock` frees meals to be planned again even if kept (a changed day).
+ * The rest of a week under way, as planner input. Meals aren't tied to days: every meal not yet made (or skipped) is
+ * still to come, whatever day the planner had pencilled it in for. Meals already settled stay out, kept meals stay put,
+ * and leftovers of meals already made come from the fridge. `unlock` frees meals to be planned again even if kept.
  */
 export async function remainingInput(
-  db: MealPlannerDB, r: PlanRecords, fromDate: ISODate, unlock: (m: PlannedMeal) => boolean = () => false, timeBudgetMs?: number, seed?: number
+  db: MealPlannerDB, r: PlanRecords, _today: ISODate, unlock: (m: PlannedMeal) => boolean = () => false, timeBudgetMs?: number, seed?: number
 ) {
-  const from = fromDate < r.plan.startDate ? r.plan.startDate : fromDate;
   const byId = new Map(r.meals.map((m) => [m.id, m]));
-  const done = r.meals.filter((m) => m.date < from || isSettled(m));
-  const open = r.meals.filter((m) => m.date >= from && !isSettled(m));
+  const done = r.meals.filter(isSettled);
+  const open = r.meals.filter((m) => !isSettled(m));
   const all = assignmentOf(r.meals);
   const optionFor = (m: PlannedMeal): Option | undefined => {
     if (m.kind === 'leftover' && m.leftoverOfMealId) {
       const src = byId.get(m.leftoverOfMealId);
-      if (src && (isSettled(src) || src.date < from)) {
+      if (src && isSettled(src)) {
         // the source was made before the replan: its food is in the fridge (or it wasn't made, so this lunch is free)
         if (src && isMade(src) && src.recipeId) return { type: 'cooked', recipeId: src.recipeId, madeOn: src.date, mealId: src.id };
         return undefined;
@@ -186,8 +187,8 @@ export async function remainingInput(
   const input = await buildPlannerInput(db, {
     startDate: r.plan.startDate, seed: seed ?? r.plan.seed + 1, lunchOverrides: r.plan.overrides, tightWeek: r.plan.tightWeek, week: r.plan.week, timeBudgetMs
   });
-  input.fromDate = from;
-  input.skipSlots = done.filter((m) => m.date >= from).map((m) => m.slotKey);
+  input.skipSlots = done.map((m) => m.slotKey);
+  input.underWay = true;
   input.locked = locked;
   // the current choice for every open slot, for re-pricing without a search (refresh)
   const current: Record<string, Option> = {};
@@ -222,29 +223,6 @@ const boughtCents = (items: ShoppingItem[]) => items.filter((i) => i.state === '
 export async function replanFromToday(db: MealPlannerDB, planId: Id, today: ISODate, timeBudgetMs?: number, seed?: number): Promise<PlanResult> {
   const r = await loadPlan(db, planId);
   const { input, kept, open } = await remainingInput(db, r, today, () => false, timeBudgetMs, seed);
-  const result = await runPlanner(input);
-  await saveRemaining(db, r, input, result, kept, open, today);
-  return result;
-}
-
-/**
- * One-off lunch change for a day (PLAN-22), e.g. daycare closed: that day's lunches (and leftovers made from them) are
- * planned again; nothing else changes.
- */
-export async function changeLunches(db: MealPlannerDB, planId: Id, date: ISODate, lunches: LunchOverride | null, today: ISODate, timeBudgetMs = 600): Promise<PlanResult> {
-  const r0 = await loadPlan(db, planId);
-  const overrides = { ...r0.plan.overrides };
-  if (lunches) overrides[date] = lunches; else delete overrides[date];
-  await db.mealPlans.update(planId, { overrides });
-  const r = await loadPlan(db, planId);
-  const changing = new Set(r.meals.filter((m) => m.date === date && m.slot === 'lunch').map((m) => m.id));
-  for (let grew = true; grew;) {           // leftovers of those lunches follow them
-    grew = false;
-    for (const m of r.meals) if (m.leftoverOfMealId && changing.has(m.leftoverOfMealId) && !changing.has(m.id)) { changing.add(m.id); grew = true; }
-  }
-  // everything else open stays exactly as it is, kept or not
-  const { input, current, kept, open } = await remainingInput(db, r, today, (m) => changing.has(m.id), timeBudgetMs);
-  for (const m of open) if (!changing.has(m.id) && current[m.slotKey]) input.locked![m.slotKey] = current[m.slotKey]!;
   const result = await runPlanner(input);
   await saveRemaining(db, r, input, result, kept, open, today);
   return result;

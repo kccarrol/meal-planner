@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Banner, BottomSheet, Button, ChoiceCard, LinkButton, Tag } from '../../components/ui';
 import { db } from '../../data/db';
 import type { ISODate, PlannedMeal, Recipe, Settings, WeekPrefs } from '../../data/schema';
-import { dayName } from '../../domain/dates';
 import { formatCents } from '../../domain/money';
 import { swapChoices } from '../../planner/edits';
 import type { SwapOption } from '../../planner/engine';
@@ -20,8 +19,10 @@ export function personNames(s: Settings, week?: WeekPrefs): Map<string, string> 
   ]);
 }
 
-export function MealSheet({ meal, recipe, source, names, onClose, onSwap, onKeep }: {
+export function MealSheet({ meal, recipe, source, names, eatSoon, onClose, onSwap, onKeep }: {
   meal?: PlannedMeal; recipe?: Recipe;
+  /** When to eat it, if its food goes off before the week ends ("Eat in the first 3 days: salmon"). */
+  eatSoon?: string;
   /** The meal these are leftovers of, if they are. */
   source?: PlannedMeal;
   names: Map<string, string>;
@@ -40,7 +41,8 @@ export function MealSheet({ meal, recipe, source, names, onClose, onSwap, onKeep
       )}>
       {meal && (
         <div className="flex flex-col gap-3 text-[15px]">
-          <p className="m-0 text-muted">{dayName(meal.date)} · {slotLabel(meal)}{source ? ` · leftovers from ${dayName(source.date)}’s ${slotLabel(source).toLowerCase()}` : ''}</p>
+          <p className="m-0 text-muted">{slotLabel(meal)}{source ? ` · leftovers of the ${slotLabel(source).toLowerCase()}` : ''}</p>
+          {eatSoon && <Banner tone="orange" title="Eat this one sooner">{eatSoon}.</Banner>}
           <p className="m-0">{sentence(meal.explanation)}</p>
           <div>
             <h3 className="m-0 mb-1 text-[13px] font-semibold text-muted">Who eats what</h3>
@@ -85,7 +87,7 @@ export function SwapSheet({ planId, meal, recipes, today, onClose, onPick }: {
             {choices.map((c, i) => (
               <ChoiceCard key={i} checked={picked === i} onClick={() => setPicked(i)}
                 label={`${recipes.get(c.recipeId)?.title ?? c.recipeId}${c.option.type === 'leftover' ? ' (leftovers)' : ''}`}>
-                <span className="flex flex-wrap gap-1.5"><PriceTag cents={Math.round(c.cashDeltaCents)} /><Tag>{c.health}</Tag></span>
+                <span className="flex flex-wrap gap-1.5"><PriceTag cents={Math.round(c.cashDeltaCents)} /></span>
                 <span className="text-[13px] text-muted">{sentence(c.meal.explanation)}</span>
               </ChoiceCard>
             ))}

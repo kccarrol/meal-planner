@@ -1,6 +1,5 @@
 // Plans in words and alternatives: what each meal is and why, a fixed plan's score, and swap choices for one slot.
 import type { Ingredient } from '../data/schema';
-import { dayName } from '../domain/dates';
 import { hazardsForAge } from '../domain/nutrition';
 import { isYoung } from '../domain/portions';
 import type { Evaluation, Option, PlanResult, PlannedSlot, PlannerInput, Side } from './types';
@@ -32,8 +31,8 @@ export function describe(ctx: Ctx, a: Assignment, e: Evaluation): PlannedSlot[] 
       .filter((x) => x.servings > 0);       // someone whose day is already full skips the snack
     const own = portions.reduce((x, y) => x + y.servings, 0);
     const parts: string[] = [];
-    if (o.type === 'leftover') parts.push(`made ${dayName(ctx.slotByKey.get(o.fromSlot)!.date)}`);
-    if (o.type === 'cooked') parts.push(`made ${dayName(o.madeOn)}, already in the fridge`);
+    if (o.type === 'leftover') parts.push(`leftovers of the ${ctx.slotByKey.get(o.fromSlot)!.mealType}`);
+    if (o.type === 'cooked') parts.push('already made, in the fridge');
     const exp = e.usedExpiring.get(slot.key);
     if (exp?.length) parts.push(`uses ${exp.join(', ')} before it goes off`);
     const takers = leftoverTakers.get(slot.key);
@@ -57,9 +56,10 @@ export function describe(ctx: Ctx, a: Assignment, e: Evaluation): PlannedSlot[] 
         if (!prepNotes.includes(note)) prepNotes.push(note);
       }
     }
+    const soon = o.type === 'recipe' ? e.eatSoon.get(slot.key) : undefined;
     out.push({
       slot, option: o, recipeId: rid, servings: own, portions, prepNotes, explanation: parts.join(' · '),
-      ...(side ? { side } : {})
+      ...(side ? { side } : {}), ...(soon ? { eatSoon: soon } : {})
     });
   }
   return out;
@@ -75,14 +75,11 @@ export function planFixed(input: PlannerInput, assignment: Record<string, Option
   return { ok: e.violations.length === 0, meals: describe(ctx, a, e), evaluation: e, iterations: 1, elapsedMs: elapsed, firstPlanMs: elapsed };
 }
 
-export type HealthWord = 'Healthier' | 'About the same' | 'Less healthy';
-
 export interface SwapOption {
   option: Option;
   recipeId: string;
   cashDeltaCents: number;          // + costs more at the till, − saves
   scoreDelta: number;              // the planner's own measure (lower is better)
-  health: HealthWord;
   meal: PlannedSlot;               // how the meal reads after the swap (portions, explanation)
 }
 
@@ -95,8 +92,6 @@ export function swapOptions(input: PlannerInput, assignment: Record<string, Opti
   const ctx = prepare(input);
   const a: Assignment = new Map(Object.entries(assignment).filter(([k]) => ctx.slotByKey.has(k)));
   const base = evaluate(ctx, a, true);
-  const avg = (e: Evaluation) => e.dayScores.reduce((x, y) => x + y, 0) / Math.max(1, e.dayScores.length);
-  const baseHealth = avg(base);
   const current = a.get(slotKey);
   const currentRecipe = recipeOf(a, slotKey);
   const out: SwapOption[] = [];
@@ -108,12 +103,10 @@ export function swapOptions(input: PlannerInput, assignment: Record<string, Opti
     if (!rid || rid === currentRecipe) continue;
     const e = evaluate(ctx, a, true);
     if (e.violations.length > base.violations.length) continue;
-    const dh = avg(e) - baseHealth;
     const meal = describe(ctx, a, e).find((m) => m.slot.key === slotKey);
     if (!meal) continue;
     out.push({
-      option: c, recipeId: rid, cashDeltaCents: e.cashCents - base.cashCents, scoreDelta: e.score - base.score,
-      health: dh >= 1 ? 'Healthier' : dh <= -1 ? 'Less healthy' : 'About the same', meal
+      option: c, recipeId: rid, cashDeltaCents: e.cashCents - base.cashCents, scoreDelta: e.score - base.score, meal
     });
   }
   if (current) a.set(slotKey, current); else a.delete(slotKey);
